@@ -1,8 +1,7 @@
 # CC Score Bug (C++)
 
 A broadcast score bug built entirely in code (`ACCScoreBug`) and driven over the
-Remote Control API on `127.0.0.1:30010`. The original six Text Render actors and the
-`CC_ScoreBug` preset are still in level `Main` and keep working.
+Remote Control API on `127.0.0.1:30010` with direct function calls (`/remote/object/call`).
 
 ## Architecture
 
@@ -10,7 +9,7 @@ Remote Control API on `127.0.0.1:30010`. The original six Text Render actors and
 game data / operator           Remote Control API              ACCScoreBug (level Main)
 (scripts, any local tool)  -->  127.0.0.1:30010 only       -->  UpdateScoreBug(6 values)
                                 PUT /remote/object/call         SetDataDelayed(bool)
-                                (or preset function route)        |
+                                                                  |
                                                                   v
                                                     6 TextRender + 4 cube slabs, laid out in
                                                     OnConstruction from editable px values
@@ -48,7 +47,6 @@ scripts/rc_scorebug.sh describe
 scripts/rc_scorebug.sh update HAWKS 42 COMETS 39 "4:32" 2ND
 scripts/rc_scorebug.sh delayed on
 scripts/rc_scorebug.sh delayed off
-MODE=preset scripts/rc_scorebug.sh update ...   # if a preset CC_ScoreBug_Cpp is created
 ```
 
 Raw request (what the script sends):
@@ -94,7 +92,6 @@ It runs 5 states, 3 s apart (`DELAY=5` to slow down), then reads the values back
 Also check:
 - **Colours:** the plate is near-black blue, the accent bar yellow, the clock block slightly lighter than the plate, and the status text grey-blue next to white text.
 - **Lighting:** colours don't change when you move the directional light. They can still shift with auto exposure (see Known limits).
-- **The old preset:** `CC_ScoreBug` still drives the six old Text Render actors.
 
 ## Known limits
 

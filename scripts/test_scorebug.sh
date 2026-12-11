@@ -2,8 +2,7 @@
 # Cycles the C++ score bug through 5 game states, 3 seconds apart, via Remote Control
 # (127.0.0.1 only), then reads the final values back and checks the editor log.
 #
-#   scripts/test_scorebug.sh            # object mode (default)
-#   MODE=preset scripts/test_scorebug.sh
+#   scripts/test_scorebug.sh
 #   DELAY=5 scripts/test_scorebug.sh    # slower
 #
 # Unreal must be open with level Main loaded.
@@ -42,7 +41,7 @@ expect() { # expect <property> <value>
   if [ "$got" = "$2" ]; then echo "  ok: $1 = $2"; else echo "  FAIL: $1 = '$got', expected '$2'"; fails=$((fails + 1)); fi
 }
 
-curl -sS -m 3 -o /dev/null http://127.0.0.1:30010/remote/presets \
+curl -sS -m 3 -o /dev/null http://127.0.0.1:30010/remote/info \
   || { echo "Remote Control is not answering on 127.0.0.1:30010. Is Unreal open?" >&2; exit 1; }
 
 log_start=0
