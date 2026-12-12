@@ -96,7 +96,9 @@ in `Content/CC`, is.
    Unzip, and double-click `BarlowCondensed-SemiBold.ttf` → **Install** in Font Book. (The web app's labels use
    Barlow at weight 600, SemiBold; Condensed fits more on a line.)
 2. Quit and reopen Unreal so it sees the new system font.
-3. In `Content/CC`: **Add → User Interface → Font**, name it exactly `F_BarlowCondensed`. Double-click it.
+3. In `Content/CC`, double-click the font asset `BarlowCondensed-SemiBold_Font` (made when the `.ttf` was
+   imported; importing makes a **Runtime** font, which Text Render components can't draw, so it is converted
+   below). Starting fresh instead: **Add → User Interface → Font** with that same name.
 4. In the font editor's **Details**:
    - **Font Cache Type**: `Offline`. (Text Render components can't draw Runtime fonts.)
    - **Import Options** (now visible):
@@ -113,12 +115,14 @@ in `Content/CC`, is.
    **Font Name** to `Barlow Condensed`, tick **Enable Bold**, and **Update** again.
 6. **Save**.
 
-`Config/DefaultGame.ini` already sets the Default Font to `/Game/CC/F_BarlowCondensed`. None of the five graphics
+Then `Config/DefaultGame.ini`'s Default Font is set to `/Game/CC/BarlowCondensed-SemiBold_Font` (it still names
+the old `/Game/CC/F_BarlowCondensed` until the font is Offline: with a Runtime font every graphic's text is
+invisible and the log says `Font BarlowCondensed-SemiBold_Font uses Font Cache Type = Runtime`). None of the five graphics
 sets its own Font, so all of them use it. Restart the editor once to be sure every graphic redraws with it.
 
 ## Save
 
-**File → Save All** (the level, `M_CC_Unlit` and `F_BarlowCondensed`).
+**File → Save All** (the level, `M_CC_Unlit` and `BarlowCondensed-SemiBold_Font`).
 
 ## Check
 
