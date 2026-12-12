@@ -16,6 +16,7 @@ Each graphic is created entirely in code, and a single HTTP call updates all its
 - [docs/RAMS_CHIEFS.md](docs/RAMS_CHIEFS.md): the Classic Rams 54, Chiefs 51 replay into all of them, with a ground-truth check.
 - [docs/BASEBALLBUG.md](docs/BASEBALLBUG.md): the baseball score bug (inning arrow, count, outs, bases diamond, REPLAY tag).
 - [docs/WS_G1.md](docs/WS_G1.md): the Classic 2024 World Series Game 1 replay, pitch by pitch, with a ground-truth check.
+- [docs/LEADERTOWER.md](docs/LEADERTOWER.md): the racing leader tower (running order or laps led, paged, its own tower slot).
 - [docs/SPRAYCHART.md](docs/SPRAYCHART.md): balls in play on a generic field by result, filtered by batter, refused unless they add up.
 - [docs/PITCHSEQUENCE.md](docs/PITCHSEQUENCE.md): one at-bat pitch by pitch (shape + letter, count after each), no location or speed.
 
@@ -36,6 +37,7 @@ score data (script / local tool)
              ├─ ACCBaseballBug UpdateBaseballBug(Away…, Home…, Inning, Half, Status, Outs, Balls, Strikes, bases…, Tag)
              ├─ ACCSprayChart  UpdateSprayChart(Team, Batter, Balls[], Latest, BIP, 1B, 2B, 3B, HR, Credit)
              ├─ ACCPitchSequence UpdatePitchSequence(Batter, Team, Pitcher, Team, Situation, Pitches[], Count, Result, Credit)
+             ├─ ACCLeaderTower UpdateLeaderTower(Mode, Title, Lap, Laps, Rows[], Page, LeadChanges, Highlight, Tag, Credit)
              └─ every one:     SetDataDelayed(bool) → DATA DELAYED, holds values
                                TakeIn() / TakeOut()  → animated on / off air
 ```
@@ -60,6 +62,7 @@ every one has Rotation `Z -90`):
 | CC Baseball Bug | 760×110 | `X 20, Y 100, Z 38` (the football bug's spot) |
 | CC Spray Chart | 600×740 | `X -1028, Y 100, Z -373` (the pass chart's spot) |
 | CC Pitch Sequence | 640×500 | `X -1008, Y 100, Z -323` (the QB duel's spot) |
+| CC Leader Tower | 400×530 | `X 200, Y 100, Z -374` (left side, under the bug, above the lower third) |
 
 An actor's location is its graphic's centre (canvas box without the REPLAY tag). Slots, overlaps and title safe:
 [docs/GRAPHICS.md](docs/GRAPHICS.md#slots).
@@ -77,6 +80,7 @@ An actor's location is its graphic's centre (canvas box without the REPLAY tag).
 - `scripts/demo.sh` runs every graphic on and off in about 60 seconds, for a screen recording (see [Demo](#demo)).
 - `scripts/rc_footballbug.sh`, `rc_passchart.sh` and `rc_qbduel.sh` drive the football graphics (any moment of Rams–Chiefs with `state …`); `test_footballbug.sh`, `test_passchart.sh` and `test_qbduel.sh` test them, and `replay_rams_chiefs.py` replays the game. `rams_chiefs.py` builds every state from the processed timeline; `build_rams_chiefs.py` and `verify_rams_chiefs.py` make and check that timeline.
 - `scripts/rc_baseballbug.sh`, `rc_spraychart.sh` and `rc_pitchsequence.sh` drive the baseball graphics (any moment of 2024 World Series Game 1 with `state …`); `test_baseballbug.sh`, `test_spraychart.sh` and `test_pitchsequence.sh` test them, and `replay_ws_g1.py` replays the game. `ws_g1.py` builds every state from the processed timeline; `build_ws_g1.py` and `verify_ws_g1.py` make and check that timeline.
+- `scripts/rc_leadertower.sh` drives the leader tower (any lap of the 2016 Daytona 500, or the finish, with `state …`) and `test_leadertower.sh` tests it. `daytona16.py` builds every state from the processed results; `build_daytona16.py` and `verify_daytona16.py` make and check them.
 - `scripts/test_slots.sh` checks every graphic's slot, spot and title safe; `test_onair_codes.py` the on-air team codes.
 - `scripts/test_shotchart.sh` tests the shot chart, and `scripts/replay_shotchart.py` replays Kobe's 81 into it at 1x, 5x or 20x. Both read the timeline from the common-court web app in place; it isn't copied into this repo.
 - `Config/DefaultRemoteControl.ini` and `Config/DefaultEngine.ini` hold the security settings below.
@@ -146,6 +150,10 @@ scripts/test_spraychart.sh
 
 ```bash
 scripts/test_pitchsequence.sh
+```
+
+```bash
+scripts/test_leadertower.sh
 ```
 
 ```bash

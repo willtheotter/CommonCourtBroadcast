@@ -25,7 +25,7 @@ of both materials with an opacity parameter.
 
 ## Slots
 
-As on the web, the screen has four slots and one graphic per slot is on air:
+The screen has five slots (the web app's four plus `tower`) and one graphic per slot is on air:
 
 | Slot | Graphics |
 |---|---|
@@ -33,6 +33,7 @@ As on the web, the screen has four slots and one graphic per slot is on air:
 | `lower-third` | lower third |
 | `card` | stat card, shot chart |
 | `ticker` | ticker |
+| `tower` | leader tower (racing) |
 
 - **TakeIn takes the slot's other graphic out first**, and logs it:
   `CCShotChart_1: TakeIn takes CCStatCard_1 out of slot card`.

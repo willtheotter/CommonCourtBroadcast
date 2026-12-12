@@ -24,6 +24,7 @@ GRAPHICS=(
   "CCBaseballBug|bug|96,54,760,110"
   "CCSprayChart|card|1224,86,600,804"
   "CCPitchSequence|card|1184,156,640,564"
+  "CCLeaderTower|tower|96,256,400,530"
   "CCPassChart|card|1224,86,600,804"
   "CCQBDuel|card|1184,156,640,564"
 )
@@ -50,7 +51,7 @@ step "2/5 Where each graphic sits (canvas px) and title safe (96 / 54)"
 for g in "${GRAPHICS[@]}"; do
   IFS='|' read -r cls slot rect <<<"$g"
   [ -n "$(obj $cls)" ] || continue
-  expect "$(obj $cls)" Slot "$(python3 -I -c 'import sys; print({"bug":"Bug","lower-third":"Lower Third","card":"Card","ticker":"Ticker"}[sys.argv[1]])' "$slot")"
+  expect "$(obj $cls)" Slot "$(python3 -I -c 'import sys; print({"bug":"Bug","lower-third":"Lower Third","card":"Card","ticker":"Ticker","tower":"Tower"}[sys.argv[1]])' "$slot")"
   expect "$(obj $cls)" CanvasRect "$rect"
   expect "$(obj $cls)" bInTitleSafe True
 done
@@ -102,13 +103,13 @@ else
 fi
 
 step "4/5 One graphic in every slot on air together: none refused, none overlapping"
-for cls in CCScoreBug CCLowerThird CCStatCard CCTicker; do
+for cls in CCScoreBug CCLowerThird CCStatCard CCTicker CCLeaderTower; do
   [ -n "$(obj $cls)" ] || continue
   check_call "$(obj $cls)" TakeIn '{}'
 done
 sleep 1.2
 rects=()
-for cls in CCScoreBug CCLowerThird CCStatCard CCTicker; do
+for cls in CCScoreBug CCLowerThird CCStatCard CCTicker CCLeaderTower; do
   [ -n "$(obj $cls)" ] || continue
   expect "$(obj $cls)" bOnAir True
   expect "$(obj $cls)" LastTakeIn "on air"

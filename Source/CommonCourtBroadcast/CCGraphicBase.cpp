@@ -184,6 +184,7 @@ const TCHAR* ACCGraphicBase::SlotName(ECCSlot InSlot)
 	case ECCSlot::LowerThird: return TEXT("lower-third");
 	case ECCSlot::Card: return TEXT("card");
 	case ECCSlot::Ticker: return TEXT("ticker");
+	case ECCSlot::Tower: return TEXT("tower");
 	}
 	return TEXT("?");
 }

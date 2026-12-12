@@ -49,6 +49,8 @@ enum class ECCSlot : uint8
 	LowerThird,
 	Card,
 	Ticker,
+	/** Racing leaderboard tower down the left side. */
+	Tower,
 };
 
 /**
