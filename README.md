@@ -9,6 +9,7 @@ Each graphic is created entirely in code, and a single HTTP call updates all its
 - [docs/STATCARD.md](docs/STATCARD.md): the team / player stat card (3–5 rows, change underlines, rows staggered in).
 - [docs/SHOTCHART.md](docs/SHOTCHART.md): the shot chart: Kobe's 81 on a 3D half court, with a replay script.
 - [docs/TICKER.md](docs/TICKER.md): the score ticker (a crawl that keeps its place on updates, clean edges).
+- [docs/FOOTBALLBUG.md](docs/FOOTBALLBUG.md): the football score bug (down & distance, possession diamond, REPLAY tag).
 
 ## Architecture
 
@@ -136,6 +137,13 @@ It stops at the first refused call, and runs the Kobe dry run before anything go
 - **Kobe's 81:** read in place from the web app's `kobe81.json` and never copied here. It comes from ESPN's
   play-by-play, under Disney's terms of use, for personal, non-commercial use: see
   [docs/SHOTCHART.md](docs/SHOTCHART.md#data-where-it-comes-from).
+- **Rams 54, Chiefs 51 (2018):** `data/classics/rams_chiefs_2018.json`, a processed timeline of this one game
+  from nflverse's 2018 play-by-play and roster (raw files not in the repo; their SHA-256, URLs and the retrieval
+  date are in the JSON). Licence: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit:
+  **Play-by-play data: nflverse (nflverse-data / nflfastR), CC BY 4.0.** Changed: only this game, only the
+  fields the graphics use, full names from the roster, a derived clock after each play; team codes are mapped
+  for display only (`data/onair_codes.json`: LA → LAR). nflverse notes that NFL data belong to their
+  respective owners and are governed by their terms of use, so this is for a personal, non-commercial demo.
 - **No logos.** No league, team or network logos anywhere; names are plain text.
 
 ## Security choices

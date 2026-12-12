@@ -1,0 +1,6 @@
+{
+ "about": "Data code -> on-air code, per source. Display only: data files keep their own codes. A code not listed is shown as it is. On-air codes are 2-4 capital letters.",
+ "nflverse": {
+  "LA": "LAR"
+ }
+}
