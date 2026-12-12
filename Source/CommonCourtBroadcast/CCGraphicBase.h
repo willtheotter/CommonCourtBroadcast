@@ -291,6 +291,10 @@ private:
 	void ApplyTransition();
 	/** Every part hangs off Content (a level saved before Content existed can hold them on the root). */
 	void AttachPartsToContent();
+	/** Off air: hides every rendered part of the graphic itself, not only through Content. */
+	void HideAllParts();
+	/** Off air at once, no out-animation: for a graphic another one replaces in the same spot. */
+	void CutOut();
 
 	UPROPERTY(Transient)
 	TObjectPtr<UStaticMesh> CubeMesh;

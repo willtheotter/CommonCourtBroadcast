@@ -135,6 +135,18 @@ void ACCGraphicBase::AttachPartsToContent()
 	}
 }
 
+void ACCGraphicBase::HideAllParts()
+{
+	TInlineComponentArray<UPrimitiveComponent*> Parts(this);
+	for (UPrimitiveComponent* Part : Parts)
+	{
+		if (Part && Part->IsVisible())
+		{
+			Part->SetVisibility(false);
+		}
+	}
+}
+
 // ---------------------------------------------------------------------------
 // Data
 
@@ -277,7 +289,8 @@ void ACCGraphicBase::TakeIn()
 	for (ACCGraphicBase* Other : SameSlot)
 	{
 		UE_LOG(LogCCGraphics, Log, TEXT("%s: TakeIn takes %s out of slot %s"), *GetName(), *Other->GetName(), SlotName(Slot));
-		Other->TakeOut();
+		// Cut, not animated: an outgoing card shrinking under the incoming one shows its letters through it.
+		Other->CutOut();
 		Taken.Add(Other->GetName());
 	}
 	LastTakeIn = Taken.IsEmpty() ? FString(TEXT("on air"))
@@ -296,6 +309,20 @@ void ACCGraphicBase::TakeOut()
 	UE_LOG(LogCCGraphics, Log, TEXT("%s: TakeOut"), *GetName());
 	bOnAir = false;
 	StartTransition(0.f);
+}
+
+void ACCGraphicBase::CutOut()
+{
+	UE_LOG(LogCCGraphics, Log, TEXT("%s: TakeOut (cut)"), *GetName());
+	bOnAir = false;
+	if (TransitionTicker.IsValid())
+	{
+		FTSTicker::RemoveTicker(TransitionTicker);
+		TransitionTicker.Reset();
+	}
+	Progress = TargetProgress = 0.f;
+	ApplyTransition();
+	UE_LOG(LogCCGraphics, Log, TEXT("%s: off air"), *GetName());
 }
 
 void ACCGraphicBase::StartTransition(float Target)
@@ -354,6 +381,11 @@ void ACCGraphicBase::ApplyTransition()
 			// Propagation made every part visible; the layout hides the ones with zero size again.
 			ApplyLayout();
 		}
+	}
+	if (!bShow)
+	{
+		// Off air means nothing of it renders: every part, whatever it hangs off or whatever set it visible.
+		HideAllParts();
 	}
 
 	// Ease-out cubic on the way in; the same curve run backwards is ease-in on the way out.

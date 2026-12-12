@@ -195,8 +195,9 @@ void ACCQBDuel::UpdateQBDuel(const FString& AwayPasser, const FString& AwayTeam,
 
 void ACCQBDuel::CommitLatestToShown()
 {
-	// Underline what changed, but only for the same two passers: a new matchup isn't a change.
-	const bool bSamePair = bHasShown && ShownAway.Passer == LatestAway.Passer && ShownHome.Passer == LatestHome.Passer;
+	// Underline what changed, but only for the same two passers and only on air: a new matchup isn't a
+	// change, and values sent while it's off air had nothing on screen to change from.
+	const bool bSamePair = bOnAir && bHasShown && ShownAway.Passer == LatestAway.Passer && ShownHome.Passer == LatestHome.Passer;
 	ShownChanged.Reset();
 	bool bAny = false;
 	for (int32 i = 0; i < NumStats; ++i)

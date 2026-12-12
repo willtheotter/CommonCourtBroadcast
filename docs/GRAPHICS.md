@@ -36,7 +36,12 @@ The screen has five slots (the web app's four plus `tower`) and one graphic per 
 | `tower` | leader tower (racing) |
 
 - **TakeIn takes the slot's other graphic out first**, and logs it:
-  `CCShotChart_1: TakeIn takes CCStatCard_1 out of slot card`.
+  `CCShotChart_1: TakeIn takes CCStatCard_1 out of slot card`. That one **cuts** out (`TakeOut (cut)`, no
+  out-animation), so nothing of it shows through the incoming graphic in the same spot.
+- **Off air, nothing renders**: once a graphic is off air (TakeOut finished, or cut), every part of it, text,
+  boxes, markers and court lines, is hidden, not faded. A part saved in the level hanging off the actor's root
+  instead of `Content` is re-attached when the graphic is built, with a warning
+  (`… was attached to Root, not Content; re-attached (save the level to keep it).`).
 - **TakeIn is refused if the graphic would overlap an on-air graphic in another slot** (logged as an error,
   nothing changes): `CCStatCard_1: TakeIn refused: it would overlap CCScoreBug_1 (slot bug), which is on air.`
   Clear the other one first, or move one of them. The placements in the docs never overlap.
