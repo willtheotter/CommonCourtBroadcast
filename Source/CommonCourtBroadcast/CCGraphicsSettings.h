@@ -50,6 +50,10 @@ struct COMMONCOURTBROADCAST_API FCCPalette
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Palette")
 	FColor Delayed = FColor(0xE0, 0xA1, 0x00);
 
+	/** Court lines on Panel Deep (web: white at 32% over the court). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Palette")
+	FColor CourtLine = FColor(0x56, 0x57, 0x5A);
+
 	/** Missed-shot markers. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Palette")
 	FColor Miss = FColor(0xC9, 0xD1, 0xDC);

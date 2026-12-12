@@ -19,12 +19,12 @@ rc_up() {
 # (<prefix>, <prefix>_0 … <prefix>_9 in level Main). OBJECT_PATH, if set, wins.
 find_actor() {
   if [ -n "${OBJECT_PATH:-}" ]; then echo "$OBJECT_PATH"; return 0; fi
-  local name path code
+  local name obj code
   for name in "$1" "$1"_{0..9}; do
-    path="$LEVEL_PREFIX.$name"
+    obj="$LEVEL_PREFIX.$name"
     code="$(curl -sS -o /dev/null -w '%{http_code}' -X PUT "$RC/remote/object/describe" -H "Content-Type: application/json" \
-      --data "$(json '{"ObjectPath": a[0]}' "$path")")"
-    if [ "$code" = 200 ]; then echo "$path"; return 0; fi
+      --data "$(json '{"ObjectPath": a[0]}' "$obj")")"
+    if [ "$code" = 200 ]; then echo "$obj"; return 0; fi
   done
   echo "No $1 actor found in level Main. Place one (see docs) or set OBJECT_PATH." >&2
   return 1

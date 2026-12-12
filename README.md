@@ -7,6 +7,7 @@ Each graphic is created entirely in code, and a single HTTP call updates all its
 - [docs/SCOREBUG.md](docs/SCOREBUG.md): the score bug.
 - [docs/LOWERTHIRD.md](docs/LOWERTHIRD.md): the lower third (headline, subtitle, tag, accent; sizes to its text; staged take in/out).
 - [docs/STATCARD.md](docs/STATCARD.md): the team / player stat card (3–5 rows, change underlines, rows staggered in).
+- [docs/SHOTCHART.md](docs/SHOTCHART.md): the shot chart: Kobe's 81 on a 3D half court, with a replay script.
 
 ## Architecture
 
@@ -23,9 +24,11 @@ score data (script / local tool)
 - `Source/CommonCourtBroadcast/CCScoreBug.*` is the score bug. Its layout is recalculated in `OnConstruction` from editable pixel values (800×186 plate), and the shapes and text are unlit.
 - `Source/CommonCourtBroadcast/CCLowerThird.*` is the lower third (1100×140 box; the plate sizes to its text).
 - `Source/CommonCourtBroadcast/CCStatCard.*` is the stat card (640×500 box).
+- `Source/CommonCourtBroadcast/CCShotChart.*` is the shot chart (600×740 box, court in 3D).
 - `scripts/rc_scorebug.sh` provides the `describe`, `update`, `delayed on|off` and `take in|out` commands.
 - `scripts/test_scorebug.sh` is the score bug's end-to-end test.
 - `scripts/rc_lowerthird.sh` / `test_lowerthird.sh` and `scripts/rc_statcard.sh` / `test_statcard.sh` do the same for the lower third and the stat card, on the shared helpers in `scripts/rc_lib.sh`.
+- `scripts/test_shotchart.sh` tests the shot chart, and `scripts/replay_shotchart.py` replays Kobe's 81 into it at 1x, 5x or 20x. Both read the timeline from the common-court web app in place; it isn't copied into this repo.
 - `Config/DefaultRemoteControl.ini` and `Config/DefaultEngine.ini` hold the security settings below.
 
 ## Requirements

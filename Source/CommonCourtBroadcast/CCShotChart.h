@@ -1,0 +1,346 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "CCGraphicBase.h"
+#include "Components/TextRenderComponent.h"
+#include "CCShotChart.generated.h"
+
+class UInstancedStaticMeshComponent;
+class UMaterialInstanceDynamic;
+class USceneComponent;
+class UStaticMesh;
+class UStaticMeshComponent;
+class UTextRenderComponent;
+
+/** One field-goal attempt, in the timeline's frame: feet, hoop at (25, 0), x across (0–50), y away from the baseline. */
+struct FCCShot
+{
+	float X = 0.f;
+	float Y = 0.f;
+	bool bMade = false;
+	int32 Value = 2;
+	int32 Seq = 0;
+};
+
+/**
+ * Shot chart for a Classic replay, after the web app's shot-chart template (600x740 box), with the
+ * half court in 3D:
+ *
+ *   KOBE BRYANT                SHOT CHART          header (DATA DELAYED replaces the kicker)
+ *   [ half court, drawn to NBA scale, tilted back ]  lines are thin slabs; markers stand off the floor
+ *   ● Made   ✕ Missed   ◯ 3-pt attempt             legend
+ *   FG 28-46     3PT 7-13   |   FT 18-20           FT have no court location, so they're a counter
+ *
+ * Made = filled disc, missed = X (shape, not just colour), 3-point attempts get a ring. Several attempts on
+ * one spot get a made/attempted label. The newest shot pops in with an expanding ring. A REPLAY tag above
+ * the card is always drawn: this graphic only ever shows a replayed game.
+ *
+ * Shots are plotted exactly where the data puts them; anything off the half court is dropped, never moved.
+ * Data arrives through UpdateShotChart / SetDataDelayed / TakeIn / TakeOut (Remote Control).
+ */
+UCLASS(Blueprintable, meta = (DisplayName = "CC Shot Chart"))
+class COMMONCOURTBROADCAST_API ACCShotChart : public ACCGraphicBase
+{
+	GENERATED_BODY()
+
+public:
+	static constexpr int32 MaxStackLabels = 8;
+
+	ACCShotChart();
+
+	/**
+	 * Sets the whole chart in one call. Shots are "x|y|made|value|seq" (feet; made 0/1; value 2/3).
+	 * Latest is the seq of the newest shot (it pops in), or 0 for none. FG / ThreePT / FT are "made-attempted".
+	 * Refused (logged, nothing changes) if Player is empty, a counter isn't "made-attempted", or FG / 3PT
+	 * don't match the shots plotted. Invalid or off-court shots are dropped with a warning, then the counters
+	 * must still match, so a dropped shot also refuses the update.
+	 */
+	UFUNCTION(BlueprintCallable, CallInEditor, Category = "ShotChart")
+	void UpdateShotChart(const FString& Player, const TArray<FString>& Shots, int32 Latest, const FString& FG, const FString& ThreePT, const FString& FT);
+
+	/** Details-panel button: pushes the values in ShotChart|Data through UpdateShotChart. */
+	UFUNCTION(CallInEditor, Category = "ShotChart")
+	void ApplyDataFromDetails();
+
+	// ---------- Components ----------
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ShotChart|Components")
+	TObjectPtr<UStaticMeshComponent> CardPanel;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ShotChart|Components")
+	TObjectPtr<UStaticMeshComponent> TopEdge;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ShotChart|Components")
+	TObjectPtr<UStaticMeshComponent> StatDivider;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ShotChart|Components")
+	TObjectPtr<UTextRenderComponent> PlayerText;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ShotChart|Components")
+	TObjectPtr<UTextRenderComponent> KickerText;
+
+	/** The court: pivots on its half-court edge and tilts back by CourtTilt. Everything on the floor hangs off it. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ShotChart|Components")
+	TObjectPtr<USceneComponent> CourtPivot;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ShotChart|Components")
+	TObjectPtr<UStaticMeshComponent> CourtFloor;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ShotChart|Components")
+	TObjectPtr<UInstancedStaticMeshComponent> CourtLines;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ShotChart|Components")
+	TObjectPtr<UInstancedStaticMeshComponent> MadeDiscs;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ShotChart|Components")
+	TObjectPtr<UInstancedStaticMeshComponent> MissBars;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ShotChart|Components")
+	TObjectPtr<UInstancedStaticMeshComponent> MadeRings;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ShotChart|Components")
+	TObjectPtr<UInstancedStaticMeshComponent> MissRings;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ShotChart|Components")
+	TObjectPtr<UInstancedStaticMeshComponent> PulseRing;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ShotChart|Components")
+	TArray<TObjectPtr<UTextRenderComponent>> StackLabels;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ShotChart|Components")
+	TObjectPtr<UStaticMeshComponent> LegendDisc;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ShotChart|Components")
+	TObjectPtr<UInstancedStaticMeshComponent> LegendMiss;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ShotChart|Components")
+	TObjectPtr<UInstancedStaticMeshComponent> LegendRing;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ShotChart|Components")
+	TObjectPtr<UTextRenderComponent> LegendMadeText;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ShotChart|Components")
+	TObjectPtr<UTextRenderComponent> LegendMissText;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ShotChart|Components")
+	TObjectPtr<UTextRenderComponent> LegendThreeText;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ShotChart|Components")
+	TObjectPtr<UTextRenderComponent> FGLabel;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ShotChart|Components")
+	TObjectPtr<UTextRenderComponent> FGText;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ShotChart|Components")
+	TObjectPtr<UTextRenderComponent> ThreeLabel;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ShotChart|Components")
+	TObjectPtr<UTextRenderComponent> ThreeText;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ShotChart|Components")
+	TObjectPtr<UTextRenderComponent> FTLabel;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ShotChart|Components")
+	TObjectPtr<UTextRenderComponent> FTText;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ShotChart|Components")
+	TObjectPtr<UTextRenderComponent> FTNote;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ShotChart|Components")
+	TObjectPtr<UStaticMeshComponent> ReplayPlate;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ShotChart|Components")
+	TObjectPtr<UInstancedStaticMeshComponent> ReplayFrame;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ShotChart|Components")
+	TObjectPtr<UStaticMeshComponent> ReplayDot;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ShotChart|Components")
+	TObjectPtr<UTextRenderComponent> ReplayText;
+
+	// ---------- Layout (px; 1 px = 1 unit) ----------
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Layout", meta = (ClampMin = "100"))
+	float CardWidth = 600.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Layout", meta = (ClampMin = "100"))
+	float CardHeight = 740.f;
+
+	/** Court drawn this wide; 50 ft across, so 560 px = 11.2 px per foot (the web's scale). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Layout", meta = (ClampMin = "100"))
+	float CourtWidthPx = 560.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Layout", meta = (ClampMin = "0"))
+	float CourtTop = 64.f;
+
+	/** How far the court leans back from the card's plane, degrees (0 = flat like the web). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Layout", meta = (ClampMin = "0", ClampMax = "80"))
+	float CourtTilt = 22.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Layout", meta = (ClampMin = "0.5"))
+	float LineThickness = 2.f;
+
+	/** Marker radius, px (the X spans the same box). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Layout", meta = (ClampMin = "2"))
+	float MarkerRadius = 9.f;
+
+	/** How far markers stand off the floor, px, so they read as objects on the court. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Layout", meta = (ClampMin = "0"))
+	float MarkerHeight = 4.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Layout", meta = (ClampMin = "0"))
+	float RingGap = 5.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Layout", meta = (ClampMin = "0.5"))
+	float RingStroke = 2.5f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Layout", meta = (ClampMin = "0.5"))
+	float MissStroke = 3.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Layout", meta = (ClampMin = "1"))
+	float PlayerTextSize = 30.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Layout", meta = (ClampMin = "1"))
+	float KickerTextSize = 18.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Layout", meta = (ClampMin = "1"))
+	float StackTextSize = 20.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Layout", meta = (ClampMin = "1"))
+	float LegendTextSize = 17.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Layout", meta = (ClampMin = "1"))
+	float StatLabelTextSize = 16.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Layout", meta = (ClampMin = "1"))
+	float StatValueTextSize = 52.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Layout", meta = (ClampMin = "1"))
+	float NoteTextSize = 13.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Layout", meta = (ClampMin = "1"))
+	float ReplayTextSize = 26.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Layout", meta = (ClampMin = "0", Units = "s"))
+	float PopSeconds = 0.35f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Layout", meta = (ClampMin = "0", Units = "s"))
+	float PulseSeconds = 1.1f;
+
+	/** Staged take-in: card grows down [0, CardEnd]; text [TextStart, TextEnd]; court swings up from edge-on [CourtStart, CourtEnd]; markers pop [MarkersStart, 1]. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Graphic|Transition", meta = (ClampMin = "0", ClampMax = "1"))
+	float CardEnd = 0.35f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Graphic|Transition", meta = (ClampMin = "0", ClampMax = "1"))
+	float TextStart = 0.2f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Graphic|Transition", meta = (ClampMin = "0", ClampMax = "1"))
+	float TextEnd = 0.5f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Graphic|Transition", meta = (ClampMin = "0", ClampMax = "1"))
+	float CourtStart = 0.25f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Graphic|Transition", meta = (ClampMin = "0", ClampMax = "1"))
+	float CourtEnd = 0.75f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Graphic|Transition", meta = (ClampMin = "0", ClampMax = "1"))
+	float MarkersStart = 0.65f;
+
+	// ---------- Data ----------
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Data", meta = (ClampMin = "1"))
+	int32 MaxPlayerLength = 24;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Data", meta = (ClampMin = "1"))
+	int32 MaxShots = 100;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Data")
+	FString ReplayTagText = TEXT("REPLAY");
+
+	/** Latest values received (also editable here; press ApplyDataFromDetails to push them). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Data")
+	FString PlayerValue = TEXT("PLAYER");
+
+	/** "x|y|made|value|seq" per field-goal attempt. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Data")
+	TArray<FString> ShotsValue;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Data")
+	int32 LatestValue = 0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Data")
+	FString FGValue = TEXT("0-0");
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Data")
+	FString ThreePTValue = TEXT("0-0");
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Data")
+	FString FTValue = TEXT("0-0");
+
+	// ---------- On screen (read-only, for checks) ----------
+
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "ShotChart|On Screen")
+	FString ShownPlayer;
+
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "ShotChart|On Screen")
+	int32 ShownShotCount = 0;
+
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "ShotChart|On Screen")
+	FString ShownFG;
+
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "ShotChart|On Screen")
+	FString ShownThreePT;
+
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "ShotChart|On Screen")
+	FString ShownFT;
+
+	/** Spots with more than one attempt, as "x,y:made/attempted". */
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "ShotChart|On Screen")
+	TArray<FString> ShownStacks;
+
+	/** Seq of the last shot that popped in (0 = none yet). */
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "ShotChart|On Screen")
+	int32 LastPopSeq = 0;
+
+protected:
+	virtual FVector2D GetGraphicSize() const override { return FVector2D(CardWidth, CardHeight); }
+	virtual void CommitLatestToShown() override;
+	virtual void ApplyLook() override;
+	virtual void ApplyLayout() override;
+	virtual void RefreshContent() override;
+	virtual bool TickAnimation(float DeltaSeconds) override;
+
+private:
+	/** Parses shots; logs drops when bLog. */
+	TArray<FCCShot> ParseShots(const TArray<FString>& In, bool bLog) const;
+
+	/** "made-attempted" -> numbers; false if malformed. */
+	static bool ParseMadeAtt(const FString& In, int32& Made, int32& Att);
+
+	UInstancedStaticMeshComponent* MakeISM(const TCHAR* Name, UStaticMesh* Mesh, USceneComponent* Parent);
+	UStaticMeshComponent* MakeMesh(const TCHAR* Name, UStaticMesh* Mesh, USceneComponent* Parent);
+
+	/** Court (feet) -> CourtPivot local (px), Lift px off the floor toward the viewer. */
+	FVector CourtToPivot(float XFt, float YFt, float Lift) const;
+
+	/** One slab from A to B in the YZ plane of the component it is added to. */
+	static void AddSegment(UInstancedStaticMeshComponent* ISM, const FVector& A, const FVector& B, float Width, float Depth);
+	static void AddRing(UInstancedStaticMeshComponent* ISM, const FVector& Centre, float Radius, float Width, float Depth, int32 Segments = 24);
+	static void AddCross(UInstancedStaticMeshComponent* ISM, const FVector& Centre, float HalfSize, float Width, float Depth);
+
+	void RebuildCourtLines();
+	void RebuildMarkers(float MarkerAmount);
+	void PlaceTextStaged(UTextRenderComponent* Text, float X, float Y, float Size, float Amount, bool bVisible, EHorizTextAligment Align) const;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UStaticMesh> CylinderMesh;
+
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<UMaterialInstanceDynamic>> MIDs;
+
+	TArray<FCCShot> ShownShots;
+	TArray<TPair<FVector2D, FString>> StackSpots;
+
+	/** Seconds since the newest shot appeared; >= PulseSeconds when idle. */
+	float PopElapsed = 1000.f;
+};
