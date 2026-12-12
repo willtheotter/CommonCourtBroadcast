@@ -47,6 +47,15 @@ this repo (the decision was option (a)). It's from ESPN's play-by-play, under Di
 `~/WebStorm/common-court/src/features/broadcast/classics/kobe81.json`; set `KOBE81_JSON` to use another.
 The scripts refuse to run if it no longer adds up to the box score (FG 28-46, 3PT 7-13, FT 18-20).
 
+Licence check (2026-12-12):
+- **No open licence.** The common-court repo has no LICENSE file, and the timeline has no `licence` field
+  (the F1 classic has one: CC BY-NC-SA 4.0). Its `source` says: ESPN game summary (play-by-play), event
+  260122013, retrieved 2026-12-11 "for a non-commercial portfolio demo; only this processed timeline is kept."
+- **What this repo holds:** no events, no shot locations. Only the read path, the field names, and the box-score
+  totals the scripts check against (28-46, 7-13, 18-20, 81 pts). Those are facts, also in the official box score.
+- **What that allows:** replaying and recording it for a personal, non-commercial portfolio demo, as the source
+  record says. Not redistributing `kobe81.json`, and not using the chart or a recording of it commercially.
+
 ## Remote functions
 
 | Function | Parameters | Rules |
