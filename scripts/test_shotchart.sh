@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Cycles the C++ shot chart through 11 states built from Kobe's 81 (the common-court timeline, read in
+# First dry-runs the whole Kobe replay (replay_shotchart.py --dry-run). Then cycles the C++ shot chart through 11 states built from Kobe's 81 (the common-court timeline, read in
 # place by replay_shotchart.py), DELAY seconds apart, via Remote Control (127.0.0.1 only). Reads values
 # back after each and checks the editor log. Ends PASS or FAILED.
 #
@@ -12,6 +12,16 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 . "$HERE/rc_lib.sh"
 DELAY="${DELAY:-3}"
+
+# Before anything goes on air: every event of the timeline through the payload builder and the replay's
+# printout, with the chart's own shot rules and the running points checked (no Unreal needed).
+echo "Dry run of the whole replay (no Unreal):"
+if ! dry="$(python3 -I "$HERE/replay_shotchart.py" --dry-run 2>&1)"; then
+  printf '%s\n' "$dry" | tail -15 | sed 's/^/  /'
+  echo "FAILED: the replay dry run; nothing was sent to Unreal."
+  exit 1
+fi
+printf '%s\n' "$dry" | tail -2 | sed 's/^/  /'
 
 rc_up || exit 1
 OBJ="$(find_actor CCShotChart)" || exit 1

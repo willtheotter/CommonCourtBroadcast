@@ -4,6 +4,7 @@
     scripts/replay_shotchart.py                 # 20x (about 2.5 minutes for the game)
     scripts/replay_shotchart.py --speed 5       # 1, 5 or 20
     scripts/replay_shotchart.py --from 3        # start at the 3rd quarter (earlier shots appear at once)
+    scripts/replay_shotchart.py --dry-run       # every event through the payload builder and the printout; no Unreal
     scripts/replay_shotchart.py --payload-fga 6 # print the UpdateShotChart parameters after 6 attempts (tests)
     scripts/replay_shotchart.py --payload-period 2
 
@@ -28,6 +29,7 @@ SPEEDS = (1, 5, 20)
 
 # Box score (official): what the full replay must add up to. common-court's kobe81.truth.ts holds the same.
 FINAL = {"FG": "28-46", "ThreePT": "7-13", "FT": "18-20"}
+FINAL_PTS = 81
 
 
 def load_timeline():
@@ -93,8 +95,41 @@ def call(obj, function, params):
                  "Check the allowlist rows in docs/SHOTCHART.md.")
 
 
+def points(s):
+    """Points from the counters: 2 per field goal, 1 more per three, 1 per free throw."""
+    fg, tp, ft = (int(s[k].split("-")[0]) for k in ("FG", "ThreePT", "FT"))
+    return 2 * fg + tp + ft
+
+
+def final_line(s):
+    ok = all(s[k] == v for k, v in FINAL.items()) and points(s) == FINAL_PTS
+    return ok, (f"Final: FG {s['FG']}, 3PT {s['ThreePT']}, FT {s['FT']}, {points(s)} pts  "
+                f"({'matches' if ok else 'DOES NOT MATCH'} the box score {FINAL['FG']}, {FINAL['ThreePT']}, {FINAL['FT']}, {FINAL_PTS} pts)")
+
+
+def check_shots(s):
+    """The same rules UpdateShotChart applies, so a bad payload shows up here and not on air. Returns problems."""
+    problems, seen = [], set()
+    for item in s["Shots"]:
+        x, y, made, value, seq = item.split("|")
+        if not (0 <= float(x) <= 50 and -5.25 <= float(y) <= 41.75):
+            problems.append(f"shot {item} is off the half court")
+        if made not in ("0", "1") or value not in ("2", "3"):
+            problems.append(f"shot {item} has a bad made or value")
+        if seq in seen:
+            problems.append(f"shot {item} repeats seq {seq}")
+        seen.add(seq)
+    if len(s["Shots"]) > 100:
+        problems.append(f"{len(s['Shots'])} shots, more than the chart's 100")
+    return problems
+
+
 def describe(e, s):
-    what = {"fg": f"{'makes' if e['made'] else 'misses'} {e['value']}", "ft": f"{'makes' if e['made'] else 'misses'} FT"}[e["kind"]]
+    result = "makes" if e["made"] else "misses"
+    if e["kind"] == "fg":
+        what = f"{result} {e['value']}"
+    else:
+        what = f"{result} FT"
     return f"Q{e['period']} {e['clock']:>5}  {what:<9}  {e['pts']:>2} pts   FG {s['FG']:<6} 3PT {s['ThreePT']:<5} FT {s['FT']}"
 
 
@@ -102,6 +137,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--speed", type=int, default=20, choices=SPEEDS, help="game seconds per real second (default 20)")
     ap.add_argument("--from", dest="start", type=int, default=1, choices=(1, 2, 3, 4), help="quarter to start playing from")
+    ap.add_argument("--dry-run", action="store_true", help="build and print every update without contacting Unreal; exit 1 on any problem")
     ap.add_argument("--payload-fga", type=int, help="print the parameters after this many field-goal attempts, then exit")
     ap.add_argument("--payload-period", type=int, choices=(1, 2, 3, 4), help="print the parameters at the end of this quarter, then exit")
     args = ap.parse_args()
@@ -121,6 +157,23 @@ def main():
     if args.payload_period is not None:
         print(json.dumps(state(timeline, [e for e in events if e["period"] <= args.payload_period])))
         return
+
+    if args.dry_run:
+        played, problems = [], []
+        for e in events:
+            played.append(e)
+            s = state(timeline, played)
+            print(describe(e, s))
+            problems += [f"after seq {e['seq']}: {p}" for p in check_shots(s)]
+            if points(s) != e["pts"]:
+                problems.append(f"after seq {e['seq']}: counters give {points(s)} pts, the timeline says {e['pts']}")
+        ok, line = final_line(state(timeline, played))
+        print(line)
+        print(f"Dry run: {len(events)} events ({sum(e['kind'] == 'fg' for e in events)} FG, "
+              f"{sum(e['kind'] == 'ft' for e in events)} FT), {len(problems)} problem(s).")
+        for p in problems:
+            print("  " + p)
+        sys.exit(0 if ok and not problems else 1)
 
     obj = find_actor()
     before = [e for e in events if e["period"] < args.start]
@@ -150,10 +203,8 @@ def main():
         print(f"\nStopped at game time {clock // 60}:{clock % 60:02d}; the chart keeps what it shows.")
         return
 
-    s = state(timeline, played)
-    ok = all(s[k] == v for k, v in FINAL.items())
-    print(f"Final: FG {s['FG']}, 3PT {s['ThreePT']}, FT {s['FT']}  "
-          f"({'matches' if ok else 'DOES NOT MATCH'} the box score {FINAL['FG']}, {FINAL['ThreePT']}, {FINAL['FT']})")
+    ok, line = final_line(state(timeline, played))
+    print(line)
     sys.exit(0 if ok else 1)
 
 

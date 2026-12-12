@@ -66,10 +66,14 @@ scripts/replay_shotchart.py --speed 20
 ```
 
 - `--speed 1`, `5` or `20` (game seconds per real second; the 48-minute game takes 48, 9.6 or 2.4 minutes).
+- `--dry-run` sends nothing: it puts every event (46 field goals, 20 free throws) through the payload
+  builder and the printout, applies the chart's shot rules, checks the running points against the timeline,
+  and exits 1 on any problem. `test_shotchart.sh` runs it first.
 - `--from 3` starts at the 3rd quarter: everything before appears at once, then it plays.
 - It clears DATA DELAYED, sends the starting state, takes the chart on air, then sends the full state after
   each Kobe field goal or free throw at its game time, printing `Q3 6:21  makes 3   39 pts   FG …`.
-- At the end it checks the totals against the box score and exits 0, or 1 if they differ. Ctrl-C stops it;
+- At the end it checks the totals against the box score and exits 0, or 1 if they differ. The last line reads
+  `Final: FG 28-46, 3PT 7-13, FT 18-20, 81 pts  (matches the box score …)`. Ctrl-C stops it;
   the chart keeps what it shows.
 
 ## Setup (once)
@@ -98,7 +102,8 @@ scripts/replay_shotchart.py --speed 20
 scripts/test_shotchart.sh
 ```
 
-Eleven states built from the real timeline (only the long player name is test text), 3 s apart
+First a dry run of the whole replay (no Unreal; a failure stops the test before anything goes on air), then
+eleven states built from the real timeline (only the long player name is test text), 3 s apart
 (`DELAY=5` to slow down). It reads values back after each, checks the editor log, and prints `PASS` or
 `FAILED: n check(s)`.
 
