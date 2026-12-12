@@ -250,7 +250,8 @@ protected:
 	virtual void RefreshContent() override;
 
 private:
-	FString TrimField(const FString& Value, int32 MaxLen, const TCHAR* Field, bool bLog) const;
+	/** bAtWord: cut at a word boundary when one fits (names). */
+	FString TrimField(const FString& Value, int32 MaxLen, const TCHAR* Field, bool bLog, bool bAtWord = false) const;
 	FColor ResolveStripe(const FString& Hex, const TCHAR* Side, bool bLog) const;
 	static bool IsScore(const FString& Score);
 	static FString OrdinalDown(int32 Down);

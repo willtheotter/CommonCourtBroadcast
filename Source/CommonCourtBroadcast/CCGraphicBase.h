@@ -249,6 +249,12 @@ protected:
 	/** Trims In to MaxLen characters. Returns true if it trimmed (the caller logs its own warning). */
 	static bool TrimToLength(const FString& In, int32 MaxLen, FString& Out);
 
+	/**
+	 * As TrimToLength, but at the last word boundary that fits ("NEW YORK YANKEES", 12 -> "NEW YORK"); a hard
+	 * cut only when no boundary fits (one long word). Trailing spaces are dropped. Returns true if it trimmed.
+	 */
+	static bool TrimToWord(const FString& In, int32 MaxLen, FString& Out);
+
 	/** For constructors: a cube slab / a text component under Content. */
 	UStaticMeshComponent* MakeBox(const TCHAR* Name);
 	UTextRenderComponent* MakeText(const TCHAR* Name);

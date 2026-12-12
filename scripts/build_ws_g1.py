@@ -281,7 +281,7 @@ def main():
                     "inning": inning, "half": "top" if side == 0 else "bottom",
                     "batter": bat, "pitcher": pitcher[1 - side], "count": count, "event": ev, "kind": kind,
                     "hit": HITS.get(kind), "pa_end": pa_end,
-                    "pitches": counted if pa_end else len(ps), "batted": ball,
+                    "pitches": counted, "batted": ball,
                     "outs_before": outs, "outs_after": outs + out_n,
                     "bases_before": [before[1], before[2], before[3]], "bases_after": [new[1], new[2], new[3]],
                     "scored": scored,

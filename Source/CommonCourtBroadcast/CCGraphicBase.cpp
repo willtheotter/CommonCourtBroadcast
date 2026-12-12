@@ -142,6 +142,37 @@ bool ACCGraphicBase::TrimToLength(const FString& In, int32 MaxLen, FString& Out)
 	return true;
 }
 
+bool ACCGraphicBase::TrimToWord(const FString& In, int32 MaxLen, FString& Out)
+{
+	MaxLen = FMath::Max(1, MaxLen);
+	if (In.Len() <= MaxLen)
+	{
+		Out = In;
+		return false;
+	}
+	FString Cut = In.Left(MaxLen);
+	if (!FChar::IsWhitespace(In[MaxLen]))
+	{
+		// The cut falls inside a word: go back to the last space, if there is one.
+		int32 Space = INDEX_NONE;
+		for (int32 i = Cut.Len() - 1; i > 0; --i)
+		{
+			if (FChar::IsWhitespace(Cut[i]))
+			{
+				Space = i;
+				break;
+			}
+		}
+		if (Space != INDEX_NONE)
+		{
+			Cut = Cut.Left(Space);
+		}
+	}
+	Cut.TrimEndInline();
+	Out = Cut.IsEmpty() ? In.Left(MaxLen) : Cut;
+	return true;
+}
+
 // ---------------------------------------------------------------------------
 // Transitions
 

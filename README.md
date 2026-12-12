@@ -14,6 +14,7 @@ Each graphic is created entirely in code, and a single HTTP call updates all its
 - [docs/PASSCHART.md](docs/PASSCHART.md): a quarterback's passes by zone (air yards × direction), refused unless they add up.
 - [docs/QBDUEL.md](docs/QBDUEL.md): two quarterbacks' lines side by side, changes underlined.
 - [docs/RAMS_CHIEFS.md](docs/RAMS_CHIEFS.md): the Classic Rams 54, Chiefs 51 replay into all of them, with a ground-truth check.
+- [docs/BASEBALLBUG.md](docs/BASEBALLBUG.md): the baseball score bug (inning arrow, count, outs, bases diamond, REPLAY tag).
 
 ## Architecture
 
@@ -29,6 +30,7 @@ score data (script / local tool)
              ├─ ACCFootballBug UpdateFootballBug(Away…, Home…, Quarter, Clock, Status, Down, Distance, …, Tag)
              ├─ ACCPassChart   UpdatePassChart(Passer, Team, Attempts[], Latest, CmpAtt, Yards, TD, INT, Credit)
              ├─ ACCQBDuel      UpdateQBDuel(Away…, Home…, Credit)
+             ├─ ACCBaseballBug UpdateBaseballBug(Away…, Home…, Inning, Half, Status, Outs, Balls, Strikes, bases…, Tag)
              └─ every one:     SetDataDelayed(bool) → DATA DELAYED, holds values
                                TakeIn() / TakeOut()  → animated on / off air
 ```
@@ -50,6 +52,7 @@ every one has Rotation `Z -90`):
 | CC Football Bug | 760×110 | `X 20, Y 100, Z 38` (the score bug's corner; one bug at a time) |
 | CC Pass Chart | 600×740 | `X -1028, Y 100, Z -373` (the shot chart's spot) |
 | CC QB Duel | 640×500 | `X -1008, Y 100, Z -323` (the stat card's spot) |
+| CC Baseball Bug | 760×110 | `X 20, Y 100, Z 38` (the football bug's spot) |
 
 An actor's location is its graphic's centre (canvas box without the REPLAY tag). Slots, overlaps and title safe:
 [docs/GRAPHICS.md](docs/GRAPHICS.md#slots).
@@ -123,6 +126,10 @@ scripts/test_passchart.sh
 
 ```bash
 scripts/test_qbduel.sh
+```
+
+```bash
+scripts/test_baseballbug.sh
 ```
 
 ```bash

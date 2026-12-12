@@ -21,6 +21,7 @@ GRAPHICS=(
   "CCShotChart|card|1224,86,600,804"
   "CCTicker|ticker|96,966,1728,56"
   "CCFootballBug|bug|96,54,760,110"
+  "CCBaseballBug|bug|96,54,760,110"
   "CCPassChart|card|1224,86,600,804"
   "CCQBDuel|card|1184,156,640,564"
 )
@@ -72,7 +73,7 @@ else
   step "3/5 Card slot: needs both the stat card and the shot chart placed (skipped)"
 fi
 
-BUG="$(obj CCScoreBug)"; FBUG="$(obj CCFootballBug)"
+BUG="$(obj CCScoreBug)"; FBUG="$(obj CCFootballBug)"; BBUG="$(obj CCBaseballBug)"
 if [ -n "$BUG" ] && [ -n "$FBUG" ]; then
   step "   Bug slot: TAKE score bug, then TAKE football bug -> the score bug goes out by itself"
   check_call "$BUG" TakeIn '{}'
@@ -82,7 +83,17 @@ if [ -n "$BUG" ] && [ -n "$FBUG" ]; then
   expect "$BUG" bOnAir False
   expect "$FBUG" bOnAir True
   expect "$FBUG" LastTakeIn "on air (took ${BUG##*.} out of slot bug)"
-  check_call "$FBUG" TakeOut '{}'
+  if [ -n "$BBUG" ]; then
+    step "   ...TAKE baseball bug -> the football bug goes out by itself"
+    check_call "$BBUG" TakeIn '{}'
+    sleep 1.2
+    expect "$FBUG" bOnAir False
+    expect "$BBUG" bOnAir True
+    expect "$BBUG" LastTakeIn "on air (took ${FBUG##*.} out of slot bug)"
+    check_call "$BBUG" TakeOut '{}'
+  else
+    check_call "$FBUG" TakeOut '{}'
+  fi
   sleep 1.2
 else
   step "   Bug slot: needs both the score bug and the football bug placed (skipped)"
@@ -124,6 +135,7 @@ if [ -n "$CARD" ] && [ -n "$CHART" ]; then
 fi
 if [ -n "$BUG" ] && [ -n "$FBUG" ]; then
   expect_log LogCCGraphics "${FBUG##*.}: TakeIn takes ${BUG##*.} out of slot bug" "football bug takes the score bug out"
+  [ -z "$BBUG" ] || expect_log LogCCGraphics "${BBUG##*.}: TakeIn takes ${FBUG##*.} out of slot bug" "baseball bug takes the football bug out"
 fi
 if log_since 'LogCCGraphics: .*TakeIn refused' | grep -q .; then bad "a TakeIn was refused (see the log above)"; else ok "no TakeIn refused"; fi
 if log_since 'LogCCGraphics: .*outside title safe' | grep -q .; then bad "a graphic is outside title safe"; else ok "nothing outside title safe"; fi

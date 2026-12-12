@@ -59,10 +59,10 @@ ACCFootballBug::ACCFootballBug()
 // ---------------------------------------------------------------------------
 // Data
 
-FString ACCFootballBug::TrimField(const FString& Value, int32 MaxLen, const TCHAR* Field, bool bLog) const
+FString ACCFootballBug::TrimField(const FString& Value, int32 MaxLen, const TCHAR* Field, bool bLog, bool bAtWord) const
 {
 	FString Trimmed;
-	if (TrimToLength(Value, MaxLen, Trimmed))
+	if (bAtWord ? TrimToWord(Value, MaxLen, Trimmed) : TrimToLength(Value, MaxLen, Trimmed))
 	{
 		Trimmed.TrimEndInline();
 		if (bLog)
@@ -166,8 +166,8 @@ void ACCFootballBug::UpdateFootballBug(const FString& AwayName, const FString& A
 	}
 
 	// Trims are warnings, not refusals; logged once, here.
-	AwayNameValue = TrimField(Away, MaxNameLength, TEXT("AwayName"), true);
-	HomeNameValue = TrimField(Home, MaxNameLength, TEXT("HomeName"), true);
+	AwayNameValue = TrimField(Away, MaxNameLength, TEXT("AwayName"), true, /*bAtWord*/ true);
+	HomeNameValue = TrimField(Home, MaxNameLength, TEXT("HomeName"), true, /*bAtWord*/ true);
 	QuarterValue = TrimField(Quarter.TrimStartAndEnd(), MaxQuarterLength, TEXT("Quarter"), true);
 	ClockValue = TrimField(Clock.TrimStartAndEnd(), MaxClockLength, TEXT("Clock"), true);
 	StatusValue = TrimField(Status.TrimStartAndEnd(), MaxStatusLength, TEXT("Status"), true);
