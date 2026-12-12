@@ -43,7 +43,8 @@ sleep 1
 expect "$OBJ" bOnAir True
 expect "$OBJ" Slot Card
 expect "$OBJ" bInTitleSafe True
-echo "  canvas rect: $(read_prop "$OBJ" CanvasRect); $(read_prop "$OBJ" LastTakeIn)"
+expect "$OBJ" CanvasRect "1184,156,640,564"   # the docs' placement, rotation Z -90 (0 would put it edge-on: width 0)
+echo "  $(read_prop "$OBJ" LastTakeIn)"
 expect "$OBJ" ShownBatter "Teoscar Hernandez"
 expect "$OBJ" ShownPitcher "Gerrit Cole|NYY"
 expect "$OBJ" ShownSituation "BOT 7 · 0 OUTS · BASES EMPTY · NYY 2, LAD 1"
