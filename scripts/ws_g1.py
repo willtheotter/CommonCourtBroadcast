@@ -10,6 +10,8 @@
     scripts/ws_g1.py spray --team LAD --batter "Freddie Freeman"  # ...only his
     scripts/ws_g1.py spray --team both --through "Freddie Freeman" --inning 10   # ...up to and including that
                                                              #    plate appearance (it's outlined if in play)
+    scripts/ws_g1.py pitches --at "Freddie Freeman" --inning 10   # UpdatePitchSequence: his whole at-bat
+    scripts/ws_g1.py pitches --at "Juan Soto" --inning 6 --pitch 3 # ...only the first 3 pitches (no result yet)
     scripts/ws_g1.py events                                  # lists every event, numbered
 
 A player is a full name or a unique part of one; --inning N picks among his plate appearances (the last one
@@ -115,6 +117,97 @@ def ball_text(t, i, p):
     return f"{t['players'][p['batter']]}|{result}|{angle}|{depth}|{zone or ''}|{i + 1}"
 
 
+POSITION = {1: "P", 2: "C", 3: "1B", 4: "2B", 5: "3B", 6: "SS", 7: "LF", 8: "CF", 9: "RF"}
+HIT_WORDS = {"S": "SINGLE", "D": "DOUBLE", "DGR": "GROUND-RULE DOUBLE", "T": "TRIPLE", "HR": "HOME RUN"}
+OUT_WORDS = {"G": "GROUNDOUT", "F": "FLYOUT", "L": "LINEOUT", "P": "POPOUT", "BG": "BUNT GROUNDOUT", "BP": "BUNT POPOUT"}
+
+
+def result_text(p):
+    """What the plate appearance ended in, from the event's own fields ('HOME RUN · 4 RUNS SCORE')."""
+    kind, b = p["kind"], p["batted"]
+    basic = p["event"].split(".")[0]
+    mods = basic.split("/")[1:]
+    to = f" TO {POSITION[b['fielder']]}" if b and b.get("fielder") in POSITION else ""
+    if kind in HIT_WORDS:
+        words = HIT_WORDS[kind] + ("" if kind in ("HR", "DGR") else to)
+    elif kind == "K":
+        last = p["pitches"][-1]["code"] if p["pitches"] else ""
+        words = "STRIKEOUT LOOKING" if last == "C" else "STRIKEOUT SWINGING" if last == "S" else "STRIKEOUT"
+    elif kind in ("W", "IW", "HP"):
+        words = {"W": "WALK", "IW": "INTENTIONAL WALK", "HP": "HIT BY PITCH"}[kind]
+    elif kind == "E":
+        words = f"REACHES ON ERROR BY {POSITION[int(basic[1])]}"
+    elif kind == "FC":
+        words = "FIELDER'S CHOICE" + to
+    elif kind == "CI":
+        words = "CATCHER'S INTERFERENCE"
+    else:
+        if "GDP" in mods:
+            words = "GROUNDS INTO DOUBLE PLAY"
+        elif "SF" in mods:
+            words = "SAC FLY" + to
+        elif "SH" in mods:
+            words = "SAC BUNT" + to
+        elif "FO" in mods:
+            words = "FORCEOUT" + to
+        else:
+            words = ("FOUL " if "FL" in mods else "") + OUT_WORDS.get(b["trajectory"] if b else "", "OUT") + to
+    n = len(p["scored"])
+    return words + (f" · {n} RUN SCORES" if n == 1 else f" · {n} RUNS SCORE" if n else "")
+
+
+def situation_text(t, p):
+    """'BOT 10 · 2 OUTS · BASES LOADED · NYY 3, LAD 2', before the event."""
+    on = [i + 1 for i, r in enumerate(p["bases_before"]) if r]
+    names = {1: "1ST", 2: "2ND", 3: "3RD"}
+    bases = ("BASES EMPTY" if not on else "BASES LOADED" if len(on) == 3
+             else f"RUNNER ON {names[on[0]]}" if len(on) == 1 else f"RUNNERS ON {names[on[0]]} AND {names[on[1]]}")
+    outs = p["outs_before"]
+    return (f"{'TOP' if p['half'] == 'top' else 'BOT'} {p['inning']} · {outs} OUT{'' if outs == 1 else 'S'} · {bases} · "
+            f"{on_air(t['away'])} {p['away_before']}, {on_air(t['home'])} {p['home_before']}")
+
+
+def count_of(codes):
+    """Balls-strikes after these pitch codes, by the same rules as the pitch card."""
+    b = s = 0
+    for c in codes:
+        if c in BALL:
+            b += 1
+        elif c in STRIKE:
+            s += 1
+        elif c in FOUL and s < 2:
+            s += 1
+    return f"{b}-{s}"
+
+
+def pa_events(t, i):
+    """The events of the plate appearance that event i ends: steals and the like during it, then i."""
+    plays = t["plays"]
+    j = i
+    while j > 0 and not plays[j - 1]["pa_end"] and plays[j - 1]["batter"] == plays[i]["batter"] \
+            and (plays[j - 1]["inning"], plays[j - 1]["half"]) == (plays[i]["inning"], plays[i]["half"]):
+        j -= 1
+    return list(range(j, i + 1))
+
+
+def pitch_state(t, i, pitches=None):
+    """UpdatePitchSequence for event i: its plate appearance's pitches so far (or the first `pitches` of them).
+    The situation line is as the plate appearance began (before a steal during it)."""
+    p = t["plays"][i]
+    codes = [x["code"] for x in p["pitches"]]
+    whole = pitches is None or pitches >= len(codes)
+    codes = codes if whole else codes[:pitches]
+    bat_team = t["away"] if p["half"] == "top" else t["home"]
+    pit_team = t["home"] if p["half"] == "top" else t["away"]
+    return {
+        "Batter": t["players"][p["batter"]], "BatterTeam": on_air(bat_team),
+        "Pitcher": t["players"][p["pitcher"]], "PitcherTeam": on_air(pit_team),
+        "Situation": situation_text(t, t["plays"][pa_events(t, i)[0]]), "Pitches": codes, "Count": count_of(codes),
+        "Result": result_text(p) if whole and p["pa_end"] else "",
+        "Credit": t["source"]["credit"],
+    }
+
+
 def spray_state(t, team=None, batter=None, upto=None, latest=None):
     balls = balls_in_play(t, team, batter, upto)
     texts = [ball_text(t, i, p) for i, p in balls]
@@ -210,6 +303,11 @@ def main():
             print(f"{i:3d} {p['half'][:3]} {p['inning']:2d}  {p['outs_before']} out  {t['players'][p['batter']]:<22} {p['event']}")
         return
     inning = int(a[a.index("--inning") + 1]) if "--inning" in a else None
+    if a[:1] == ["pitches"] and "--at" in a:
+        i = find(t, a[a.index("--at") + 1], inning)
+        k = int(a[a.index("--pitch") + 1]) if "--pitch" in a else None
+        print(json.dumps(pitch_state(t, i, k)))
+        return
     if a[:1] == ["spray"]:
         team = a[a.index("--team") + 1] if "--team" in a else "both"
         team = None if team == "both" else team

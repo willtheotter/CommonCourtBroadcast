@@ -23,6 +23,7 @@ GRAPHICS=(
   "CCFootballBug|bug|96,54,760,110"
   "CCBaseballBug|bug|96,54,760,110"
   "CCSprayChart|card|1224,86,600,804"
+  "CCPitchSequence|card|1184,156,640,564"
   "CCPassChart|card|1224,86,600,804"
   "CCQBDuel|card|1184,156,640,564"
 )
