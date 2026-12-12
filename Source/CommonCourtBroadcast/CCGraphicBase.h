@@ -41,6 +41,31 @@ enum class ECCTransitionDirection : uint8
 	FromLeft,
 };
 
+/** Screen slot, as the web app's layers: one graphic per slot is on air. */
+UENUM(BlueprintType)
+enum class ECCSlot : uint8
+{
+	Bug,
+	LowerThird,
+	Card,
+	Ticker,
+};
+
+/**
+ * The 1920x1080 program canvas in world space. Graphics stand on the plane Y = 100 facing -Y; canvas
+ * (x, y) px is world X = CanvasOriginX - x, Z = CanvasOriginZ - y (the score bug at world 0,100,0 is the
+ * canvas box centred on 496,147). Title safe is 90%: 96 px left/right, 54 px top/bottom.
+ */
+namespace CCCanvas
+{
+	constexpr float OriginX = 496.f;
+	constexpr float OriginZ = 147.f;
+	constexpr float Width = 1920.f;
+	constexpr float Height = 1080.f;
+	constexpr float SafeX = 96.f;
+	constexpr float SafeY = 54.f;
+}
+
 /**
  * Base for every CC broadcast graphic: shared look (palette, font, materials), the DATA DELAYED
  * hold-last-values rule, and TakeIn/TakeOut transitions.
@@ -78,6 +103,12 @@ public:
 	/** CLEAR: animate the graphic off air. Values are kept, so it can be updated off air and taken again. */
 	UFUNCTION(BlueprintCallable, CallInEditor, Category = "Graphic")
 	void TakeOut();
+
+	/** The slot's name as the docs and logs use it: bug, lower-third, card, ticker. */
+	static const TCHAR* SlotName(ECCSlot InSlot);
+
+	/** Where the graphic's box (and anything drawn outside it, e.g. a REPLAY tag) lands on the program canvas, px. */
+	FBox2D GetCanvasRect() const;
 
 	/** Re-applies look, layout and text (Project Settings changes call this on every graphic). */
 	void RefreshGraphic();
@@ -156,10 +187,34 @@ public:
 	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "Graphic|Data")
 	bool bDataDelayed = false;
 
+	// ---------- Slot (read-only) ----------
+
+	/**
+	 * Set by each class. TakeIn takes whatever else is on air in this slot out first, and is refused if the
+	 * graphic would overlap an on-air graphic in another slot.
+	 */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Graphic|Slot")
+	ECCSlot Slot = ECCSlot::Card;
+
+	/** "x,y,w,h" px on the 1920x1080 canvas (updated when the graphic is built or taken in). */
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "Graphic|Slot")
+	FString CanvasRect;
+
+	/** Inside title safe (96 / 54 px margins). */
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "Graphic|Slot")
+	bool bInTitleSafe = true;
+
+	/** What the last TakeIn did: "on air", "on air (took X out of slot card)", or "refused: overlaps X". */
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "Graphic|Slot")
+	FString LastTakeIn;
+
 protected:
 	// ---------- Subclass hooks ----------
 
 	virtual FVector2D GetGraphicSize() const { return FVector2D(100.f, 100.f); }
+
+	/** The graphic's extent in its own px (origin top-left), for slots and overlap. Default: the box. */
+	virtual FBox2D GetLayoutBounds() const { return FBox2D(FVector2D::ZeroVector, GetGraphicSize()); }
 	virtual void CommitLatestToShown() {}
 	virtual void ApplyLook() {}
 	virtual void ApplyLayout() {}
@@ -222,6 +277,7 @@ protected:
 
 private:
 	void ResolveLook();
+	void UpdateCanvasRect();
 	void StartTransition(float Target);
 	bool TickTransition(float DeltaSeconds);
 	void ApplyTransition();

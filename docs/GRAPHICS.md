@@ -23,6 +23,38 @@ The shape material and the engine's UnlitText are opaque, so they can't fade. Th
 graphic from its anchored edge (and slides it in) instead. A true fade would need translucent versions
 of both materials with an opacity parameter.
 
+## Slots
+
+As on the web, the screen has four slots and one graphic per slot is on air:
+
+| Slot | Graphics |
+|---|---|
+| `bug` | score bug |
+| `lower-third` | lower third |
+| `card` | stat card, shot chart |
+| `ticker` | ticker |
+
+- **TakeIn takes the slot's other graphic out first**, and logs it:
+  `CCShotChart_1: TakeIn takes CCStatCard_1 out of slot card`.
+- **TakeIn is refused if the graphic would overlap an on-air graphic in another slot** (logged as an error,
+  nothing changes): `CCStatCard_1: TakeIn refused: it would overlap CCScoreBug_1 (slot bug), which is on air.`
+  Clear the other one first, or move one of them. The placements in the docs never overlap.
+- **Title safe**: a graphic outside the 96 / 54 px margins gets a warning when taken in.
+- Read-backs: `Slot`, `CanvasRect` (`"x,y,w,h"` on the 1920×1080 canvas, from the actor's own transform; the
+  shot chart's includes its REPLAY tag), `bInTitleSafe`, `LastTakeIn` (`on air`, `on air (took X out of slot
+  card)`, or `refused: overlaps X`).
+
+The canvas sits on the plane Y = 100: canvas (x, y) is world `X = 496 − x`, `Z = 147 − y`.
+
+`scripts/test_slots.sh` checks each graphic's slot, rectangle and title safe, the card slot both ways, and all
+four slots on air together with no overlap. The refusal needs an actor moved onto another, so check it by hand:
+
+1. Take the score bug on air: `scripts/rc_scorebug.sh take in`.
+2. In the editor, select `CCStatCard_1` and set **Location** to the score bug's, `X 0, Y 100, Z 0`.
+3. `scripts/rc_statcard.sh take in`: the stat card stays off air and the Output Log shows
+   `LogCCGraphics: Error: CCStatCard_1: TakeIn refused: it would overlap CCScoreBug_1 (slot bug), which is on air.`
+4. **Ctrl+Z** to put the stat card back (`X -1008, Y 100, Z -323`).
+
 ## Remote Control allowlist
 
 Unreal matches **Custom Allowed Remote Function Calls** by the object's own class and the function

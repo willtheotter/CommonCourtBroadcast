@@ -52,6 +52,7 @@ namespace CCShotChart
 
 ACCShotChart::ACCShotChart()
 {
+	Slot = ECCSlot::Card;
 	using namespace CCShotChart;
 
 	// Web: fade 400 ms. Here: staged, with the court swinging up into place.
@@ -748,9 +749,9 @@ void ACCShotChart::ApplyLayout()
 
 	// REPLAY tag above the card's top-right corner: always drawn with the card.
 	const float TagW = 180.f;
-	const float TagH = 52.f;
+	const float TagH = ReplayTagHeight;
 	const float TagX = W - TagW;
-	const float TagY = -TagH - 12.f;
+	const float TagY = -TagH - ReplayTagGap;
 	const float TagHNow = TagH * CardAmt;
 	const float TagTop = TagY + (TagH - TagHNow) * 0.5f;
 	PlaceBox(ReplayPlate, TagX, TagTop, TagW, TagHNow, LayerBlocks);

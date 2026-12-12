@@ -5,6 +5,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Engine/Font.h"
+#include "EngineUtils.h"
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
@@ -106,6 +107,7 @@ void ACCGraphicBase::RefreshGraphic()
 	ResolveLook();
 	ApplyLook();
 	ApplyLayout();
+	UpdateCanvasRect();
 	RefreshContent();
 	ApplyTransition();
 }
@@ -143,9 +145,93 @@ bool ACCGraphicBase::TrimToLength(const FString& In, int32 MaxLen, FString& Out)
 // ---------------------------------------------------------------------------
 // Transitions
 
+const TCHAR* ACCGraphicBase::SlotName(ECCSlot InSlot)
+{
+	switch (InSlot)
+	{
+	case ECCSlot::Bug: return TEXT("bug");
+	case ECCSlot::LowerThird: return TEXT("lower-third");
+	case ECCSlot::Card: return TEXT("card");
+	case ECCSlot::Ticker: return TEXT("ticker");
+	}
+	return TEXT("?");
+}
+
+FBox2D ACCGraphicBase::GetCanvasRect() const
+{
+	// Uses the actor's own transform (not Content, which the transition moves), so it is where the
+	// graphic sits when fully on air.
+	const FBox2D Bounds = GetLayoutBounds();
+	const FTransform& Xf = GetActorTransform();
+	FBox2D Rect(ForceInit);
+	for (const FVector2D Corner : { Bounds.Min, FVector2D(Bounds.Max.X, Bounds.Min.Y), Bounds.Max, FVector2D(Bounds.Min.X, Bounds.Max.Y) })
+	{
+		const FVector World = Xf.TransformPosition(ToLocal(Corner.X, Corner.Y, 0));
+		Rect += FVector2D(CCCanvas::OriginX - World.X, CCCanvas::OriginZ - World.Z);
+	}
+	return Rect;
+}
+
+void ACCGraphicBase::UpdateCanvasRect()
+{
+	const FBox2D Rect = GetCanvasRect();
+	const FVector2D Size = Rect.GetSize();
+	CanvasRect = FString::Printf(TEXT("%.0f,%.0f,%.0f,%.0f"), Rect.Min.X, Rect.Min.Y, Size.X, Size.Y);
+	// Half a pixel of slack for float rounding.
+	bInTitleSafe = Rect.Min.X >= CCCanvas::SafeX - 0.5f && Rect.Min.Y >= CCCanvas::SafeY - 0.5f
+		&& Rect.Max.X <= CCCanvas::Width - CCCanvas::SafeX + 0.5f && Rect.Max.Y <= CCCanvas::Height - CCCanvas::SafeY + 0.5f;
+}
+
 void ACCGraphicBase::TakeIn()
 {
 	UE_LOG(LogCCGraphics, Log, TEXT("%s: TakeIn"), *GetName());
+	UpdateCanvasRect();
+	const FBox2D Mine = GetCanvasRect();
+
+	// One graphic per slot; never two on air on top of each other.
+	TArray<ACCGraphicBase*> SameSlot;
+	if (UWorld* World = GetWorld())
+	{
+		for (TActorIterator<ACCGraphicBase> It(World); It; ++It)
+		{
+			ACCGraphicBase* Other = *It;
+			if (Other == this || !IsValid(Other) || !Other->bOnAir)
+			{
+				continue;
+			}
+			if (Other->Slot == Slot)
+			{
+				SameSlot.Add(Other);
+				continue;
+			}
+			const FBox2D Theirs = Other->GetCanvasRect();
+			constexpr float Slack = 0.5f; // touching edges is not overlapping
+			const bool bOverlap = Mine.Min.X < Theirs.Max.X - Slack && Theirs.Min.X < Mine.Max.X - Slack
+				&& Mine.Min.Y < Theirs.Max.Y - Slack && Theirs.Min.Y < Mine.Max.Y - Slack;
+			if (bOverlap)
+			{
+				LastTakeIn = FString::Printf(TEXT("refused: overlaps %s"), *Other->GetName());
+				UE_LOG(LogCCGraphics, Error, TEXT("%s: TakeIn refused: it would overlap %s (slot %s), which is on air. Clear that first, or move one of them."),
+					*GetName(), *Other->GetName(), SlotName(Other->Slot));
+				return;
+			}
+		}
+	}
+
+	TArray<FString> Taken;
+	for (ACCGraphicBase* Other : SameSlot)
+	{
+		UE_LOG(LogCCGraphics, Log, TEXT("%s: TakeIn takes %s out of slot %s"), *GetName(), *Other->GetName(), SlotName(Slot));
+		Other->TakeOut();
+		Taken.Add(Other->GetName());
+	}
+	LastTakeIn = Taken.IsEmpty() ? FString(TEXT("on air"))
+		: FString::Printf(TEXT("on air (took %s out of slot %s)"), *FString::Join(Taken, TEXT(", ")), SlotName(Slot));
+	if (!bInTitleSafe)
+	{
+		UE_LOG(LogCCGraphics, Warning, TEXT("%s: outside title safe (canvas %s; margins %.0f / %.0f px)."), *GetName(), *CanvasRect, CCCanvas::SafeX, CCCanvas::SafeY);
+	}
+
 	bOnAir = true;
 	StartTransition(1.f);
 }

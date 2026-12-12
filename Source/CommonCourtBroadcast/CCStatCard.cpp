@@ -25,6 +25,7 @@ namespace CCStatCard
 
 ACCStatCard::ACCStatCard()
 {
+	Slot = ECCSlot::Card;
 	// Web: fade 350 ms. Here: staged, card first and then rows 60 ms apart.
 	TransitionStyle = ECCTransitionStyle::Staged;
 	TransitionSeconds = 0.6f;

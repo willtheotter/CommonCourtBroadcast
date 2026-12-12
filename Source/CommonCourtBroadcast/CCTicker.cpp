@@ -33,6 +33,7 @@ namespace CCTicker
 
 ACCTicker::ACCTicker()
 {
+	Slot = ECCSlot::Ticker;
 	// Web: slide-up, 400 ms, both ways.
 	TransitionStyle = ECCTransitionStyle::WipeAndSlide;
 	TransitionDirection = ECCTransitionDirection::Up;

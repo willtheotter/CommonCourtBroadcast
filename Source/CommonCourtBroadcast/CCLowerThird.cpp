@@ -23,6 +23,7 @@ namespace CCLowerThird
 
 ACCLowerThird::ACCLowerThird()
 {
+	Slot = ECCSlot::LowerThird;
 	// Off-air look of the web template: staged in from the left, about 450 ms.
 	TransitionStyle = ECCTransitionStyle::Staged;
 	TransitionDirection = ECCTransitionDirection::FromLeft;

@@ -7,7 +7,7 @@
 #   DELAY=5 scripts/test_shotchart.sh    # slower
 #
 # Unreal must be open with level Main loaded and a CC Shot Chart placed (docs/SHOTCHART.md).
-# The stat card shares the shot chart's place on screen (as on the web), so it is taken off air first.
+# The stat card shares the card slot: TAKE on the shot chart takes it out (checked in step 1).
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 . "$HERE/rc_lib.sh"
@@ -42,9 +42,12 @@ P5="$(payload --payload-fga 5)" || exit 1   # fails here if the timeline can't b
 trap 'rc_call "$OBJ" SetDataDelayed "{\"bDelayed\": false}" >/dev/null 2>&1 || true; rc_call "$OBJ" TakeIn "{}" >/dev/null 2>&1 || true' EXIT
 log_mark
 
-if CARD="$(find_actor CCStatCard 2>/dev/null)"; then
-  step "0/11 Stat card is on the same spot: CLEAR it"
-  check_call "$CARD" TakeOut '{}'
+# The stat card shares the card slot: put it on air, and step 1's TAKE must take it out by itself.
+CARD="$(find_actor CCStatCard 2>/dev/null)" || CARD=""
+if [ -n "$CARD" ]; then
+  step "0/11 Stat card on air (same slot as the shot chart)"
+  check_call "$CARD" TakeIn '{}'
+  expect "$CARD" bOnAir True
 fi
 
 step "1/11 CLEAR, PREVIEW off air (first 5 attempts), then TAKE: card, court swings up, markers pop"
@@ -57,6 +60,10 @@ expect "$OBJ" ShownFG "$(field "$P5" FG)"
 check_call "$OBJ" TakeIn '{}'
 sleep 1.5
 expect "$OBJ" bOnAir True
+if [ -n "$CARD" ]; then
+  expect "$CARD" bOnAir False
+  expect "$OBJ" LastTakeIn "on air (took ${CARD##*.} out of slot card)"
+fi
 sleep "$DELAY"
 
 step "2/11 6th attempt arrives: it pops in with an expanding ring"
@@ -140,5 +147,8 @@ expect_log LogCCShotChart 'Shot 20 "abc" is not x|y|made|value|seq' "malformed s
 expect_log LogCCShotChart 'UpdateShotChart refused: FG 12-18 doesn'"'"'t match the 18 shot(s) plotted (10 made)' "mismatched counter refused"
 expect_log LogCCShotChart 'UpdateShotChart refused: Player is empty' "empty player refused"
 expect_log LogCCShotChart 'UpdateShotChart received while data is delayed' "update held while delayed"
+if [ -n "$CARD" ]; then
+  expect_log LogCCGraphics "${OBJ##*.}: TakeIn takes ${CARD##*.} out of slot card" "slot: stat card taken out"
+fi
 
 finish

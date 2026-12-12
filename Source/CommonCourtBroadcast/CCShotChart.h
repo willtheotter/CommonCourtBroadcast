@@ -221,6 +221,13 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Layout", meta = (ClampMin = "1"))
 	float ReplayTextSize = 26.f;
 
+	/** REPLAY tag: height, and gap above the card. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Layout", meta = (ClampMin = "1"))
+	float ReplayTagHeight = 52.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Layout", meta = (ClampMin = "0"))
+	float ReplayTagGap = 12.f;
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Layout", meta = (ClampMin = "0", Units = "s"))
 	float PopSeconds = 0.35f;
 
@@ -304,6 +311,8 @@ public:
 
 protected:
 	virtual FVector2D GetGraphicSize() const override { return FVector2D(CardWidth, CardHeight); }
+	/** The card plus the REPLAY tag above it. */
+	virtual FBox2D GetLayoutBounds() const override { return FBox2D(FVector2D(0.f, -ReplayTagHeight - ReplayTagGap), FVector2D(CardWidth, CardHeight)); }
 	virtual void CommitLatestToShown() override;
 	virtual void ApplyLook() override;
 	virtual void ApplyLayout() override;
