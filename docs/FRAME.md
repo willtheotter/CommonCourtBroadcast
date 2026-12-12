@@ -115,10 +115,11 @@ in `Content/CC`, is.
    **Font Name** to `Barlow Condensed`, tick **Enable Bold**, and **Update** again.
 6. **Save**.
 
-Then `Config/DefaultGame.ini`'s Default Font is set to `/Game/CC/BarlowCondensed-SemiBold_Font` (it still names
-the old `/Game/CC/F_BarlowCondensed` until the font is Offline: with a Runtime font every graphic's text is
-invisible and the log says `Font BarlowCondensed-SemiBold_Font uses Font Cache Type = Runtime`). None of the five graphics
-sets its own Font, so all of them use it. Restart the editor once to be sure every graphic redraws with it.
+Then `Config/DefaultGame.ini`'s Default Font points at it:
+`DefaultFont=/Game/CC/BarlowCondensed-SemiBold_Font.BarlowCondensed-SemiBold_Font`. No graphic sets its own Font
+(the level holds no font reference), so every one of them, through `ACCGraphicBase`, uses it. If the font is ever
+Runtime again, every graphic's text is invisible and the log says
+`Font BarlowCondensed-SemiBold_Font uses Font Cache Type = Runtime`. Restart the editor once to be sure every graphic redraws with it.
 
 ## Save
 
