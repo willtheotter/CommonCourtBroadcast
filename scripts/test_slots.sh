@@ -25,6 +25,7 @@ GRAPHICS=(
   "CCSprayChart|card|1224,86,600,804"
   "CCPitchSequence|card|1184,156,640,564"
   "CCLeaderTower|tower|96,256,400,530"
+  "CCPhotoFinish|card|1184,156,640,564"
   "CCPassChart|card|1224,86,600,804"
   "CCQBDuel|card|1184,156,640,564"
 )
