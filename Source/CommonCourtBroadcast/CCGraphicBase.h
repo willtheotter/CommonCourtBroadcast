@@ -126,9 +126,12 @@ public:
 
 	// ---------- Air ----------
 
-	/** On air now. Ticking this in Details cuts on/off without animation; TakeIn/TakeOut animate. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Graphic|Transition")
-	bool bOnAir = true;
+	/**
+	 * On air now. Ticking this in Details cuts on/off without animation; TakeIn/TakeOut animate. Not saved: every
+	 * graphic opens off air, so a level saved with two graphics up in one slot can't open with them overlapping.
+	 */
+	UPROPERTY(EditAnywhere, Transient, BlueprintReadOnly, Category = "Graphic|Transition")
+	bool bOnAir = false;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Graphic|Transition", meta = (ClampMin = "0", UIMax = "2", Units = "s"))
 	float TransitionSeconds = 0.4f;

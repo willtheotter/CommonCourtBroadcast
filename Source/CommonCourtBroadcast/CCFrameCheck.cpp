@@ -26,10 +26,20 @@ namespace CCFrameCheck
 	constexpr float MaxInk = 0.72f;      // letters never fill this much of their box; a block does
 	constexpr float MinInk = 0.03f;
 	constexpr float MinSwitches = 2.5f;  // average ink/background changes along a row; a block gives ~0-2
+	constexpr float StrayLuma = 32.f;    // brighter than this outside every on-air graphic is something drawn
+	constexpr int32 StrayMinPixels = 24; // fewer is noise, not a letter or a mark
+	constexpr int32 StrayMargin = 8;     // px around a graphic's box for antialiasing and soft edges
+	constexpr float OverlapSlack = 2.f;  // px; touching boxes rounded out to whole pixels don't overlap
 
 	float Luma(const FColor& C)
 	{
 		return 0.2126f * C.R + 0.7152f * C.G + 0.0722f * C.B;
+	}
+
+	FString RectText(const FBox2D& R)
+	{
+		const int32 X0 = FMath::FloorToInt32(R.Min.X), Y0 = FMath::FloorToInt32(R.Min.Y);
+		return FString::Printf(TEXT("%d,%d,%d,%d"), X0, Y0, FMath::CeilToInt32(R.Max.X) - X0, FMath::CeilToInt32(R.Max.Y) - Y0);
 	}
 
 	UWorld* EditorOrPlayWorld()
@@ -68,7 +78,7 @@ namespace CCFrameCheck
 	}
 }
 
-TArray<FString> UCCFrameCheck::CheckProgramText()
+TArray<FString> UCCFrameCheck::CheckProgramText(const FString& ExpectOnAir, const FString& FrameName)
 {
 	using namespace CCFrameCheck;
 	TArray<FString> Out;
@@ -122,7 +132,12 @@ TArray<FString> UCCFrameCheck::CheckProgramText()
 
 	const FString Dir = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("CCChecks"));
 	IFileManager::Get().MakeDirectory(*Dir, true);
-	const FString Png = Dir / TEXT("program.png");
+	FString Name = FrameName.IsEmpty() ? FString(TEXT("program")) : FrameName;
+	for (TCHAR& Ch : Name)
+	{
+		Ch = FChar::IsAlnum(Ch) || Ch == TEXT('-') || Ch == TEXT('_') ? Ch : TEXT('_');
+	}
+	const FString Png = Dir / (Name + TEXT(".png"));
 	FImageUtils::SaveImageByExtension(*Png, FImageView(Pixels.GetData(), Width, Height, EGammaSpace::sRGB));
 
 	// World point -> frame pixel through the camera (horizontal FOV, 16:9).
@@ -241,6 +256,168 @@ TArray<FString> UCCFrameCheck::CheckProgramText()
 				InkLeft >= 0 ? *FString::Printf(TEXT("%d,%d"), InkLeft, InkRight) : TEXT("")));
 		}
 	}
+	// ---------- Whole frame: what is on air, what renders, where ----------
+	auto ProjectBox = [&](const FBox& Box, FBox2D& Rect)
+	{
+		Rect = FBox2D(ForceInit);
+		bool bInFront = true;
+		for (int32 C = 0; C < 8; ++C)
+		{
+			FVector2D Px;
+			bInFront &= Project(FVector(C & 1 ? Box.Max.X : Box.Min.X, C & 2 ? Box.Max.Y : Box.Min.Y, C & 4 ? Box.Max.Z : Box.Min.Z), Px);
+			Rect += Px;
+		}
+		Rect.Min.X = FMath::Clamp(Rect.Min.X, 0.f, float(Width));
+		Rect.Max.X = FMath::Clamp(Rect.Max.X, 0.f, float(Width));
+		Rect.Min.Y = FMath::Clamp(Rect.Min.Y, 0.f, float(Height));
+		Rect.Max.Y = FMath::Clamp(Rect.Max.Y, 0.f, float(Height));
+		return bInFront && Rect.Max.X > Rect.Min.X && Rect.Max.Y > Rect.Min.Y;
+	};
+
+	TArray<FString> Expected;
+	ExpectOnAir.ParseIntoArray(Expected, TEXT(","), /*CullEmpty*/ true);
+	for (FString& E : Expected)
+	{
+		E.TrimStartAndEndInline();
+	}
+	const bool bCheckExpected = !Expected.IsEmpty();
+	if (Expected.Num() == 1 && Expected[0].Equals(TEXT("none"), ESearchCase::IgnoreCase))
+	{
+		Expected.Reset();
+	}
+	auto Matches = [](const ACCGraphicBase* G, const FString& E)
+	{
+		const FString ActorName = G->GetName();
+		return ActorName == E || G->GetClass()->GetName() == E;
+	};
+	TArray<bool> ExpectedSeen;
+	ExpectedSeen.Init(false, Expected.Num());
+
+	struct FDrawn
+	{
+		FString Name;
+		FBox2D Rect;
+		bool bOnAir;
+	};
+	TArray<FDrawn> Drawn;
+	TArray<FBox2D> OnAirRects;
+	for (TActorIterator<ACCGraphicBase> It(World); It; ++It)
+	{
+		ACCGraphicBase* Graphic = *It;
+		TArray<UPrimitiveComponent*> Parts;
+		Graphic->GetComponents(Parts);
+		FBox2D Covered(ForceInit);
+		for (UPrimitiveComponent* Part : Parts)
+		{
+			const UTextRenderComponent* Text = Cast<UTextRenderComponent>(Part);
+			if (!Part->IsVisible() || Part->bHiddenInGame || (Text && Text->Text.ToString().TrimStartAndEnd().IsEmpty()))
+			{
+				continue;
+			}
+			FBox2D Rect;
+			if (!ProjectBox(Part->Bounds.GetBox(), Rect))
+			{
+				continue;
+			}
+			Covered += Rect;
+			if (!Graphic->bOnAir)
+			{
+				++Problems;
+				Out.Add(FString::Printf(TEXT("@offair|%s|%s|%s"), *Graphic->GetName(), *Part->GetName(), *RectText(Rect)));
+			}
+		}
+		if (Graphic->bOnAir)
+		{
+			int32 Index = Expected.IndexOfByPredicate([&](const FString& E) { return Matches(Graphic, E); });
+			if (Index != INDEX_NONE)
+			{
+				ExpectedSeen[Index] = true;
+			}
+			else if (bCheckExpected)
+			{
+				++Problems;
+				Out.Add(FString::Printf(TEXT("@expect|extra|%s"), *Graphic->GetName()));
+			}
+		}
+		if (Covered.bIsValid)
+		{
+			Drawn.Add({ Graphic->GetName(), Covered, Graphic->bOnAir });
+			if (Graphic->bOnAir)
+			{
+				OnAirRects.Add(Covered);
+				Out.Add(FString::Printf(TEXT("@graphic|%s|%s"), *Graphic->GetName(), *RectText(Covered)));
+			}
+		}
+	}
+	for (int32 i = 0; i < Expected.Num(); ++i)
+	{
+		if (!ExpectedSeen[i])
+		{
+			++Problems;
+			Out.Add(FString::Printf(TEXT("@expect|missing|%s"), *Expected[i]));
+		}
+	}
+
+	// Two graphics drawing in the same place, on air or not.
+	for (int32 i = 0; i < Drawn.Num(); ++i)
+	{
+		for (int32 j = i + 1; j < Drawn.Num(); ++j)
+		{
+			const FBox2D& A = Drawn[i].Rect;
+			const FBox2D& B = Drawn[j].Rect;
+			const FBox2D Both(FVector2D(FMath::Max(A.Min.X, B.Min.X), FMath::Max(A.Min.Y, B.Min.Y)),
+				FVector2D(FMath::Min(A.Max.X, B.Max.X), FMath::Min(A.Max.Y, B.Max.Y)));
+			if (Both.Max.X - Both.Min.X > OverlapSlack && Both.Max.Y - Both.Min.Y > OverlapSlack)
+			{
+				++Problems;
+				Out.Add(FString::Printf(TEXT("@overlap|%s|%s|%s"), *Drawn[i].Name, *Drawn[j].Name, *RectText(Both)));
+			}
+		}
+	}
+
+	// Anything lit outside every on-air graphic: a part the visibility check can't see (another actor, a stuck
+	// transition) still shows up here.
+	TBitArray<> Covered(false, Width * Height);
+	for (const FBox2D& R : OnAirRects)
+	{
+		const int32 X0 = FMath::Max(0, FMath::FloorToInt(R.Min.X) - StrayMargin), X1 = FMath::Min(Width, FMath::CeilToInt(R.Max.X) + StrayMargin);
+		const int32 Y0 = FMath::Max(0, FMath::FloorToInt(R.Min.Y) - StrayMargin), Y1 = FMath::Min(Height, FMath::CeilToInt(R.Max.Y) + StrayMargin);
+		for (int32 Y = Y0; Y < Y1; ++Y)
+		{
+			for (int32 X = X0; X < X1; ++X)
+			{
+				Covered[Y * Width + X] = true;
+			}
+		}
+	}
+	int32 StrayCount = 0;
+	FBox2D StrayBox(ForceInit);
+	for (int32 Y = 0; Y < Height; ++Y)
+	{
+		for (int32 X = 0; X < Width; ++X)
+		{
+			if (!Covered[Y * Width + X] && Luma(Pixels[Y * Width + X]) > StrayLuma)
+			{
+				++StrayCount;
+				StrayBox += FVector2D(X, Y);
+				StrayBox += FVector2D(X + 1, Y + 1);
+			}
+		}
+	}
+	if (StrayCount >= StrayMinPixels)
+	{
+		TArray<FString> Near;
+		for (TActorIterator<ACCGraphicBase> It(World); It; ++It)
+		{
+			if (!It->bOnAir && It->GetCanvasRect().Intersect(StrayBox))
+			{
+				Near.Add(It->GetName());
+			}
+		}
+		++Problems;
+		Out.Add(FString::Printf(TEXT("@stray|%s|%d|%s"), *RectText(StrayBox), StrayCount, *FString::Join(Near, TEXT(","))));
+	}
+
 	Out.Insert(FString::Printf(TEXT("frame|%dx%d|%s|%d|%d"), Width, Height, *Png, Strings, Problems), 0);
 	UE_LOG(LogCCFrameCheck, Log, TEXT("CheckProgramText: %d strings, %d problem(s); frame saved to %s"), Strings, Problems, *Png);
 	return Out;

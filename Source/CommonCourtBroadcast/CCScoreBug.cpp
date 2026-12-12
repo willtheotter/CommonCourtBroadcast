@@ -16,8 +16,7 @@ namespace CCScoreBug
 ACCScoreBug::ACCScoreBug()
 {
 	Slot = ECCSlot::Bug;
-	// Persistent corner graphic: starts on air, enters upwards like the web score bug.
-	bOnAir = true;
+	// Enters upwards like the web score bug. Opens off air like every graphic (bOnAir isn't saved).
 	TransitionDirection = ECCTransitionDirection::Up;
 	TransitionSeconds = 0.4f;
 

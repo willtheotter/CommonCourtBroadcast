@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Pixel check of the text: puts five graphics on air with known values, renders one frame through ProgramCamera
 # (UCCFrameCheck::CheckProgramText over Remote Control, 127.0.0.1 only) and checks that every string is drawn as
-# letters: not a solid block (a font the text material can't sample) and not missing (a Runtime font), and that
-# the ticker's crawl, laid out letter by letter, has no letters overlapping their neighbours. The other tests read
-# values, not pixels, so they can't see any of this. Ends PASS or FAILED.
+# letters: not a solid block (a font the text material can't sample) and not missing (a Runtime font), that the
+# ticker's crawl, laid out letter by letter, has no letters overlapping their neighbours, and that the frame holds
+# exactly those five graphics: nothing of an off-air graphic renders (the photo finish is loaded but off air), no
+# two graphics overlap, no stray ink. Then it proves the off-air check fails on a graphic caught mid-TakeOut.
+# The other tests read values, not pixels, so they can't see any of this. Ends PASS or FAILED.
 #
 #   scripts/test_textpixels.sh
 #
@@ -20,6 +22,7 @@ LOWER="$(find_actor CCLowerThird)" || exit 1
 CARD="$(find_actor CCStatCard)" || exit 1
 TOWER="$(find_actor CCLeaderTower)" || exit 1
 TICK="$(find_actor CCTicker)" || exit 1
+PHOTO="$(find_actor CCPhotoFinish)" || exit 1
 ALL=("$BUG" "$LOWER" "$CARD" "$TOWER" "$TICK")
 trap 'for g in "${ALL[@]}"; do rc_call "$g" TakeOut "{}" >/dev/null 2>&1 || true; done' EXIT
 
@@ -37,12 +40,15 @@ check_call "$LOWER" UpdateLowerThird "$(json 'dict(zip(["Headline","Subtitle","T
 check_call "$CARD" UpdateStatCard "$(json 'dict(zip(["Title","AwayLabel","AwaySub","AwayColor","HomeLabel","HomeSub","HomeColor"], a[:7]), Stats=a[7:])' "BY QUARTER" HARBOR "" "#1B5E9E" SUMMIT "" "#B8432F" "1ST|24|22" "2ND|24|25" "3RD|23|25")"
 check_call "$TOWER" UpdateLeaderTower "$(python3 -I "$HERE/daytona16.py" tower --lap 57)"
 check_call "$TICK" UpdateTicker "$(json 'dict(Label="SCORES", Items=a)' "NBA|HBR 109|SMT 106|FINAL/OT" "NFL|RDG 27|BAY 23|FINAL" "MLS|EPT 2|LKS 2|FINAL")"
+check_call "$PHOTO" UpdatePhotoFinish "$(python3 -I "$HERE/daytona16.py" finish)"
+check_call "$PHOTO" TakeOut '{}'   # loaded with data, off air: nothing of it may render
 for g in "${ALL[@]}"; do check_call "$g" TakeIn '{}'; done
 sleep 2   # transitions done
 TICK_LEFT=$(( 96 + $(read_prop "$TICK" LabelBlockWidth | cut -d. -f1) ))   # crawl window, canvas px
 
 step "Render through ProgramCamera and measure every string"
-out="$(rc_call "$CHECK" CheckProgramText '{}')"
+EXPECT="$(for g in "${ALL[@]}"; do printf '%s,' "${g##*.}"; done)"
+out="$(rc_call "$CHECK" CheckProgramText "$(json 'dict(ExpectOnAir=a[0], FrameName="program")' "${EXPECT%,}")")"
 if ! grep -q '^HTTP 200$' <<<"$out"; then
   bad "CheckProgramText call failed (allowlist row in docs/FRAME.md):"; sed 's/^/    /' <<<"$out"
   finish
@@ -54,14 +60,8 @@ head = lines[0].split("|")
 if head[0] != "frame":
     print("FAIL " + lines[0]); sys.exit()
 print("INFO frame " + head[1] + ", saved to " + head[2])
-rows = [l.split("|") for l in lines[1:]]
+rows = [l.split("|") for l in lines[1:] if not l.startswith("@")]
 judged = [r for r in rows if r[5] != "SMALL"]
-for r in rows:
-    if r[5] not in ("OK", "SMALL"):
-        print(f"FAIL {r[0]}.{r[1]} at {r[2]}: {r[5]} (ink {r[3]}, switches {r[4]})")
-ok = sum(r[5] == "OK" for r in judged)
-word = "OK" if judged and ok == len(judged) else "FAIL"
-print(f"{word} {ok} of {len(judged)} strings drawn as letters ({len(rows) - len(judged)} too small to judge)")
 # The ticker: letters fully inside the crawl window (not half under the label block or the end cap), in order
 # along the row; the ink of a letter must not run 2 px or more into the ink of the next one.
 left, right = int(os.environ["TICK_LEFT"]) + 1, 96 + 1728 - 40
@@ -86,6 +86,10 @@ print("END")
 ' "${ALL[@]}")"
 # A report cut short (a script error) must fail, not pass quietly.
 grep -qx END <<<"$report" || bad "the frame report did not finish (script error above?)"
+# Strings, the on-air set, off-air ink, overlaps, stray ink (scripts/frame_report.py, shared with check_frame.sh).
+whole="$(sed '$d' <<<"$out" | python3 -I "$HERE/frame_report.py" || true)"
+grep -qx END <<<"$whole" || bad "the whole-frame report did not finish"
+report="$(printf '%s\n%s' "$whole" "$report")"
 while IFS= read -r line; do
   case "$line" in
     OK*) ok "${line#OK }" ;;
@@ -93,5 +97,21 @@ while IFS= read -r line; do
     INFO*) echo "  ${line#INFO }" ;;
   esac
 done <<<"$report"
+
+step "The check catches an off-air graphic: TAKE the lower third out and render at once (mid-animation)"
+check_call "$LOWER" TakeOut '{}'
+if caught="$("$HERE/check_frame.sh" program-takeout "${ALL[@]:0:1}" "${ALL[@]:2}")"; then
+  bad "the frame passed with the lower third still animating out"; sed 's/^/  /' <<<"$caught"
+elif grep -q "off air but rendering: ${LOWER##*.}" <<<"$caught"; then
+  ok "failed as it should: $(grep -m1 "off air but rendering: ${LOWER##*.}" <<<"$caught" | sed 's/.*FAIL //')"
+else
+  bad "failed, but not on the lower third:"; sed 's/^/  /' <<<"$caught"
+fi
+sleep 1.5
+if "$HERE/check_frame.sh" program-after "${ALL[@]:0:1}" "${ALL[@]:2}" >/dev/null; then
+  ok "once its TakeOut is done, the same frame passes"
+else
+  bad "the frame still fails after the lower third's TakeOut finished:"; "$HERE/check_frame.sh" program-after "${ALL[@]:0:1}" "${ALL[@]:2}" | sed 's/^/  /' || true
+fi
 
 finish

@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""Reads a CheckProgramText answer (the Remote Control JSON) on stdin and prints one line per finding:
+OK / FAIL / INFO, then END. Exits 1 if anything failed.
+
+    rc_call "$CHECK" CheckProgramText '{...}' | sed '$d' | python3 -I scripts/frame_report.py
+
+Strings: every judged string must be drawn as letters (OK); SMALL ones aren't judged. Whole frame (the "@" lines):
+an off-air graphic with a visible part, two graphics drawing in the same place, lit pixels outside every on-air
+graphic, and the on-air set against ExpectOnAir all fail.
+"""
+import json
+import sys
+
+
+def main():
+    lines = json.load(sys.stdin)["ReturnValue"]
+    head = lines[0].split("|")
+    if head[0] != "frame":
+        print("FAIL " + lines[0])
+        print("END")
+        return 1
+    print(f"INFO frame {head[1]}, saved to {head[2]}")
+    failed = False
+
+    def fail(msg):
+        nonlocal failed
+        failed = True
+        print("FAIL " + msg)
+
+    rows = [l.split("|") for l in lines[1:] if not l.startswith("@")]
+    frame = [l.split("|") for l in lines[1:] if l.startswith("@")]
+
+    judged = [r for r in rows if r[5] != "SMALL"]
+    for r in judged:
+        if r[5] != "OK":
+            fail(f"{r[0]}.{r[1]} at {r[2]}: {r[5]} (ink {r[3]}, switches {r[4]})")
+    good = sum(r[5] == "OK" for r in judged)
+    if good == len(judged):
+        print(f"OK {good} of {len(judged)} strings drawn as letters ({len(rows) - len(judged)} too small to judge)")
+
+    on_air = [f for f in frame if f[0] == "@graphic"]
+    print("INFO on air: " + (", ".join(f"{f[1]} ({f[2]})" for f in on_air) or "nothing"))
+    for f in frame:
+        kind = f[0]
+        if kind == "@expect":
+            fail(f"{f[2]} {'should be on air but is not' if f[1] == 'missing' else 'is on air but was not expected'}")
+        elif kind == "@offair":
+            fail(f"off air but rendering: {f[1]}.{f[2]} at {f[3]}")
+        elif kind == "@overlap":
+            fail(f"{f[1]} and {f[2]} overlap at {f[3]}")
+        elif kind == "@stray":
+            near = f" (off-air graphics there: {f[3]})" if f[3] else ""
+            fail(f"{f[2]} lit pixels outside every on-air graphic, within {f[1]}{near}")
+    if not any(f[0] in ("@expect", "@offair", "@overlap", "@stray") for f in frame):
+        print(f"OK {len(on_air)} on air as expected; nothing of an off-air graphic renders; no overlaps; no stray ink")
+    print("END")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

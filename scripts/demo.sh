@@ -65,6 +65,15 @@ take() {
   fi
 }
 delayed() { call "$1" SetDataDelayed "{\"bDelayed\": $2}"; }
+# checkpoint <name> <expected on air...|none>: a frame through ProgramCamera (scripts/check_frame.sh, saved to
+# Saved/CCChecks/demo-<name>.png) must hold exactly those graphics, all text drawn as letters, nothing of an
+# off-air graphic, no overlaps and no stray ink. Stops the demo on a failure.
+checkpoint() {
+  local name="$1"; shift
+  if ! "$HERE/check_frame.sh" "demo-$name" "$@"; then
+    echo "  Checkpoint $name failed (frame: Saved/CCChecks/demo-$name.png); stopping."; exit 1
+  fi
+}
 
 # at <seconds> <what>: waits until that many seconds after the start, then prints the cue.
 T0=0
@@ -118,6 +127,7 @@ for fga in $(seq 34 46); do
 done
 at 45  "  Final free throws: FG 28-46, 3PT 7-13, FT 18-20 (81 pts)"
 chart --payload-period 4
+checkpoint kobe "$CHART" "$TICK"
 at 47  "DATA DELAYED on the ticker and the shot chart"
 delayed "$TICK" true; delayed "$CHART" true
 at 51  "Data restored"
@@ -128,14 +138,17 @@ at 55  "Ticker off"
 take "$TICK" Out
 at 57  "Rams 54, Chiefs 51 from Q4 2:55 at 20x: football bug, QB duel / pass chart, TD lower thirds (REPLAY)"
 python3 -I "$HERE/replay_rams_chiefs.py" --jump | sed -n '/Ground truth/,$p' | sed 's/^/        /'
+checkpoint football "$FBUG" "$DUEL"
 at 75  "Football graphics off"
 take "$FBUG" Out; take "$DUEL" Out; take "$PASS" Out
 at 78  "World Series Game 1 from the bottom of the 10th at 20x: baseball bug, pitch card / spray chart, slam lower third (REPLAY)"
 python3 -I "$HERE/replay_ws_g1.py" --jump | sed -n '/Ground truth/,$p' | sed 's/^/        /'
+checkpoint baseball "$BBUG" "$SPRAY"
 at 122 "Baseball graphics off"
 take "$BBUG" Out; take "$PITCH" Out; take "$SPRAY" Out
 at 124 "Daytona 500 2016, the last lap at 20x: leader tower, lead-change lower third, photo finish card (REPLAY)"
 python3 -I "$HERE/replay_daytona16.py" --jump | sed -n '/Ground truth/,$p' | sed 's/^/        /'
+checkpoint racing "$TOWER" "$PHOTO"
 at 150 "Racing graphics off"
 take "$TOWER" Out; take "$PHOTO" Out
 at 152 "Done: everything is off air."

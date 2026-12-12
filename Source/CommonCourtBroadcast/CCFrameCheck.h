@@ -6,7 +6,8 @@
 
 /**
  * Pixel checks on the program output: renders one frame through the level's ProgramCamera (a camera actor
- * labelled ProgramCamera, docs/FRAME.md C) and measures every visible text string of every on-air graphic.
+ * labelled ProgramCamera, docs/FRAME.md C), measures every visible text string of every on-air graphic, and checks
+ * that nothing of an off-air graphic renders and that no two graphics overlap.
  * Called over Remote Control on the class default object:
  *   /Script/CommonCourtBroadcast.Default__CCFrameCheck  CheckProgramText
  */
@@ -17,15 +18,24 @@ class COMMONCOURTBROADCAST_API UCCFrameCheck : public UBlueprintFunctionLibrary
 
 public:
 	/**
-	 * Renders 1920x1080 through ProgramCamera, saves it to Saved/CCChecks/program.png (fixed path), and returns
-	 * one line per visible, non-empty text component of each on-air CC graphic:
+	 * Renders 1920x1080 through ProgramCamera, saves it to Saved/CCChecks/<FrameName>.png (FrameName: letters,
+	 * digits, - and _; empty means "program"), and returns one line per visible, non-empty text component of each
+	 * on-air CC graphic:
 	 *   "Actor|Component|x,y,w,h|ink|switches|verdict|inkleft,inkright"
 	 * x,y,w,h: the string's box in the frame (px). ink: the fraction of the box in the text's own colour.
 	 * switches: average ink/background changes along a pixel row. verdict: OK, SOLID (drawn as a block: no letter
 	 * shapes), MISSING (nothing drawn) or SMALL (box under 6 px; shape not judged). inkleft,inkright: the first and last
 	 * frame columns holding ink (empty when none was measured), to check that neighbouring letters don't overlap.
+	 * Then the whole-frame lines, all starting with "@" (each but @graphic is a problem):
+	 *   "@graphic|Actor|x,y,w,h"            an on-air graphic and the frame box its visible parts cover
+	 *   "@expect|missing|Actor" / "@expect|extra|Actor"   on air vs ExpectOnAir
+	 *   "@offair|Actor|Component|x,y,w,h"   a part of an off-air graphic that is visible (it renders)
+	 *   "@overlap|ActorA|ActorB|x,y,w,h"    two graphics with visible parts in the same place
+	 *   "@stray|x,y,w,h|<pixels>|<near>"    lit pixels outside every on-air graphic; near: off-air graphics there
+	 * ExpectOnAir: comma-separated actor names (CCScoreBug_1) or classes (CCScoreBug) that should be on air, and
+	 * nothing else; "none" for an empty frame; empty to skip that check.
 	 * The first line is "frame|WxH|<png path>|<strings>|<problems>", or "error|<why>".
 	 */
 	UFUNCTION(BlueprintCallable, Category = "CC|Checks")
-	static TArray<FString> CheckProgramText();
+	static TArray<FString> CheckProgramText(const FString& ExpectOnAir, const FString& FrameName);
 };

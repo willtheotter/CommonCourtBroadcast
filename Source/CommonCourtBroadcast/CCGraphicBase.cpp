@@ -266,13 +266,23 @@ void ACCGraphicBase::TakeIn()
 
 	// One graphic per slot; never two on air on top of each other.
 	TArray<ACCGraphicBase*> SameSlot;
+	TArray<ACCGraphicBase*> StillLeaving;
 	if (UWorld* World = GetWorld())
 	{
 		for (TActorIterator<ACCGraphicBase> It(World); It; ++It)
 		{
 			ACCGraphicBase* Other = *It;
-			if (Other == this || !IsValid(Other) || !Other->bOnAir)
+			if (Other == this || !IsValid(Other))
 			{
+				continue;
+			}
+			if (!Other->bOnAir)
+			{
+				// Taken out a moment ago and still animating out in this spot: it would draw under this one.
+				if (Other->Slot == Slot && Other->IsShowing())
+				{
+					StillLeaving.Add(Other);
+				}
 				continue;
 			}
 			if (Other->Slot == Slot)
@@ -301,6 +311,11 @@ void ACCGraphicBase::TakeIn()
 		// Cut, not animated: an outgoing card shrinking under the incoming one shows its letters through it.
 		Other->CutOut();
 		Taken.Add(Other->GetName());
+	}
+	for (ACCGraphicBase* Other : StillLeaving)
+	{
+		UE_LOG(LogCCGraphics, Log, TEXT("%s: TakeIn cuts %s, still animating out of slot %s"), *GetName(), *Other->GetName(), SlotName(Slot));
+		Other->CutOut();
 	}
 	LastTakeIn = Taken.IsEmpty() ? FString(TEXT("on air"))
 		: FString::Printf(TEXT("on air (took %s out of slot %s)"), *FString::Join(Taken, TEXT(", ")), SlotName(Slot));
