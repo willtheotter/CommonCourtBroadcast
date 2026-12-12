@@ -95,7 +95,10 @@ rate, and since each frame's step is capped at 0.1 s (as on the web) the crawl s
 
 ## Known limits
 
-- **No kerning between letters**: each letter is its own text component, placed by its measured advance.
+- **Letter spacing from the font's own glyph table**: each letter is its own text component, placed at the advance
+  a Text Render string would use (glyph cell width × text size ÷ the font's tallest glyph, plus the font's
+  kerning). The advances are measured again whenever the font changes, even while the ticker runs (a reimport).
+  `scripts/test_textpixels.sh` fails if letters in the crawl overlap.
   Pairs like "AV" sit a touch wider than in one string. Digits and capitals, which make up the crawl, are
   barely affected.
 - **Crawl speed follows the editor's frame rate below 10 fps** (each step is capped at 0.1 s).

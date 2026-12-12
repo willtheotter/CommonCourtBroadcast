@@ -3,6 +3,8 @@
 #include "CCGraphicsSettings.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
+#include "Engine/Font.h"
+#include "Engine/Texture2D.h"
 #include "Materials/MaterialInstanceDynamic.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogCCTicker, Log, All);
@@ -171,6 +173,17 @@ void ACCTicker::CommitLatestToShown()
 // ---------------------------------------------------------------------------
 // The run: every letter of one pass through the items, at its place
 
+FString ACCTicker::FontSignature() const
+{
+	// Changes when the font object, its glyph table or its pages change (a reimport in a running editor).
+	const UFont* F = ResolvedFont;
+	if (!F)
+	{
+		return FString();
+	}
+	return FString::Printf(TEXT("%p|%d|%.2f|%p"), F, F->Characters.Num(), F->GetMaxCharHeight(), F->Textures.Num() > 0 ? F->Textures[0].Get() : nullptr);
+}
+
 float ACCTicker::MeasureAdvance(const FString& Char, float Size, float Spacing)
 {
 	const FString Key = FString::Printf(TEXT("%s|%.2f"), *Char, Size);
@@ -178,6 +191,16 @@ float ACCTicker::MeasureAdvance(const FString& Char, float Size, float Spacing)
 	if (const float* Found = AdvanceCache.Find(Key))
 	{
 		Width = *Found;
+	}
+	else if (UFont* F = ResolvedFont; F && F->FontCacheType == EFontCacheType::Offline && F->GetMaxCharHeight() > 0 && Char.Len() == 1)
+	{
+		// The advance exactly as a Text Render component lays out a string: the glyph cell's width scaled by
+		// WorldSize / the font's tallest glyph, plus the font's kerning before the next non-blank letter.
+		const float Scale = Size / F->GetMaxCharHeight();
+		const TCHAR C = F->RemapChar(Char[0]);
+		const float Cell = F->Characters.IsValidIndex(C) ? F->Characters[C].USize * Scale : 0.f;
+		Width = Cell + (Char == TEXT(" ") ? 0.f : F->Kerning * Scale);
+		AdvanceCache.Add(Key, Width);
 	}
 	else
 	{
@@ -320,6 +343,7 @@ void ACCTicker::ApplyLook()
 
 	// Font or colours may have changed: measure and dress every letter again.
 	AdvanceCache.Reset();
+	MeasuredFont = FontSignature();
 	for (UTextRenderComponent* Glyph : Glyphs)
 	{
 		ApplyTextStyle(Glyph, P.Text);
@@ -338,6 +362,11 @@ void ACCTicker::RefreshContent()
 
 bool ACCTicker::TickAnimation(float DeltaSeconds)
 {
+	// A font rebuilt while the ticker runs: measure every letter again.
+	if (FontSignature() != MeasuredFont)
+	{
+		ApplyLook();
+	}
 	if (!IsShowing() || LoopWidth <= 0.f)
 	{
 		return false; // stops; ApplyLayout starts it again when the ticker shows

@@ -173,9 +173,9 @@ TArray<FString> UCCFrameCheck::CheckProgramText()
 			const int32 W = X1 - X0, H = Y1 - Y0;
 			const FString Head = FString::Printf(TEXT("%s|%s|%d,%d,%d,%d"), *Graphic->GetName(), *Text->GetName(), X0, Y0, W, H);
 			++Strings;
-			if (!bInFront || W < MinBox || H < MinBox)
+			if (!bInFront || W < 1 || H < MinBox)
 			{
-				Out.Add(Head + TEXT("|||SMALL"));
+				Out.Add(Head + TEXT("|||SMALL|"));
 				continue;
 			}
 
@@ -194,6 +194,7 @@ TArray<FString> UCCFrameCheck::CheckProgramText()
 			}
 			FString Verdict;
 			float Ink = 0.f, Switches = 0.f;
+			int32 InkLeft = -1, InkRight = -1; // frame columns holding ink
 			if (Hi - Lo < MinContrast)
 			{
 				// One flat colour: a block of the text colour, or nothing but background.
@@ -213,16 +214,31 @@ TArray<FString> UCCFrameCheck::CheckProgramText()
 					{
 						const bool bInk = (Luma(Pixels[Y * Width + X]) > Mid) == bInkBright;
 						InkCount += bInk;
+						if (bInk)
+						{
+							InkLeft = InkLeft < 0 ? X : FMath::Min(InkLeft, X);
+							InkRight = FMath::Max(InkRight, X);
+						}
 						SwitchCount += X > X0 && bInk != bPrev;
 						bPrev = bInk;
 					}
 				}
 				Ink = float(InkCount) / (W * H);
 				Switches = float(SwitchCount) / H;
-				Verdict = Ink > MaxInk || Switches < MinSwitches && Ink > 0.4f ? TEXT("SOLID") : Ink < MinInk ? TEXT("MISSING") : TEXT("OK");
+				// One letter on its own (a ticker letter, a position) crosses a row only a couple of times even when
+				// drawn right, so it is judged on how much of its cell it fills; a string also on its row switches.
+				const bool bOneLetter = Text->Text.ToString().TrimStartAndEnd().Len() == 1;
+				const bool bBlock = Ink > MaxInk || (!bOneLetter && Switches < MinSwitches && Ink > 0.4f);
+				Verdict = bBlock ? TEXT("SOLID") : Ink < MinInk ? TEXT("MISSING") : TEXT("OK");
 			}
-			Problems += Verdict != TEXT("OK");
-			Out.Add(FString::Printf(TEXT("%s|%.2f|%.1f|%s"), *Head, Ink, Switches, *Verdict));
+			if (W < MinBox)
+			{
+				// Too narrow to judge the shape ("1", "I"), but its ink columns still count for overlap.
+				Verdict = TEXT("SMALL");
+			}
+			Problems += Verdict != TEXT("OK") && Verdict != TEXT("SMALL");
+			Out.Add(FString::Printf(TEXT("%s|%.2f|%.1f|%s|%s"), *Head, Ink, Switches, *Verdict,
+				InkLeft >= 0 ? *FString::Printf(TEXT("%d,%d"), InkLeft, InkRight) : TEXT("")));
 		}
 	}
 	Out.Insert(FString::Printf(TEXT("frame|%dx%d|%s|%d|%d"), Width, Height, *Png, Strings, Problems), 0);

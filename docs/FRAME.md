@@ -145,8 +145,9 @@ After A–D, with the editor restarted:
 - Through `ProgramCamera`: black background; panels in the palette colours (score bug panel `#0E121A`, amber
   `#F2B705`); all text in Barlow Condensed.
 - All five tests still pass (layouts measure their text, so the narrower font only changes widths).
-- The pixels: `scripts/test_textpixels.sh` renders a frame through `ProgramCamera` with four graphics on air and
-  checks that every string is drawn as letters (not a solid block, not missing); the frame is saved to
+- The pixels: `scripts/test_textpixels.sh` renders a frame through `ProgramCamera` with five graphics on air and
+  checks that every string is drawn as letters (not a solid block, not missing) and that no two letters of the
+  ticker's crawl overlap; the frame is saved to
   `Saved/CCChecks/program.png`.
 
 `scripts/preflight.sh` (coming next) checks the material and font settings automatically.

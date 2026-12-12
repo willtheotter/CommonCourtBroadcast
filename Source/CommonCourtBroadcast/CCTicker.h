@@ -200,6 +200,7 @@ private:
 	TArray<TArray<FString>> ParseItems(const TArray<FString>& In, bool bLog) const;
 
 	float MeasureAdvance(const FString& Char, float Size, float Spacing);
+	FString FontSignature() const;
 	void RebuildRun();
 	void LayoutCrawl();
 	FColor GlyphColor(uint8 Kind) const;
@@ -212,6 +213,8 @@ private:
 	float RightCapWidth = 32.f;
 
 	TMap<FString, float> AdvanceCache;
+	/** FontSignature() when AdvanceCache was filled. */
+	FString MeasuredFont;
 	/** What each pool slot is showing ("char|size|kind"), so text is only rebuilt when it changes. */
 	TArray<FString> SlotKeys;
 	int64 Wraps = 0;

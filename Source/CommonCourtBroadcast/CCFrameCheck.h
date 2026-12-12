@@ -19,10 +19,11 @@ public:
 	/**
 	 * Renders 1920x1080 through ProgramCamera, saves it to Saved/CCChecks/program.png (fixed path), and returns
 	 * one line per visible, non-empty text component of each on-air CC graphic:
-	 *   "Actor|Component|x,y,w,h|ink|switches|verdict"
+	 *   "Actor|Component|x,y,w,h|ink|switches|verdict|inkleft,inkright"
 	 * x,y,w,h: the string's box in the frame (px). ink: the fraction of the box in the text's own colour.
 	 * switches: average ink/background changes along a pixel row. verdict: OK, SOLID (drawn as a block: no letter
-	 * shapes), MISSING (nothing drawn) or SMALL (box under 6 px; not judged).
+	 * shapes), MISSING (nothing drawn) or SMALL (box under 6 px; shape not judged). inkleft,inkright: the first and last
+	 * frame columns holding ink (empty when none was measured), to check that neighbouring letters don't overlap.
 	 * The first line is "frame|WxH|<png path>|<strings>|<problems>", or "error|<why>".
 	 */
 	UFUNCTION(BlueprintCallable, Category = "CC|Checks")

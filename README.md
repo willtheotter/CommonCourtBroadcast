@@ -206,7 +206,8 @@ Each one cycles realistic states 3 seconds apart (`DELAY=5` to slow down), inclu
 refused updates and a DATA DELAYED hold. It reads the values back over the API, checks the editor log and
 prints `PASS` or `FAILED`. Each graphic's doc has a "What you should see" table for the viewport and log.
 Those tests read values, not pixels; `test_textpixels.sh` is the one that renders a frame through
-`ProgramCamera` and fails if any on-air string is drawn as a solid block or not at all (frame saved to
+`ProgramCamera` and fails if any on-air string is drawn as a solid block or not at all, or if letters of the
+ticker's crawl overlap (frame saved to
 `Saved/CCChecks/program.png`).
 
 ## Demo
