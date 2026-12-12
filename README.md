@@ -242,6 +242,16 @@ It stops at the first refused call, and runs the Kobe, Rams–Chiefs and World S
   **On air**, the notice is in full at the bottom of the spray chart and of the pitch sequence card, and both
   refuse an update without it; the bug has no room for it. Spray chart spots are the centres of Retrosheet's
   hit-location zones on a generic field, not measured spots.
+- **2016 Daytona 500:** `data/classics/daytona500_2016.json`, the results of this one race from Wikipedia's
+  article "2016 Daytona 500" at revision 1389080120, built by `scripts/build_daytona16.py` and checked by
+  `scripts/verify_daytona16.py` (raw wikitext not in the repo; its SHA-256, URL and the retrieval date are in the
+  JSON). Licence: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), so this processed file is CC
+  BY-SA 4.0 too. Credit: **Race data: Wikipedia, "2016 Daytona 500", CC BY-SA 4.0.** Changed: only the fields the
+  graphics use, wiki markup removed, laps led per driver summed from the lap-leader table (checked against the
+  article's laps-led table). The article has the finishing order, laps completed, the leader of every lap, lead
+  changes, cautions and the 0.010 s margin; it has **no running order by lap, no gaps behind second, no reason a
+  car stopped**, so there is no lap chart and none of those are shown. (Lap-by-lap data from Racing-Reference or
+  NASCAR wasn't used: both refuse automated reads, so their terms couldn't be confirmed.)
 - **No logos.** No league, team or network logos anywhere; names are plain text.
 
 ## Security choices

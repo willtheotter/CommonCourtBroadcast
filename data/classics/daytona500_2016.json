@@ -1,0 +1,582 @@
+{
+ "race": "2016 Daytona 500",
+ "date": "2016-02-21",
+ "track": "Daytona International Speedway in Daytona Beach, Florida",
+ "distance_laps": 200,
+ "pole": {
+  "driver": "Chase Elliott",
+  "time": "45.845"
+ },
+ "margin_seconds": "0.010",
+ "lead_changes": 20,
+ "different_leaders": 15,
+ "cautions": 6,
+ "caution_laps": 31,
+ "time_of_race": "3 hours, 10 minutes, 25 seconds",
+ "finishers": [
+  {
+   "pos": 1,
+   "car": "11",
+   "driver": "Denny Hamlin",
+   "tag": "",
+   "team": "Joe Gibbs Racing",
+   "make": "Toyota",
+   "laps": 200,
+   "points": 45,
+   "laps_led": 95
+  },
+  {
+   "pos": 2,
+   "car": "78",
+   "driver": "Martin Truex Jr.",
+   "tag": "",
+   "team": "Furniture Row Racing",
+   "make": "Toyota",
+   "laps": 200,
+   "points": 40,
+   "laps_led": 2
+  },
+  {
+   "pos": 3,
+   "car": "18",
+   "driver": "Kyle Busch",
+   "tag": "",
+   "team": "Joe Gibbs Racing",
+   "make": "Toyota",
+   "laps": 200,
+   "points": 39,
+   "laps_led": 19
+  },
+  {
+   "pos": 4,
+   "car": "4",
+   "driver": "Kevin Harvick",
+   "tag": "",
+   "team": "Stewart–Haas Racing",
+   "make": "Chevrolet",
+   "laps": 200,
+   "points": 37,
+   "laps_led": 0
+  },
+  {
+   "pos": 5,
+   "car": "19",
+   "driver": "Carl Edwards",
+   "tag": "",
+   "team": "Joe Gibbs Racing",
+   "make": "Toyota",
+   "laps": 200,
+   "points": 36,
+   "laps_led": 0
+  },
+  {
+   "pos": 6,
+   "car": "22",
+   "driver": "Joey Logano",
+   "tag": "",
+   "team": "Team Penske",
+   "make": "Ford",
+   "laps": 200,
+   "points": 35,
+   "laps_led": 0
+  },
+  {
+   "pos": 7,
+   "car": "42",
+   "driver": "Kyle Larson",
+   "tag": "",
+   "team": "Chip Ganassi Racing",
+   "make": "Chevrolet",
+   "laps": 200,
+   "points": 34,
+   "laps_led": 0
+  },
+  {
+   "pos": 8,
+   "car": "7",
+   "driver": "Regan Smith",
+   "tag": "",
+   "team": "Tommy Baldwin Racing",
+   "make": "Chevrolet",
+   "laps": 200,
+   "points": 33,
+   "laps_led": 0
+  },
+  {
+   "pos": 9,
+   "car": "3",
+   "driver": "Austin Dillon",
+   "tag": "",
+   "team": "Richard Childress Racing",
+   "make": "Chevrolet",
+   "laps": 200,
+   "points": 33,
+   "laps_led": 1
+  },
+  {
+   "pos": 10,
+   "car": "41",
+   "driver": "Kurt Busch",
+   "tag": "",
+   "team": "Stewart–Haas Racing",
+   "make": "Chevrolet",
+   "laps": 200,
+   "points": 31,
+   "laps_led": 0
+  },
+  {
+   "pos": 11,
+   "car": "31",
+   "driver": "Ryan Newman",
+   "tag": "",
+   "team": "Richard Childress Racing",
+   "make": "Chevrolet",
+   "laps": 200,
+   "points": 31,
+   "laps_led": 1
+  },
+  {
+   "pos": 12,
+   "car": "43",
+   "driver": "Aric Almirola",
+   "tag": "",
+   "team": "Richard Petty Motorsports",
+   "make": "Ford",
+   "laps": 200,
+   "points": 29,
+   "laps_led": 0
+  },
+  {
+   "pos": 13,
+   "car": "5",
+   "driver": "Kasey Kahne",
+   "tag": "",
+   "team": "Hendrick Motorsports",
+   "make": "Chevrolet",
+   "laps": 200,
+   "points": 28,
+   "laps_led": 0
+  },
+  {
+   "pos": 14,
+   "car": "20",
+   "driver": "Matt Kenseth",
+   "tag": "",
+   "team": "Joe Gibbs Racing",
+   "make": "Toyota",
+   "laps": 200,
+   "points": 28,
+   "laps_led": 40
+  },
+  {
+   "pos": 15,
+   "car": "59",
+   "driver": "Michael McDowell",
+   "tag": "",
+   "team": "Circle Sport – Leavine Family Racing",
+   "make": "Chevrolet",
+   "laps": 200,
+   "points": 26,
+   "laps_led": 0
+  },
+  {
+   "pos": 16,
+   "car": "48",
+   "driver": "Jimmie Johnson",
+   "tag": "",
+   "team": "Hendrick Motorsports",
+   "make": "Chevrolet",
+   "laps": 200,
+   "points": 26,
+   "laps_led": 18
+  },
+  {
+   "pos": 17,
+   "car": "1",
+   "driver": "Jamie McMurray",
+   "tag": "",
+   "team": "Chip Ganassi Racing",
+   "make": "Chevrolet",
+   "laps": 200,
+   "points": 24,
+   "laps_led": 0
+  },
+  {
+   "pos": 18,
+   "car": "27",
+   "driver": "Paul Menard",
+   "tag": "",
+   "team": "Richard Childress Racing",
+   "make": "Chevrolet",
+   "laps": 200,
+   "points": 23,
+   "laps_led": 0
+  },
+  {
+   "pos": 19,
+   "car": "21",
+   "driver": "Ryan Blaney",
+   "tag": "R",
+   "team": "Wood Brothers Racing",
+   "make": "Ford",
+   "laps": 200,
+   "points": 22,
+   "laps_led": 0
+  },
+  {
+   "pos": 20,
+   "car": "2",
+   "driver": "Brad Keselowski",
+   "tag": "",
+   "team": "Team Penske",
+   "make": "Ford",
+   "laps": 200,
+   "points": 22,
+   "laps_led": 1
+  },
+  {
+   "pos": 21,
+   "car": "47",
+   "driver": "A. J. Allmendinger",
+   "tag": "",
+   "team": "JTG Daugherty Racing",
+   "make": "Chevrolet",
+   "laps": 200,
+   "points": 20,
+   "laps_led": 0
+  },
+  {
+   "pos": 22,
+   "car": "17",
+   "driver": "Ricky Stenhouse Jr.",
+   "tag": "",
+   "team": "Roush Fenway Racing",
+   "make": "Ford",
+   "laps": 200,
+   "points": 19,
+   "laps_led": 0
+  },
+  {
+   "pos": 23,
+   "car": "38",
+   "driver": "Landon Cassill",
+   "tag": "",
+   "team": "Front Row Motorsports",
+   "make": "Ford",
+   "laps": 200,
+   "points": 18,
+   "laps_led": 0
+  },
+  {
+   "pos": 24,
+   "car": "44",
+   "driver": "Brian Scott",
+   "tag": "R",
+   "team": "Richard Petty Motorsports",
+   "make": "Ford",
+   "laps": 200,
+   "points": 18,
+   "laps_led": 1
+  },
+  {
+   "pos": 25,
+   "car": "95",
+   "driver": "Ty Dillon",
+   "tag": "i",
+   "team": "Circle Sport – Leavine Family Racing",
+   "make": "Chevrolet",
+   "laps": 200,
+   "points": 0,
+   "laps_led": 0
+  },
+  {
+   "pos": 26,
+   "car": "14",
+   "driver": "Brian Vickers",
+   "tag": "",
+   "team": "Stewart–Haas Racing",
+   "make": "Chevrolet",
+   "laps": 200,
+   "points": 15,
+   "laps_led": 0
+  },
+  {
+   "pos": 27,
+   "car": "46",
+   "driver": "Michael Annett",
+   "tag": "",
+   "team": "HScott Motorsports",
+   "make": "Chevrolet",
+   "laps": 200,
+   "points": 15,
+   "laps_led": 1
+  },
+  {
+   "pos": 28,
+   "car": "6",
+   "driver": "Trevor Bayne",
+   "tag": "",
+   "team": "Roush Fenway Racing",
+   "make": "Ford",
+   "laps": 200,
+   "points": 13,
+   "laps_led": 0
+  },
+  {
+   "pos": 29,
+   "car": "23",
+   "driver": "David Ragan",
+   "tag": "",
+   "team": "BK Racing",
+   "make": "Toyota",
+   "laps": 200,
+   "points": 13,
+   "laps_led": 1
+  },
+  {
+   "pos": 30,
+   "car": "83",
+   "driver": "Michael Waltrip",
+   "tag": "",
+   "team": "BK Racing",
+   "make": "Toyota",
+   "laps": 200,
+   "points": 12,
+   "laps_led": 1
+  },
+  {
+   "pos": 31,
+   "car": "32",
+   "driver": "Bobby Labonte",
+   "tag": "",
+   "team": "Go FAS Racing",
+   "make": "Ford",
+   "laps": 200,
+   "points": 11,
+   "laps_led": 1
+  },
+  {
+   "pos": 32,
+   "car": "13",
+   "driver": "Casey Mears",
+   "tag": "",
+   "team": "Germain Racing",
+   "make": "Chevrolet",
+   "laps": 199,
+   "points": 9,
+   "laps_led": 0
+  },
+  {
+   "pos": 33,
+   "car": "15",
+   "driver": "Clint Bowyer",
+   "tag": "",
+   "team": "HScott Motorsports",
+   "make": "Chevrolet",
+   "laps": 199,
+   "points": 8,
+   "laps_led": 0
+  },
+  {
+   "pos": 34,
+   "car": "16",
+   "driver": "Greg Biffle",
+   "tag": "",
+   "team": "Roush Fenway Racing",
+   "make": "Ford",
+   "laps": 198,
+   "points": 7,
+   "laps_led": 0
+  },
+  {
+   "pos": 35,
+   "car": "10",
+   "driver": "Danica Patrick",
+   "tag": "",
+   "team": "Stewart–Haas Racing",
+   "make": "Chevrolet",
+   "laps": 184,
+   "points": 6,
+   "laps_led": 0
+  },
+  {
+   "pos": 36,
+   "car": "88",
+   "driver": "Dale Earnhardt Jr.",
+   "tag": "",
+   "team": "Hendrick Motorsports",
+   "make": "Chevrolet",
+   "laps": 169,
+   "points": 6,
+   "laps_led": 15
+  },
+  {
+   "pos": 37,
+   "car": "24",
+   "driver": "Chase Elliott",
+   "tag": "R",
+   "team": "Hendrick Motorsports",
+   "make": "Chevrolet",
+   "laps": 160,
+   "points": 5,
+   "laps_led": 3
+  },
+  {
+   "pos": 38,
+   "car": "26",
+   "driver": "Robert Richardson Jr.",
+   "tag": "",
+   "team": "BK Racing",
+   "make": "Toyota",
+   "laps": 135,
+   "points": 3,
+   "laps_led": 0
+  },
+  {
+   "pos": 39,
+   "car": "34",
+   "driver": "Chris Buescher",
+   "tag": "R",
+   "team": "Front Row Motorsports",
+   "make": "Ford",
+   "laps": 91,
+   "points": 2,
+   "laps_led": 0
+  },
+  {
+   "pos": 40,
+   "car": "93",
+   "driver": "Matt DiBenedetto",
+   "tag": "",
+   "team": "BK Racing",
+   "make": "Toyota",
+   "laps": 91,
+   "points": 1,
+   "laps_led": 0
+  }
+ ],
+ "leader_runs": [
+  {
+   "first": 1,
+   "last": 3,
+   "driver": "Chase Elliott"
+  },
+  {
+   "first": 4,
+   "last": 17,
+   "driver": "Dale Earnhardt Jr."
+  },
+  {
+   "first": 18,
+   "last": 21,
+   "driver": "Kyle Busch"
+  },
+  {
+   "first": 22,
+   "last": 22,
+   "driver": "Dale Earnhardt Jr."
+  },
+  {
+   "first": 23,
+   "last": 23,
+   "driver": "Ryan Newman"
+  },
+  {
+   "first": 24,
+   "last": 57,
+   "driver": "Denny Hamlin"
+  },
+  {
+   "first": 58,
+   "last": 58,
+   "driver": "Martin Truex Jr."
+  },
+  {
+   "first": 59,
+   "last": 59,
+   "driver": "Bobby Labonte"
+  },
+  {
+   "first": 60,
+   "last": 77,
+   "driver": "Jimmie Johnson"
+  },
+  {
+   "first": 78,
+   "last": 92,
+   "driver": "Kyle Busch"
+  },
+  {
+   "first": 93,
+   "last": 93,
+   "driver": "David Ragan"
+  },
+  {
+   "first": 94,
+   "last": 94,
+   "driver": "Michael Waltrip"
+  },
+  {
+   "first": 95,
+   "last": 119,
+   "driver": "Denny Hamlin"
+  },
+  {
+   "first": 120,
+   "last": 120,
+   "driver": "Martin Truex Jr."
+  },
+  {
+   "first": 121,
+   "last": 155,
+   "driver": "Denny Hamlin"
+  },
+  {
+   "first": 156,
+   "last": 156,
+   "driver": "Austin Dillon"
+  },
+  {
+   "first": 157,
+   "last": 157,
+   "driver": "Brad Keselowski"
+  },
+  {
+   "first": 158,
+   "last": 158,
+   "driver": "Michael Annett"
+  },
+  {
+   "first": 159,
+   "last": 159,
+   "driver": "Brian Scott"
+  },
+  {
+   "first": 160,
+   "last": 199,
+   "driver": "Matt Kenseth"
+  },
+  {
+   "first": 200,
+   "last": 200,
+   "driver": "Denny Hamlin"
+  }
+ ],
+ "source": {
+  "name": "Wikipedia, \"2016 Daytona 500\", revision 1389080120 (last edited 1 December 2026)",
+  "page": "https://en.wikipedia.org/wiki/2016_Daytona_500",
+  "files": [
+   {
+    "url": "https://en.wikipedia.org/w/index.php?title=2016_Daytona_500&oldid=1389080120&action=raw",
+    "sha256": "b5a02d9314285c93862a804860e4ebd3563b1151a15aaba47ff06b08abcf3927",
+    "bytes": 91217
+   }
+  ],
+  "retrieved": "2026-12-12",
+  "terms": "Creative Commons Attribution-ShareAlike 4.0 (https://creativecommons.org/licenses/by-sa/4.0/): any use with credit, a link to the licence and changes indicated; adaptations under the same licence. This processed file is therefore CC BY-SA 4.0.",
+  "credit": "Race data: Wikipedia, \"2016 Daytona 500\", CC BY-SA 4.0",
+  "changes": "Only the fields the graphics use; wiki markup removed; driver tags (R) rookie and (i) ineligible for points moved to 'tag'; laps led per driver summed from the lap-leader runs (checked against the article's laps-led table). No values added.",
+  "not_in_source": "running order by lap, gaps behind second place, reason a car stopped (running / accident), when each caution ended",
+  "notes": "The race report says Earnhardt Jr. took the lead 'on lap 5'; the lap-leader table credits him with laps 4-17. The table is used (its totals match the laps-led table)."
+ }
+}
