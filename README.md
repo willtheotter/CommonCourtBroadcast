@@ -11,6 +11,9 @@ Each graphic is created entirely in code, and a single HTTP call updates all its
 - [docs/SHOTCHART.md](docs/SHOTCHART.md): the shot chart: Kobe's 81 on a 3D half court, with a replay script.
 - [docs/TICKER.md](docs/TICKER.md): the score ticker (a crawl that keeps its place on updates, clean edges).
 - [docs/FOOTBALLBUG.md](docs/FOOTBALLBUG.md): the football score bug (down & distance, possession diamond, REPLAY tag).
+- [docs/PASSCHART.md](docs/PASSCHART.md): a quarterback's passes by zone (air yards × direction), refused unless they add up.
+- [docs/QBDUEL.md](docs/QBDUEL.md): two quarterbacks' lines side by side, changes underlined.
+- [docs/RAMS_CHIEFS.md](docs/RAMS_CHIEFS.md): the Classic Rams 54, Chiefs 51 replay into all of them, with a ground-truth check.
 
 ## Architecture
 
@@ -23,6 +26,9 @@ score data (script / local tool)
              ├─ ACCStatCard    UpdateStatCard(Title, Away…, Home…, Stats[])
              ├─ ACCShotChart   UpdateShotChart(Player, Shots[], Latest, FG, ThreePT, FT)
              ├─ ACCTicker      UpdateTicker(Label, Items[])
+             ├─ ACCFootballBug UpdateFootballBug(Away…, Home…, Quarter, Clock, Status, Down, Distance, …, Tag)
+             ├─ ACCPassChart   UpdatePassChart(Passer, Team, Attempts[], Latest, CmpAtt, Yards, TD, INT, Credit)
+             ├─ ACCQBDuel      UpdateQBDuel(Away…, Home…, Credit)
              └─ every one:     SetDataDelayed(bool) → DATA DELAYED, holds values
                                TakeIn() / TakeOut()  → animated on / off air
 ```
@@ -41,6 +47,12 @@ every one has Rotation `Z -90`):
 | CC Stat Card | 640×500 | `X -1008, Y 100, Z -323` |
 | CC Shot Chart | 600×740 | `X -1028, Y 100, Z -373` (the stat card's spot: one card at a time, as on the web) |
 | CC Ticker | 1728×56 | `X -464, Y 100, Z -847` |
+| CC Football Bug | 760×110 | `X 20, Y 100, Z 38` (the score bug's corner; one bug at a time) |
+| CC Pass Chart | 600×740 | `X -1028, Y 100, Z -373` (the shot chart's spot) |
+| CC QB Duel | 640×500 | `X -1008, Y 100, Z -323` (the stat card's spot) |
+
+An actor's location is its graphic's centre (canvas box without the REPLAY tag). Slots, overlaps and title safe:
+[docs/GRAPHICS.md](docs/GRAPHICS.md#slots).
 
 - `Source/CommonCourtBroadcast/CCGraphicBase.*` is the shared base and `CCGraphicsSettings.*` the palette (Project Settings → Common Court Graphics).
 - `Source/CommonCourtBroadcast/CCScoreBug.*` is the score bug. Its layout is recalculated in `OnConstruction` from editable pixel values (800×186 plate), and the shapes and text are unlit.
@@ -53,6 +65,8 @@ every one has Rotation `Z -90`):
 - `scripts/rc_lowerthird.sh` / `test_lowerthird.sh` and `scripts/rc_statcard.sh` / `test_statcard.sh` do the same for the lower third and the stat card, on the shared helpers in `scripts/rc_lib.sh`.
 - `scripts/rc_ticker.sh` and `scripts/test_ticker.sh` drive and test the ticker.
 - `scripts/demo.sh` runs every graphic on and off in about 60 seconds, for a screen recording (see [Demo](#demo)).
+- `scripts/rc_footballbug.sh`, `rc_passchart.sh` and `rc_qbduel.sh` drive the football graphics (any moment of Rams–Chiefs with `state …`); `test_footballbug.sh`, `test_passchart.sh` and `test_qbduel.sh` test them, and `replay_rams_chiefs.py` replays the game. `rams_chiefs.py` builds every state from the processed timeline; `build_rams_chiefs.py` and `verify_rams_chiefs.py` make and check that timeline.
+- `scripts/test_slots.sh` checks every graphic's slot, spot and title safe; `test_onair_codes.py` the on-air team codes.
 - `scripts/test_shotchart.sh` tests the shot chart, and `scripts/replay_shotchart.py` replays Kobe's 81 into it at 1x, 5x or 20x. Both read the timeline from the common-court web app in place; it isn't copied into this repo.
 - `Config/DefaultRemoteControl.ini` and `Config/DefaultEngine.ini` hold the security settings below.
 
@@ -99,6 +113,36 @@ scripts/test_shotchart.sh
 scripts/test_ticker.sh
 ```
 
+```bash
+scripts/test_footballbug.sh
+```
+
+```bash
+scripts/test_passchart.sh
+```
+
+```bash
+scripts/test_qbduel.sh
+```
+
+```bash
+scripts/test_slots.sh
+```
+
+Without Unreal:
+
+```bash
+python3 -I scripts/verify_rams_chiefs.py
+```
+
+```bash
+python3 -I scripts/test_onair_codes.py
+```
+
+```bash
+scripts/replay_rams_chiefs.py --dry-run
+```
+
 Each one cycles realistic states 3 seconds apart (`DELAY=5` to slow down), including a too-long name,
 refused updates and a DATA DELAYED hold. It reads the values back over the API, checks the editor log and
 prints `PASS` or `FAILED`. Each graphic's doc has a "What you should see" table for the viewport and log.
@@ -111,7 +155,7 @@ Start a screen recording of the viewport, then:
 scripts/demo.sh
 ```
 
-After a 3-second countdown (`COUNTDOWN=0` to skip), in about 57 seconds:
+After a 3-second countdown (`COUNTDOWN=0` to skip), in about 77 seconds:
 
 | Time | On screen |
 |---|---|
@@ -126,8 +170,10 @@ After a 3-second countdown (`COUNTDOWN=0` to skip), in about 57 seconds:
 | 45 s | Final line: FG 28-46, 3PT 7-13, FT 18-20 |
 | 47–51 s | DATA DELAYED on the ticker and the chart, then restored |
 | 53–57 s | Shot chart off, ticker off |
+| 57 s | Rams 54, Chiefs 51 from Q4 2:55 at 20x: football bug, QB duel or pass chart, Conley's and Everett's TD lower thirds (REPLAY), then FINAL and the ground-truth check |
+| 75–77 s | Football graphics off |
 
-It stops at the first refused call, and runs the Kobe dry run before anything goes on air.
+It stops at the first refused call, and runs the Kobe and Rams–Chiefs dry runs before anything goes on air.
 
 ## Data
 
@@ -145,6 +191,8 @@ It stops at the first refused call, and runs the Kobe dry run before anything go
   fields the graphics use, full names from the roster, a derived clock after each play; team codes are mapped
   for display only (`data/onair_codes.json`: LA → LAR). nflverse notes that NFL data belong to their
   respective owners and are governed by their terms of use, so this is for a personal, non-commercial demo.
+  **On air**, the same credit line is at the bottom of the pass chart and the QB duel, and both refuse an
+  update without it; one of them is on air whenever the game is (the bug has no room for it).
 - **No logos.** No league, team or network logos anywhere; names are plain text.
 
 ## Security choices

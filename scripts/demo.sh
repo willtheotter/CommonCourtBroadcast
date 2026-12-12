@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# A ~60-second run of every graphic for a screen recording: each one goes on air, updates, and comes off.
+# A ~75-second run of every graphic for a screen recording: each one goes on air, updates, and comes off.
 # Talks to 127.0.0.1:30010 only, calling the allowlisted functions (docs/GRAPHICS.md).
 #
 #   scripts/demo.sh             # 3-second countdown, then the run
@@ -10,9 +10,11 @@
 #     demo games (its demo.ts recordings). Quarter scores are differences of that recording's frames
 #     (end of 1st 24-22, half 48-47, end of 3rd 71-72, end of 4th 99-99, final/OT 109-106).
 #   - Kobe's 81: the web app's timeline, read in place by replay_shotchart.py (not copied). REPLAY tag on.
+#   - Rams 54, Chiefs 51: the end of the game from data/classics/rams_chiefs_2018.json (nflverse, CC BY 4.0),
+#     played by replay_rams_chiefs.py --jump into the football bug, QB duel, pass chart and lower third.
 # Score bug and shot chart are separate stories, so the score bug is off while the shot chart is up.
 #
-# Unreal must be open with level Main and all five graphics placed. Keep the editor in front (the ticker's
+# Unreal must be open with level Main and all eight graphics placed. Keep the editor in front (the ticker's
 # crawl follows the frame rate). Start the screen recording, then run this.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -20,12 +22,16 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 
 rc_up || exit 1
 python3 -I "$HERE/replay_shotchart.py" --dry-run >/dev/null || { echo "The Kobe replay dry run failed; not starting." >&2; exit 1; }
+python3 -I "$HERE/replay_rams_chiefs.py" --dry-run --jump >/dev/null || { echo "The Rams-Chiefs replay dry run failed; not starting." >&2; exit 1; }
 
 BUG="$(find_actor CCScoreBug_1 2>/dev/null || find_actor CCScoreBug)" || exit 1
 TICK="$(find_actor CCTicker)" || exit 1
 LOWER="$(find_actor CCLowerThird)" || exit 1
 CARD="$(find_actor CCStatCard)" || exit 1
 CHART="$(find_actor CCShotChart)" || exit 1
+FBUG="$(find_actor CCFootballBug)" || exit 1
+DUEL="$(find_actor CCQBDuel)" || exit 1
+PASS="$(find_actor CCPassChart)" || exit 1
 
 # call <object> <function> <json>: stops the demo if anything is refused.
 call() {
@@ -48,7 +54,7 @@ at() {
 }
 
 echo "Clearing all graphics (off air, data live) and loading the first values while hidden..."
-for g in "$BUG" "$TICK" "$LOWER" "$CARD" "$CHART"; do
+for g in "$BUG" "$TICK" "$LOWER" "$CARD" "$CHART" "$FBUG" "$DUEL" "$PASS"; do
   delayed "$g" false
   take "$g" Out
 done
@@ -100,4 +106,8 @@ at 53  "Shot chart off"
 take "$CHART" Out
 at 55  "Ticker off"
 take "$TICK" Out
-at 57  "Done: everything is off air."
+at 57  "Rams 54, Chiefs 51 from Q4 2:55 at 20x: football bug, QB duel / pass chart, TD lower thirds (REPLAY)"
+python3 -I "$HERE/replay_rams_chiefs.py" --jump | sed -n '/Ground truth/,$p' | sed 's/^/        /'
+at 75  "Football graphics off"
+take "$FBUG" Out; take "$DUEL" Out; take "$PASS" Out
+at 77  "Done: everything is off air."
