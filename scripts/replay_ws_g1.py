@@ -233,6 +233,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--speed", type=int, default=20, choices=SPEEDS, help="nominal game seconds per real second (default 20)")
     ap.add_argument("--jump", action="store_true", help="start at the bottom of the 10th (Freeman's walk-off grand slam)")
+    ap.add_argument("--hold", type=float, default=0.0, help="real seconds the pitch card holds on the grand slam (with FINAL/10 on the bug) before the spray chart")
     ap.add_argument("--dry-run", action="store_true", help="build and check every update without contacting Unreal")
     args = ap.parse_args()
 
@@ -354,6 +355,9 @@ def main():
                 lts.append(shown)
                 runs.append(st["lt_runs"])
                 if shown[0] == TRUTH["slam"]["batter"]:
+                    if args.hold > hold:
+                        held += args.hold - hold   # this moment's own hold (RESULT_HOLD) is already counted
+                        lt_off_at = time.monotonic() + max(LOWER_THIRD_SECONDS, args.hold)
                     slam_lt = shown
                     slam_bug = f"{read(bug_o, 'ShownInningLine')} {read(bug_o, 'ShownHome')} {read(bug_o, 'ShownHomeRuns')} " \
                                f"{read(bug_o, 'ShownAway')} {read(bug_o, 'ShownAwayRuns')}"

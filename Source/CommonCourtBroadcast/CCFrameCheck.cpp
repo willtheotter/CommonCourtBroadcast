@@ -22,6 +22,7 @@ namespace CCFrameCheck
 	constexpr int32 Width = 1920;
 	constexpr int32 Height = 1080;
 	constexpr int32 MinBox = 6;
+	constexpr int32 MinJudgeHeight = 14; // shorter (the spray chart's 1B / HR labels) is too few rows to judge a shape
 	constexpr float MinContrast = 40.f;  // luminance 0-255 between the darkest and brightest pixel of a box
 	constexpr float MaxInk = 0.72f;      // letters never fill this much of their box; a block does
 	constexpr float MinInk = 0.03f;
@@ -246,9 +247,9 @@ TArray<FString> UCCFrameCheck::CheckProgramText(const FString& ExpectOnAir, cons
 				const bool bBlock = Ink > MaxInk || (!bOneLetter && Switches < MinSwitches && Ink > 0.4f);
 				Verdict = bBlock ? TEXT("SOLID") : Ink < MinInk ? TEXT("MISSING") : TEXT("OK");
 			}
-			if (W < MinBox)
+			if (W < MinBox || H < MinJudgeHeight)
 			{
-				// Too narrow to judge the shape ("1", "I"), but its ink columns still count for overlap.
+				// Too narrow ("1", "I") or too short to judge the shape, but its ink columns still count for overlap.
 				Verdict = TEXT("SMALL");
 			}
 			Problems += Verdict != TEXT("OK") && Verdict != TEXT("SMALL");

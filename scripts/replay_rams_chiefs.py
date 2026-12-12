@@ -224,6 +224,7 @@ def main():
     ap.add_argument("--speed", type=int, default=20, choices=SPEEDS, help="game seconds per real second (default 20)")
     ap.add_argument("--qb", default="mahomes", choices=sorted(rc.PASSERS), help="whose passes the pass chart shows")
     ap.add_argument("--jump", action="store_true", help="start about a minute of game time before Goff to Everett")
+    ap.add_argument("--hold", type=float, default=0.0, help="real seconds to pause on Goff to Everett (the go-ahead TD), its lower third up")
     ap.add_argument("--dry-run", action="store_true", help="build and check every update without contacting Unreal")
     args = ap.parse_args()
 
@@ -284,9 +285,10 @@ def main():
     last_bug, last_quarter = None, t["plays"][first]["qtr"]
     t0 = time.monotonic()
     g0 = ev[0][1]
+    held = 0.0  # real seconds of --hold so far
     try:
         for i, g, bug, duel, pas, lt, want_card in ev:
-            due = t0 + (g - g0) / args.speed
+            due = t0 + (g - g0) / args.speed + held
             while True:
                 now = time.monotonic()
                 if lt_off_at and now >= lt_off_at:
@@ -318,6 +320,9 @@ def main():
                 shown = (read(lt_o, "ShownHeadline"), read(lt_o, "ShownSubtitle"))
                 lts.append(shown)
                 if shown[0] == TRUTH["go_ahead"]["player"] and shown[1].startswith(f"{TRUTH['go_ahead']['yards']}-yd"):
+                    if args.hold > 0:
+                        held += args.hold
+                        lt_off_at = time.monotonic() + max(LOWER_THIRD_SECONDS, args.hold)
                     ga = {"clock_line": read(bug_o, "ShownClockLine"), "home_score": read(bug_o, "ShownHomeScore"),
                           "away_score": read(bug_o, "ShownAwayScore"), "home_before": before[0], "away_before": before[1]}
             print(describe(t, i, bug, lt), flush=True)

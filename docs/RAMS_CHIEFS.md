@@ -37,7 +37,8 @@ scripts/replay_rams_chiefs.py --jump
 
 `--speed` is 1, 5 or 20 game seconds per real second. `--jump` starts about a minute of game time before Goff to
 Everett (Q4 2:55, Mahomes to Conley for KC's last lead); everything earlier is set at once and its touchdowns
-get no lower third. Ctrl+C stops it; the graphics keep what they show.
+get no lower third. `--hold 7` pauses the replay 7 real seconds on Goff to Everett, its lower third up (the demo
+uses `--speed 5 --hold 7`). Ctrl+C stops it; the graphics keep what they show.
 
 ## How it plays
 

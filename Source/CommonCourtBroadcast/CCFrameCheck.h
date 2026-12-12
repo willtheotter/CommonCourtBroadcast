@@ -24,7 +24,7 @@ public:
 	 *   "Actor|Component|x,y,w,h|ink|switches|verdict|inkleft,inkright"
 	 * x,y,w,h: the string's box in the frame (px). ink: the fraction of the box in the text's own colour.
 	 * switches: average ink/background changes along a pixel row. verdict: OK, SOLID (drawn as a block: no letter
-	 * shapes), MISSING (nothing drawn) or SMALL (box under 6 px; shape not judged). inkleft,inkright: the first and last
+	 * shapes), MISSING (nothing drawn) or SMALL (box under 6 px wide or 14 px tall; shape not judged). inkleft,inkright: the first and last
 	 * frame columns holding ink (empty when none was measured), to check that neighbouring letters don't overlap.
 	 * Then the whole-frame lines, all starting with "@" (each but @graphic is a problem):
 	 *   "@graphic|Actor|x,y,w,h"            an on-air graphic and the frame box its visible parts cover

@@ -30,6 +30,8 @@ From the bottom of the 10th (about 30 s at 20x): Smith, Lux, Edman, Ohtani, the 
 Freeman's first pitch: the pitch card shows `X  IN PLAY` and `HOME RUN · 4 RUNS SCORE`, the bug goes to FINAL/10
 LAD 6 NYY 3, the lower third reads **Freddie Freeman / WALK-OFF GRAND SLAM · LAD 6, NYY 3**, and two seconds later
 the spray chart comes in with all 59 balls in play and the slam outlined past the right-field fence (zone 9D).
+`--hold 7` keeps the pitch card on the slam (FINAL/10 on the bug, the lower third up) for 7 s instead of two
+before the spray chart (the demo uses `--speed 5 --hold 7`, about 1¾ minutes).
 
 ```bash
 scripts/replay_ws_g1.py
