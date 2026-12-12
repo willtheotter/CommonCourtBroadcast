@@ -48,13 +48,14 @@ for cls in "${PLACED[@]}"; do check_call "$(obj $cls)" TakeOut '{}'; done
 sleep 1.2
 for cls in "${PLACED[@]}"; do expect "$(obj $cls)" bOnAir False; done
 
-step "2/5 Where each graphic sits (canvas px) and title safe (96 / 54)"
+step "2/5 Where each graphic sits (canvas px), title safe (96 / 54), facing the camera (Rotation Z -90)"
 for g in "${GRAPHICS[@]}"; do
   IFS='|' read -r cls slot rect <<<"$g"
   [ -n "$(obj $cls)" ] || continue
   expect "$(obj $cls)" Slot "$(python3 -I -c 'import sys; print({"bug":"Bug","lower-third":"Lower Third","card":"Card","ticker":"Ticker","tower":"Tower"}[sys.argv[1]])' "$slot")"
   expect "$(obj $cls)" CanvasRect "$rect"
   expect "$(obj $cls)" bInTitleSafe True
+  expect "$(obj $cls)" bFacesCamera True
 done
 
 # rotate CLASS...: TAKE each placed one in turn; each must take the one before it out of the slot by itself

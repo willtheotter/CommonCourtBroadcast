@@ -45,15 +45,19 @@ The screen has five slots (the web app's four plus `tower`) and one graphic per 
 - **TakeIn is refused if the graphic would overlap an on-air graphic in another slot** (logged as an error,
   nothing changes): `CCStatCard_1: TakeIn refused: it would overlap CCScoreBug_1 (slot bug), which is on air.`
   Clear the other one first, or move one of them. The placements in the docs never overlap.
+- **TakeIn is refused if the graphic faces away from ProgramCamera** (Rotation Z not −90): the camera would
+  see the back of the plate and none of the one-sided text, lines or markers, mirrored.
+  `CCShotChart_1: TakeIn refused: it faces away from the camera (Rotation P=0 Y=90 R=0); set Details > Transform > Rotation Z to -90 and save the level.`
+  The demo and the replay scripts read `LastTakeIn` after every TakeIn and stop on a refusal.
 - **Title safe**: a graphic outside the 96 / 54 px margins gets a warning when taken in.
 - Read-backs: `Slot`, `CanvasRect` (`"x,y,w,h"` on the 1920×1080 canvas, from the actor's own transform; the
-  shot chart's includes its REPLAY tag), `bInTitleSafe`, `LastTakeIn` (`on air`, `on air (took X out of slot
-  card)`, or `refused: overlaps X`).
+  shot chart's includes its REPLAY tag), `bInTitleSafe`, `bFacesCamera`, `LastTakeIn` (`on air`, `on air (took
+  X out of slot card)`, `refused: overlaps X` or `refused: faces away from the camera`).
 
 The canvas sits on the plane Y = 100: canvas (x, y) is world `X = 496 − x`, `Z = 147 − y`.
 
-`scripts/test_slots.sh` checks each graphic's slot, rectangle and title safe, the card slot both ways, and all
-four slots on air together with no overlap. The refusal needs an actor moved onto another, so check it by hand:
+`scripts/test_slots.sh` checks each graphic's slot, rectangle, title safe and facing, every handover in the card
+slot (all seven) and the bug slot (all three), the tower, and all slots on air together with no overlap. The refusal needs an actor moved onto another, so check it by hand:
 
 1. Take the score bug on air: `scripts/rc_scorebug.sh take in`.
 2. In the editor, select `CCStatCard_1` and set **Location** to the score bug's, `X 0, Y 100, Z 0`.

@@ -192,6 +192,12 @@ def call(obj, function, params):
     code, body = put("/remote/object/call", {"ObjectPath": obj, "FunctionName": function, "Parameters": params, "GenerateTransaction": False})
     if code != 200:
         sys.exit(f"{function} on {obj} failed: HTTP {code} {body.strip()}\nCheck the allowlist rows in the docs.")
+    if function == "TakeIn":
+        # A refused TakeIn (overlap, facing away) still answers 200: read what it did.
+        code, body = put("/remote/object/property", {"ObjectPath": obj, "PropertyName": "LastTakeIn", "Access": "READ_ACCESS"})
+        last = json.loads(body).get("LastTakeIn", "") if code == 200 else f"unreadable (HTTP {code})"
+        if not last.startswith("on air"):
+            sys.exit(f"TakeIn on {obj.rsplit('.', 1)[-1]}: {last} (see the editor log).")
 
 
 def read(obj, prop):

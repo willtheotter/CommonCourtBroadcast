@@ -56,7 +56,14 @@ ticker() { call "$TICK" UpdateTicker "$(json 'dict(Label="SCORES", Items=a)' "$@
 lower()  { call "$LOWER" UpdateLowerThird "$(json 'dict(zip(["Headline","Subtitle","Tag","AccentColor"], a))' "$@")"; }
 card()   { call "$CARD" UpdateStatCard "$(json 'dict(zip(["Title","AwayLabel","AwaySub","AwayColor","HomeLabel","HomeSub","HomeColor"], a[:7]), Stats=a[7:])' "$@")"; }
 chart()  { call "$CHART" UpdateShotChart "$(python3 -I "$HERE/replay_shotchart.py" "$@")"; }
-take()   { call "$1" "Take$2" '{}'; }
+# take <object> In|Out: a refused TakeIn (overlap, facing away) answers HTTP 200, so read what it did.
+take() {
+  call "$1" "Take$2" '{}'
+  if [ "$2" = In ]; then
+    local r; r="$(read_prop "$1" LastTakeIn)"
+    case "$r" in "on air"*) ;; *) echo "  TakeIn on ${1##*.}: $r (see the editor log); stopping."; exit 1;; esac
+  fi
+}
 delayed() { call "$1" SetDataDelayed "{\"bDelayed\": $2}"; }
 
 # at <seconds> <what>: waits until that many seconds after the start, then prints the cue.

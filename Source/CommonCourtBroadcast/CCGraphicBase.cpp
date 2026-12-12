@@ -247,6 +247,8 @@ void ACCGraphicBase::UpdateCanvasRect()
 	// Half a pixel of slack for float rounding.
 	bInTitleSafe = Rect.Min.X >= CCCanvas::SafeX - 0.5f && Rect.Min.Y >= CCCanvas::SafeY - 0.5f
 		&& Rect.Max.X <= CCCanvas::Width - CCCanvas::SafeX + 0.5f && Rect.Max.Y <= CCCanvas::Height - CCCanvas::SafeY + 0.5f;
+	// The graphic faces its local +X; the camera looks along +Y, so +X must point at -Y (Rotation Z -90).
+	bFacesCamera = GetActorForwardVector().Y < -0.99f;
 }
 
 void ACCGraphicBase::TakeIn()
@@ -254,6 +256,13 @@ void ACCGraphicBase::TakeIn()
 	UE_LOG(LogCCGraphics, Log, TEXT("%s: TakeIn"), *GetName());
 	UpdateCanvasRect();
 	const FBox2D Mine = GetCanvasRect();
+	if (!bFacesCamera)
+	{
+		LastTakeIn = TEXT("refused: faces away from the camera");
+		UE_LOG(LogCCGraphics, Error, TEXT("%s: TakeIn refused: it faces away from the camera (Rotation %s); set Details > Transform > Rotation Z to -90 and save the level."),
+			*GetName(), *GetActorRotation().ToCompactString());
+		return;
+	}
 
 	// One graphic per slot; never two on air on top of each other.
 	TArray<ACCGraphicBase*> SameSlot;

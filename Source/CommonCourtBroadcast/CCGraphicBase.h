@@ -206,7 +206,15 @@ public:
 	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "Graphic|Slot")
 	bool bInTitleSafe = true;
 
-	/** What the last TakeIn did: "on air", "on air (took X out of slot card)", or "refused: overlaps X". */
+	/**
+	 * Faces ProgramCamera (Rotation Z -90). Facing away, the camera sees the back of the plate and none of the
+	 * one-sided text, lines or markers, and the layout is mirrored; TakeIn refuses.
+	 */
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "Graphic|Slot")
+	bool bFacesCamera = true;
+
+	/** What the last TakeIn did: "on air", "on air (took X out of slot card)", "refused: overlaps X" or
+	 *  "refused: faces away from the camera". */
 	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "Graphic|Slot")
 	FString LastTakeIn;
 
