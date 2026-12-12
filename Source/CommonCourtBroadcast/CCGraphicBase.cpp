@@ -82,6 +82,11 @@ void ACCGraphicBase::BeginDestroy()
 		FTSTicker::RemoveTicker(TransitionTicker);
 		TransitionTicker.Reset();
 	}
+	if (AnimationTicker.IsValid())
+	{
+		FTSTicker::RemoveTicker(AnimationTicker);
+		AnimationTicker.Reset();
+	}
 	Super::BeginDestroy();
 }
 
@@ -246,6 +251,41 @@ void ACCGraphicBase::ApplyTransition()
 
 	Content->SetRelativeLocation(Location);
 	Content->SetRelativeScale3D(Scale3D);
+}
+
+void ACCGraphicBase::StartAnimation()
+{
+	if (!AnimationTicker.IsValid())
+	{
+		AnimationTicker = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateUObject(this, &ACCGraphicBase::OnAnimationTicker));
+	}
+}
+
+bool ACCGraphicBase::OnAnimationTicker(float DeltaSeconds)
+{
+	if (TickAnimation(FMath::Min(DeltaSeconds, 0.1f)))
+	{
+		return true;
+	}
+	AnimationTicker.Reset();
+	return false; // removes the ticker
+}
+
+float ACCGraphicBase::TextWidth(const UTextRenderComponent* Text)
+{
+	return (!Text || Text->Text.IsEmpty()) ? 0.f : Text->GetTextLocalSize().Y;
+}
+
+float ACCGraphicBase::FitTextWidth(UTextRenderComponent* Text, float Room)
+{
+	Text->SetXScale(1.f);
+	const float Width = TextWidth(Text);
+	if (Width > Room && Width > 0.f && Room > 0.f)
+	{
+		Text->SetXScale(Room / Width);
+		return Room;
+	}
+	return Width;
 }
 
 float ACCGraphicBase::StageAmount(float From, float To) const

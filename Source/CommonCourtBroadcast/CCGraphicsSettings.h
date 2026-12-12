@@ -25,6 +25,10 @@ struct COMMONCOURTBROADCAST_API FCCPalette
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Palette")
 	FColor PanelDeep = FColor(0x06, 0x08, 0x0C);
 
+	/** Alternate table rows (web: white at 4% over the panel). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Palette")
+	FColor PanelAlt = FColor(0x18, 0x1B, 0x23);
+
 	/** Hairlines and dividers (web: white at 14% over the panel). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Palette")
 	FColor Edge = FColor(0x30, 0x33, 0x3A);
@@ -100,4 +104,10 @@ namespace CCColor
 
 	/** Palette InkDark or InkLight, whichever reads better on Background. */
 	COMMONCOURTBROADCAST_API FColor ReadableOn(const FColor& Background);
+
+	/** "#RRGGBB", "RRGGBB", "#RGB" or "RGB" -> opaque colour. false if it isn't one. */
+	COMMONCOURTBROADCAST_API bool ParseHex(const FString& In, FColor& Out);
+
+	/** "#RRGGBB". */
+	COMMONCOURTBROADCAST_API FString ToHex(const FColor& C);
 }

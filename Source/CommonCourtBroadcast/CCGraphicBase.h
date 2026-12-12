@@ -178,6 +178,19 @@ protected:
 	/** true while any part of the graphic should be drawn. */
 	bool IsShowing() const { return Progress > 0.f; }
 
+	/** Width (px) of a text component as drawn now; 0 when empty. */
+	static float TextWidth(const UTextRenderComponent* Text);
+
+	/** Resets the text's horizontal scale, then narrows it to fit Room px if needed. Returns the drawn width. */
+	static float FitTextWidth(UTextRenderComponent* Text, float Room);
+
+	/**
+	 * Per-frame animation besides TakeIn/TakeOut (value highlights, pop-ins, crawls): StartAnimation()
+	 * calls TickAnimation every frame, editor viewport included, until it returns false.
+	 */
+	void StartAnimation();
+	virtual bool TickAnimation(float DeltaSeconds) { return false; }
+
 	/** Trims In to MaxLen characters. Returns true if it trimmed (the caller logs its own warning). */
 	static bool TrimToLength(const FString& In, int32 MaxLen, FString& Out);
 
@@ -224,6 +237,8 @@ private:
 	float TargetProgress = 1.f;
 	bool bContentVisible = true;
 	FTSTicker::FDelegateHandle TransitionTicker;
+	FTSTicker::FDelegateHandle AnimationTicker;
+	bool OnAnimationTicker(float DeltaSeconds);
 
 	bool bWarnedFallbackMaterial = false;
 	bool bWarnedRuntimeFont = false;

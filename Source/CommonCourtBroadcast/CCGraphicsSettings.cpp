@@ -38,6 +38,35 @@ namespace CCColor
 		return (FMath::Max(LA, LB) + 0.05f) / (FMath::Min(LA, LB) + 0.05f);
 	}
 
+	bool ParseHex(const FString& In, FColor& Out)
+	{
+		FString Hex = In.TrimStartAndEnd();
+		Hex.RemoveFromStart(TEXT("#"));
+		if (Hex.Len() == 3)
+		{
+			Hex = FString::Printf(TEXT("%c%c%c%c%c%c"), Hex[0], Hex[0], Hex[1], Hex[1], Hex[2], Hex[2]);
+		}
+		if (Hex.Len() != 6)
+		{
+			return false;
+		}
+		for (const TCHAR C : Hex)
+		{
+			if (!FChar::IsHexDigit(C))
+			{
+				return false;
+			}
+		}
+		Out = FColor::FromHex(Hex);
+		Out.A = 255;
+		return true;
+	}
+
+	FString ToHex(const FColor& C)
+	{
+		return FString::Printf(TEXT("#%02X%02X%02X"), C.R, C.G, C.B);
+	}
+
 	FColor ReadableOn(const FColor& Background)
 	{
 		const FCCPalette& P = UCCGraphicsSettings::GetPalette();

@@ -2,17 +2,18 @@
 
 Every broadcast graphic in this project is a C++ actor derived from `ACCGraphicBase`
 (`Source/CommonCourtBroadcast/CCGraphicBase.*`). The base gives all of them the same look, the same
-DATA DELAYED rule and the same on/off-air transitions. The score bug ([SCOREBUG.md](SCOREBUG.md)) is
-the first graphic built on it.
+DATA DELAYED rule and the same on/off-air transitions. The score bug ([SCOREBUG.md](SCOREBUG.md)), the
+lower third ([LOWERTHIRD.md](LOWERTHIRD.md)) and the stat card ([STATCARD.md](STATCARD.md)) are built on it.
 
 ## What the base provides
 
 | | |
 |---|---|
 | **Palette and look, in one place** | Project Settings → Project → **Common Court Graphics** (`UCCGraphicsSettings`, saved to `Config/DefaultGame.ini`): the palette, Default Font and Default Shape Material. A graphic's own Font / Shape Material, when set, wins over the default. Changing a setting redraws every placed graphic. |
-| **Palette values** | The web app's (`palette.ts`): Panel `#0E121A`, Panel Deep `#06080C`, Edge `#30333A`, Text `#F5F7FA`, Text Dim `#AEB7C4`, Accent `#F2B705`, Neutral Team `#5A6472`, Delayed `#E0A100`, Miss `#C9D1DC`, Ink Dark `#0B0D10`, Ink Light `#FFFFFF`. `CCColor::ReadableOn()` picks dark or light ink by WCAG contrast, as `color.ts` does. |
+| **Palette values** | The web app's (`palette.ts`): Panel `#0E121A`, Panel Deep `#06080C`, Panel Alt `#181B23` (alternate rows), Edge `#30333A`, Text `#F5F7FA`, Text Dim `#AEB7C4`, Accent `#F2B705`, Neutral Team `#5A6472`, Delayed `#E0A100`, Miss `#C9D1DC`, Ink Dark `#0B0D10`, Ink Light `#FFFFFF`. `CCColor::ReadableOn()` picks dark or light ink by WCAG contrast, as `color.ts` does. |
 | **`SetDataDelayed(bool)`** | `true`: everything on screen is held and the graphic shows its delayed treatment; updates that arrive are stored, not shown. `false`: the latest stored values appear. Logged as `LogCCGraphics: <actor>: SetDataDelayed(...)`. |
 | **`TakeIn()` / `TakeOut()`** | TAKE and CLEAR. Animated on the core ticker, so they play in the editor viewport without Play. Calling one during the other reverses smoothly from where it is. Values are kept off air, so a graphic can be updated off air (PREVIEW) and then taken. Logged as `TakeIn` / `TakeOut`, then `on air` / `off air` when the move finishes. Both have buttons in the Details panel. |
+| **Per-frame animation** | `StartAnimation()` calls the graphic's `TickAnimation()` every frame (editor viewport included) until it returns false. The stat card uses it for its change underlines. |
 | **Transition settings** (Details → Graphic → Transition) | `bOnAir` (ticking it cuts on/off without animation), `TransitionSeconds` (default 0.4 s), `TransitionStyle` (`WipeAndSlide` / `Wipe` / `Cut` / `Staged`: the graphic animates its own parts, as the lower third does), `TransitionDirection` (`Up`: grows from the bottom edge; `FromLeft`: grows from the left edge), `SlideDistance` (40 px). Easing is cubic out on the way in and cubic in on the way out, as on the web. |
 
 ### Why a wipe, not a fade
@@ -39,6 +40,10 @@ Current list (all `bAllowChildClasses=False`):
 | `/Script/CommonCourtBroadcast.CCLowerThird` | `SetDataDelayed` |
 | `/Script/CommonCourtBroadcast.CCLowerThird` | `TakeIn` |
 | `/Script/CommonCourtBroadcast.CCLowerThird` | `TakeOut` |
+| `/Script/CommonCourtBroadcast.CCStatCard` | `UpdateStatCard` |
+| `/Script/CommonCourtBroadcast.CCStatCard` | `SetDataDelayed` |
+| `/Script/CommonCourtBroadcast.CCStatCard` | `TakeIn` |
+| `/Script/CommonCourtBroadcast.CCStatCard` | `TakeOut` |
 
 `Config/DefaultRemoteControl.ini` holds the same entries, but your per-user
 `Saved/Config/MacEditor/RemoteControl.ini` overrides it, so add them in the editor:

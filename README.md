@@ -6,6 +6,7 @@ Each graphic is created entirely in code, and a single HTTP call updates all its
 - [docs/GRAPHICS.md](docs/GRAPHICS.md): the shared base (`ACCGraphicBase`): palette and font in one place, DATA DELAYED, TakeIn/TakeOut transitions, and the allowlist.
 - [docs/SCOREBUG.md](docs/SCOREBUG.md): the score bug.
 - [docs/LOWERTHIRD.md](docs/LOWERTHIRD.md): the lower third (headline, subtitle, tag, accent; sizes to its text; staged take in/out).
+- [docs/STATCARD.md](docs/STATCARD.md): the team / player stat card (3–5 rows, change underlines, rows staggered in).
 
 ## Architecture
 
@@ -21,9 +22,10 @@ score data (script / local tool)
 - `Source/CommonCourtBroadcast/CCGraphicBase.*` is the shared base and `CCGraphicsSettings.*` the palette (Project Settings → Common Court Graphics).
 - `Source/CommonCourtBroadcast/CCScoreBug.*` is the score bug. Its layout is recalculated in `OnConstruction` from editable pixel values (800×186 plate), and the shapes and text are unlit.
 - `Source/CommonCourtBroadcast/CCLowerThird.*` is the lower third (1100×140 box; the plate sizes to its text).
+- `Source/CommonCourtBroadcast/CCStatCard.*` is the stat card (640×500 box).
 - `scripts/rc_scorebug.sh` provides the `describe`, `update`, `delayed on|off` and `take in|out` commands.
 - `scripts/test_scorebug.sh` is the score bug's end-to-end test.
-- `scripts/rc_lowerthird.sh` and `scripts/test_lowerthird.sh` do the same for the lower third, on the shared helpers in `scripts/rc_lib.sh`.
+- `scripts/rc_lowerthird.sh` / `test_lowerthird.sh` and `scripts/rc_statcard.sh` / `test_statcard.sh` do the same for the lower third and the stat card, on the shared helpers in `scripts/rc_lib.sh`.
 - `Config/DefaultRemoteControl.ini` and `Config/DefaultEngine.ini` hold the security settings below.
 
 ## Requirements

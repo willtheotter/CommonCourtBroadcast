@@ -19,40 +19,6 @@ namespace CCLowerThird
 	constexpr float MinBarContrast = 1.5f;
 
 	constexpr float MinScale = 0.001f;
-
-	static bool ParseHex(const FString& In, FColor& Out)
-	{
-		FString Hex = In;
-		Hex.RemoveFromStart(TEXT("#"));
-		if (Hex.Len() == 3)
-		{
-			Hex = FString::Printf(TEXT("%c%c%c%c%c%c"), Hex[0], Hex[0], Hex[1], Hex[1], Hex[2], Hex[2]);
-		}
-		if (Hex.Len() != 6)
-		{
-			return false;
-		}
-		for (const TCHAR C : Hex)
-		{
-			if (!FChar::IsHexDigit(C))
-			{
-				return false;
-			}
-		}
-		Out = FColor::FromHex(Hex);
-		Out.A = 255;
-		return true;
-	}
-
-	static FString ToHex(const FColor& C)
-	{
-		return FString::Printf(TEXT("#%02X%02X%02X"), C.R, C.G, C.B);
-	}
-
-	static float TextWidth(const UTextRenderComponent* Text)
-	{
-		return Text->Text.IsEmpty() ? 0.f : Text->GetTextLocalSize().Y;
-	}
 }
 
 ACCLowerThird::ACCLowerThird()
@@ -131,11 +97,11 @@ FColor ACCLowerThird::ResolveAccent(const FString& Hex, bool bLog) const
 	}
 
 	FColor Accent;
-	if (!ParseHex(Hex, Accent))
+	if (!CCColor::ParseHex(Hex, Accent))
 	{
 		if (bLog)
 		{
-			UE_LOG(LogCCLowerThird, Warning, TEXT("AccentColor \"%s\" is not a hex colour (#RRGGBB); using the palette accent %s."), *Hex, *ToHex(P.Accent));
+			UE_LOG(LogCCLowerThird, Warning, TEXT("AccentColor \"%s\" is not a hex colour (#RRGGBB); using the palette accent %s."), *Hex, *CCColor::ToHex(P.Accent));
 		}
 		return P.Accent;
 	}
@@ -146,7 +112,7 @@ FColor ACCLowerThird::ResolveAccent(const FString& Hex, bool bLog) const
 		if (bLog)
 		{
 			UE_LOG(LogCCLowerThird, Warning, TEXT("AccentColor \"%s\": tag text contrast %.2f:1 is below %.1f:1; using the palette accent %s."),
-				*Hex, TagContrast, MinTagContrast, *ToHex(P.Accent));
+				*Hex, TagContrast, MinTagContrast, *CCColor::ToHex(P.Accent));
 		}
 		return P.Accent;
 	}
@@ -167,7 +133,7 @@ void ACCLowerThird::CommitLatestToShown()
 	ShownSubtitle = SubtitleValue.Left(FMath::Max(1, MaxSubtitleLength));
 	ShownTag = TagValue.Left(FMath::Max(1, MaxTagLength));
 	ShownAccentColor = ResolveAccent(AccentColorValue, /*bLog*/ false);
-	ShownAccent = CCLowerThird::ToHex(ShownAccentColor);
+	ShownAccent = CCColor::ToHex(ShownAccentColor);
 	bHasShown = true;
 }
 
