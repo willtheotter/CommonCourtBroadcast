@@ -102,18 +102,29 @@ in `Content/CC`, is.
 4. In the font editor's **Details**:
    - **Font Cache Type**: `Offline`. (Text Render components can't draw Runtime fonts.)
    - **Import Options** (now visible):
-     - **Font Name**: `Barlow Condensed SemiBold` (as Font Book shows the full name).
+     - **Font Name**: `BarlowCondensed-SemiBold`. On a Mac, Unreal looks the font up by its PostScript name
+       (Font Book → the font → ⓘ shows it); a name it can't find silently builds the pages from another font.
      - **Height**: `64`.
      - **Use Distance Field Alpha**: ticked (sharp at any size).
      - **Distance Field Scale Factor**: `16` (default).
      - **Enable Antialiasing**: ticked.
      - **Include ASCII Range**: ticked.
-     - **Chars**: `·–’…` (the lower third uses `·` and `–`; the others are spare).
+     - **Chars**: empty. (If Chars has anything in it, the importer builds only those characters, even with
+       Include ASCII Range ticked: no letters or digits.)
+     - **Unicode Range**: `2013-2013,2019-2019,2026-2026` (`–`, `’`, `…`, on top of the ASCII/Latin-1 range,
+       which has `·`; the lower third uses `·` and `–`, the others are spare).
      - **Texture Page Width / Max Height**: `1024` / `1024`.
-5. Click **Update** in the font editor toolbar to build the font pages. The preview at the bottom should show
-   Barlow Condensed (narrow letters, flat-sided round letters). If it looks like a plain sans-serif instead, set
-   **Font Name** to `Barlow Condensed`, tick **Enable Bold**, and **Update** again.
-6. **Save**.
+5. **Save**, then build the font pages from those options: in the Content Browser, right-click
+   `BarlowCondensed-SemiBold_Font` → **Reimport**. (Not the font editor's **Update** button: that only replaces a page
+   with a TGA file. Switching Font Cache Type to Offline also builds pages, but from the Mac font panel's choice with
+   default options: no distance field.) Reimport takes a few seconds with a distance field. Open the font again: the
+   page under **Textures** should be 1024 wide, Compression **DistanceFieldFont (G8)**, sRGB off, and the preview
+   should show Barlow Condensed (narrow letters, flat-sided round letters).
+   **Use Distance Field Alpha must be ticked.** The text material (the engine's `UnlitText`) samples
+   distance-field font pages; a page built without it can't be sampled and every string draws as a solid block.
+   The log says so at startup (`Font … page … isn't a distance-field page`), and `scripts/test_textpixels.sh`
+   fails on the pixels.
+6. **Save** again.
 
 Then `Config/DefaultGame.ini`'s Default Font points at it:
 `DefaultFont=/Game/CC/BarlowCondensed-SemiBold_Font.BarlowCondensed-SemiBold_Font`. No graphic sets its own Font
@@ -134,5 +145,8 @@ After A–D, with the editor restarted:
 - Through `ProgramCamera`: black background; panels in the palette colours (score bug panel `#0E121A`, amber
   `#F2B705`); all text in Barlow Condensed.
 - All five tests still pass (layouts measure their text, so the narrower font only changes widths).
+- The pixels: `scripts/test_textpixels.sh` renders a frame through `ProgramCamera` with four graphics on air and
+  checks that every string is drawn as letters (not a solid block, not missing); the frame is saved to
+  `Saved/CCChecks/program.png`.
 
 `scripts/preflight.sh` (coming next) checks the material and font settings automatically.

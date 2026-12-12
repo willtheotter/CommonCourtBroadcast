@@ -7,6 +7,7 @@
 #include "Engine/Font.h"
 #include "EngineUtils.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/Texture2D.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 #include "UObject/ConstructorHelpers.h"
@@ -481,6 +482,31 @@ void ACCGraphicBase::ResolveLook()
 	{
 		UE_LOG(LogCCGraphics, Warning, TEXT("%s: Font %s uses Font Cache Type = Runtime; Text Render components only draw Offline fonts, so text will be invisible."), *GetName(), *ResolvedFont->GetName());
 		bWarnedRuntimeFont = true;
+	}
+
+	// The text material (engine UnlitText) samples distance-field font pages. A page built any other way (plain
+	// colour, sRGB) doesn't match its sampler, the material falls back to a default texture, and every string
+	// draws as a solid bar. Offline fonts must be built with Use Distance Field Alpha (docs/FRAME.md D).
+	FString BadPage;
+	if (ResolvedFont && !bRuntimeFont)
+	{
+		for (const UTexture2D* Page : ResolvedFont->Textures)
+		{
+			if (Page && Page->CompressionSettings != TC_DistanceFieldFont)
+			{
+				BadPage = Page->GetName();
+				break;
+			}
+		}
+	}
+	if (BadPage.IsEmpty())
+	{
+		bWarnedFontPages = false;
+	}
+	else if (!bWarnedFontPages)
+	{
+		UE_LOG(LogCCGraphics, Warning, TEXT("%s: Font %s page %s isn't a distance-field page; the text material can't sample it, so text draws as solid bars. Tick Use Distance Field Alpha in its Import Options, save, then Content Browser → right-click the font → Reimport (docs/FRAME.md D)."), *GetName(), *ResolvedFont->GetName(), *BadPage);
+		bWarnedFontPages = true;
 	}
 }
 

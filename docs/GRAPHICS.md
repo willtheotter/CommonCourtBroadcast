@@ -87,6 +87,16 @@ Current list (all `bAllowChildClasses=False`):
 | `/Script/CommonCourtBroadcast.CCTicker` | `TakeIn` |
 | `/Script/CommonCourtBroadcast.CCTicker` | `TakeOut` |
 
+The pixel check (`scripts/test_textpixels.sh`) calls one static function on the class default object
+`/Script/CommonCourtBroadcast.Default__CCFrameCheck`; its row:
+
+| Class Path | Function Name |
+|---|---|
+| `/Script/CommonCourtBroadcast.CCFrameCheck` | `CheckProgramText` |
+
+It only renders a frame through `ProgramCamera`, writes it to the fixed path `Saved/CCChecks/program.png` and
+returns measurements; it takes no paths or text from the caller.
+
 `Config/DefaultRemoteControl.ini` holds the same entries, but your per-user
 `Saved/Config/MacEditor/RemoteControl.ini` overrides it, so add them in the editor:
 

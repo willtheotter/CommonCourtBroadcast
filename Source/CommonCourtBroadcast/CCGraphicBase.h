@@ -306,4 +306,5 @@ private:
 
 	bool bWarnedFallbackMaterial = false;
 	bool bWarnedRuntimeFont = false;
+	bool bWarnedFontPages = false;
 };
