@@ -1,0 +1,5307 @@
+{
+ "game": "LAN202410250",
+ "date": "2024/10/25",
+ "site": "LOS03",
+ "gametype": "worldseries",
+ "away": "NYA",
+ "home": "LAN",
+ "players": {
+  "banda001": "Anthony Banda",
+  "bettm001": "Mookie Betts",
+  "cabro002": "Oswaldo Cabrera",
+  "chisj001": "Jazz Chisholm Jr.",
+  "coleg001": "Gerrit Cole",
+  "cortn001": "Nestor Cortes",
+  "cousj001": "Jake Cousins",
+  "domij003": "Jasson Dominguez",
+  "edmat001": "Tommy Edman",
+  "flahj002": "Jack Flaherty",
+  "freef001": "Freddie Freeman",
+  "gratb002": "Brusdar Graterol",
+  "herne001": "Enrique Hernandez",
+  "hernt002": "Teoscar Hernandez",
+  "holmc001": "Clay Holmes",
+  "judga001": "Aaron Judge",
+  "kahnt001": "Tommy Kahnle",
+  "kopem001": "Michael Kopech",
+  "lux-g001": "Gavin Lux",
+  "muncm001": "Max Muncy",
+  "ohtas001": "Shohei Ohtani",
+  "rizza001": "Anthony Rizzo",
+  "smitw003": "Will Smith",
+  "sotoj001": "Juan Soto",
+  "stanm004": "Giancarlo Stanton",
+  "taylc001": "Chris Taylor",
+  "torrg001": "Gleyber Torres",
+  "treib001": "Blake Treinen",
+  "verda001": "Alex Verdugo",
+  "vesia001": "Alex Vesia",
+  "volpa001": "Anthony Volpe",
+  "weavl001": "Luke Weaver",
+  "wella002": "Austin Wells"
+ },
+ "plays": [
+  {
+   "inning": 1,
+   "half": "top",
+   "batter": "torrg001",
+   "pitcher": "flahj002",
+   "count": "21",
+   "event": "5/L5",
+   "kind": "OUT",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "F",
+     "result": "foul",
+     "balls": 1,
+     "strikes": 0
+    },
+    {
+     "n": 3,
+     "code": "B",
+     "result": "ball",
+     "balls": 1,
+     "strikes": 1
+    },
+    {
+     "n": 4,
+     "code": "X",
+     "result": "in play",
+     "balls": 2,
+     "strikes": 1
+    }
+   ],
+   "batted": {
+    "trajectory": "L",
+    "location": "5",
+    "contact": null,
+    "fielder": 5
+   },
+   "outs_before": 0,
+   "outs_after": 1,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 0,
+   "home_before": 0,
+   "away_after": 0,
+   "home_after": 0
+  },
+  {
+   "inning": 1,
+   "half": "top",
+   "batter": "sotoj001",
+   "pitcher": "flahj002",
+   "count": "30",
+   "event": "W",
+   "kind": "W",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "B",
+     "result": "ball",
+     "balls": 1,
+     "strikes": 0
+    },
+    {
+     "n": 3,
+     "code": "B",
+     "result": "ball",
+     "balls": 2,
+     "strikes": 0
+    },
+    {
+     "n": 4,
+     "code": "B",
+     "result": "ball",
+     "balls": 3,
+     "strikes": 0
+    }
+   ],
+   "batted": null,
+   "outs_before": 1,
+   "outs_after": 1,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    "sotoj001",
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 0,
+   "home_before": 0,
+   "away_after": 0,
+   "home_after": 0
+  },
+  {
+   "inning": 1,
+   "half": "top",
+   "batter": "judga001",
+   "pitcher": "flahj002",
+   "count": "12",
+   "event": "K",
+   "kind": "K",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "C",
+     "result": "called strike",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "S",
+     "result": "swinging strike",
+     "balls": 0,
+     "strikes": 1
+    },
+    {
+     "n": 3,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 2
+    },
+    {
+     "n": 4,
+     "code": "S",
+     "result": "swinging strike",
+     "balls": 1,
+     "strikes": 2
+    }
+   ],
+   "batted": null,
+   "outs_before": 1,
+   "outs_after": 2,
+   "bases_before": [
+    "sotoj001",
+    null,
+    null
+   ],
+   "bases_after": [
+    "sotoj001",
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 0,
+   "home_before": 0,
+   "away_after": 0,
+   "home_after": 0
+  },
+  {
+   "inning": 1,
+   "half": "top",
+   "batter": "stanm004",
+   "pitcher": "flahj002",
+   "count": "32",
+   "event": "FC6/G6.1-2(E6);B-1",
+   "kind": "FC",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "C",
+     "result": "called strike",
+     "balls": 1,
+     "strikes": 0
+    },
+    {
+     "n": 3,
+     "code": "B",
+     "result": "ball",
+     "balls": 1,
+     "strikes": 1
+    },
+    {
+     "n": 4,
+     "code": "B",
+     "result": "ball",
+     "balls": 2,
+     "strikes": 1
+    },
+    {
+     "n": 5,
+     "code": "C",
+     "result": "called strike",
+     "balls": 3,
+     "strikes": 1
+    },
+    {
+     "n": 6,
+     "code": "X",
+     "result": "in play",
+     "balls": 3,
+     "strikes": 2
+    }
+   ],
+   "batted": {
+    "trajectory": "G",
+    "location": "6",
+    "contact": null,
+    "fielder": 6
+   },
+   "outs_before": 2,
+   "outs_after": 2,
+   "bases_before": [
+    "sotoj001",
+    null,
+    null
+   ],
+   "bases_after": [
+    "stanm004",
+    "sotoj001",
+    null
+   ],
+   "scored": [],
+   "away_before": 0,
+   "home_before": 0,
+   "away_after": 0,
+   "home_after": 0
+  },
+  {
+   "inning": 1,
+   "half": "top",
+   "batter": "chisj001",
+   "pitcher": "flahj002",
+   "count": "01",
+   "event": "43/G34",
+   "kind": "OUT",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "C",
+     "result": "called strike",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "X",
+     "result": "in play",
+     "balls": 0,
+     "strikes": 1
+    }
+   ],
+   "batted": {
+    "trajectory": "G",
+    "location": "34",
+    "contact": null,
+    "fielder": 4
+   },
+   "outs_before": 2,
+   "outs_after": 3,
+   "bases_before": [
+    "stanm004",
+    "sotoj001",
+    null
+   ],
+   "bases_after": [
+    "stanm004",
+    "sotoj001",
+    null
+   ],
+   "scored": [],
+   "away_before": 0,
+   "home_before": 0,
+   "away_after": 0,
+   "home_after": 0
+  },
+  {
+   "inning": 1,
+   "half": "bottom",
+   "batter": "ohtas001",
+   "pitcher": "coleg001",
+   "count": "00",
+   "event": "8/F8XD+",
+   "kind": "OUT",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "X",
+     "result": "in play",
+     "balls": 0,
+     "strikes": 0
+    }
+   ],
+   "batted": {
+    "trajectory": "F",
+    "location": "8XD",
+    "contact": "hard",
+    "fielder": 8
+   },
+   "outs_before": 0,
+   "outs_after": 1,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 0,
+   "home_before": 0,
+   "away_after": 0,
+   "home_after": 0
+  },
+  {
+   "inning": 1,
+   "half": "bottom",
+   "batter": "bettm001",
+   "pitcher": "coleg001",
+   "count": "02",
+   "event": "7/F7D",
+   "kind": "OUT",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "C",
+     "result": "called strike",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "F",
+     "result": "foul",
+     "balls": 0,
+     "strikes": 1
+    },
+    {
+     "n": 3,
+     "code": "X",
+     "result": "in play",
+     "balls": 0,
+     "strikes": 2
+    }
+   ],
+   "batted": {
+    "trajectory": "F",
+    "location": "7D",
+    "contact": null,
+    "fielder": 7
+   },
+   "outs_before": 1,
+   "outs_after": 2,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 0,
+   "home_before": 0,
+   "away_after": 0,
+   "home_after": 0
+  },
+  {
+   "inning": 1,
+   "half": "bottom",
+   "batter": "freef001",
+   "pitcher": "coleg001",
+   "count": "12",
+   "event": "T7/G5",
+   "kind": "T",
+   "hit": "triple",
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "F",
+     "result": "foul",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "C",
+     "result": "called strike",
+     "balls": 0,
+     "strikes": 1
+    },
+    {
+     "n": 3,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 2
+    },
+    {
+     "n": 4,
+     "code": "X",
+     "result": "in play",
+     "balls": 1,
+     "strikes": 2
+    }
+   ],
+   "batted": {
+    "trajectory": "G",
+    "location": "5",
+    "contact": null,
+    "fielder": 7
+   },
+   "outs_before": 2,
+   "outs_after": 2,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    null,
+    "freef001"
+   ],
+   "scored": [],
+   "away_before": 0,
+   "home_before": 0,
+   "away_after": 0,
+   "home_after": 0
+  },
+  {
+   "inning": 1,
+   "half": "bottom",
+   "batter": "hernt002",
+   "pitcher": "coleg001",
+   "count": "01",
+   "event": "6/L6D",
+   "kind": "OUT",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "F",
+     "result": "foul",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "X",
+     "result": "in play",
+     "balls": 0,
+     "strikes": 1
+    }
+   ],
+   "batted": {
+    "trajectory": "L",
+    "location": "6D",
+    "contact": null,
+    "fielder": 6
+   },
+   "outs_before": 2,
+   "outs_after": 3,
+   "bases_before": [
+    null,
+    null,
+    "freef001"
+   ],
+   "bases_after": [
+    null,
+    null,
+    "freef001"
+   ],
+   "scored": [],
+   "away_before": 0,
+   "home_before": 0,
+   "away_after": 0,
+   "home_after": 0
+  },
+  {
+   "inning": 2,
+   "half": "top",
+   "batter": "rizza001",
+   "pitcher": "flahj002",
+   "count": "22",
+   "event": "S1/G1S",
+   "kind": "S",
+   "hit": "single",
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "C",
+     "result": "called strike",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 1
+    },
+    {
+     "n": 3,
+     "code": "S",
+     "result": "swinging strike",
+     "balls": 1,
+     "strikes": 1
+    },
+    {
+     "n": 4,
+     "code": "F",
+     "result": "foul",
+     "balls": 1,
+     "strikes": 2
+    },
+    {
+     "n": 5,
+     "code": "F",
+     "result": "foul",
+     "balls": 1,
+     "strikes": 2
+    },
+    {
+     "n": 6,
+     "code": "B",
+     "result": "ball",
+     "balls": 1,
+     "strikes": 2
+    },
+    {
+     "n": 7,
+     "code": "X",
+     "result": "in play",
+     "balls": 2,
+     "strikes": 2
+    }
+   ],
+   "batted": {
+    "trajectory": "G",
+    "location": "1S",
+    "contact": null,
+    "fielder": 1
+   },
+   "outs_before": 0,
+   "outs_after": 0,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    "rizza001",
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 0,
+   "home_before": 0,
+   "away_after": 0,
+   "home_after": 0
+  },
+  {
+   "inning": 2,
+   "half": "top",
+   "batter": "volpa001",
+   "pitcher": "flahj002",
+   "count": "22",
+   "event": "K",
+   "kind": "K",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "C",
+     "result": "called strike",
+     "balls": 1,
+     "strikes": 0
+    },
+    {
+     "n": 3,
+     "code": "C",
+     "result": "called strike",
+     "balls": 1,
+     "strikes": 1
+    },
+    {
+     "n": 4,
+     "code": "B",
+     "result": "ball",
+     "balls": 1,
+     "strikes": 2
+    },
+    {
+     "n": 5,
+     "code": "S",
+     "result": "swinging strike",
+     "balls": 2,
+     "strikes": 2
+    }
+   ],
+   "batted": null,
+   "outs_before": 0,
+   "outs_after": 1,
+   "bases_before": [
+    "rizza001",
+    null,
+    null
+   ],
+   "bases_after": [
+    "rizza001",
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 0,
+   "home_before": 0,
+   "away_after": 0,
+   "home_after": 0
+  },
+  {
+   "inning": 2,
+   "half": "top",
+   "batter": "wella002",
+   "pitcher": "flahj002",
+   "count": "22",
+   "event": "43/G3.1-2",
+   "kind": "OUT",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "C",
+     "result": "called strike",
+     "balls": 1,
+     "strikes": 0
+    },
+    {
+     "n": 3,
+     "code": "S",
+     "result": "swinging strike",
+     "balls": 1,
+     "strikes": 1
+    },
+    {
+     "n": 4,
+     "code": "B",
+     "result": "ball",
+     "balls": 1,
+     "strikes": 2
+    },
+    {
+     "n": 5,
+     "code": "X",
+     "result": "in play",
+     "balls": 2,
+     "strikes": 2
+    }
+   ],
+   "batted": {
+    "trajectory": "G",
+    "location": "3",
+    "contact": null,
+    "fielder": 4
+   },
+   "outs_before": 1,
+   "outs_after": 2,
+   "bases_before": [
+    "rizza001",
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    "rizza001",
+    null
+   ],
+   "scored": [],
+   "away_before": 0,
+   "home_before": 0,
+   "away_after": 0,
+   "home_after": 0
+  },
+  {
+   "inning": 2,
+   "half": "top",
+   "batter": "verda001",
+   "pitcher": "flahj002",
+   "count": "11",
+   "event": "63/G4MD",
+   "kind": "OUT",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "C",
+     "result": "called strike",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 1
+    },
+    {
+     "n": 3,
+     "code": "X",
+     "result": "in play",
+     "balls": 1,
+     "strikes": 1
+    }
+   ],
+   "batted": {
+    "trajectory": "G",
+    "location": "4MD",
+    "contact": null,
+    "fielder": 6
+   },
+   "outs_before": 2,
+   "outs_after": 3,
+   "bases_before": [
+    null,
+    "rizza001",
+    null
+   ],
+   "bases_after": [
+    null,
+    "rizza001",
+    null
+   ],
+   "scored": [],
+   "away_before": 0,
+   "home_before": 0,
+   "away_after": 0,
+   "home_after": 0
+  },
+  {
+   "inning": 2,
+   "half": "bottom",
+   "batter": "muncm001",
+   "pitcher": "coleg001",
+   "count": "21",
+   "event": "5/P5F/FL",
+   "kind": "OUT",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "B",
+     "result": "ball",
+     "balls": 1,
+     "strikes": 0
+    },
+    {
+     "n": 3,
+     "code": "C",
+     "result": "called strike",
+     "balls": 2,
+     "strikes": 0
+    },
+    {
+     "n": 4,
+     "code": "X",
+     "result": "in play",
+     "balls": 2,
+     "strikes": 1
+    }
+   ],
+   "batted": {
+    "trajectory": "P",
+    "location": "5F",
+    "contact": null,
+    "fielder": 5
+   },
+   "outs_before": 0,
+   "outs_after": 1,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 0,
+   "home_before": 0,
+   "away_after": 0,
+   "home_after": 0
+  },
+  {
+   "inning": 2,
+   "half": "bottom",
+   "batter": "herne001",
+   "pitcher": "coleg001",
+   "count": "02",
+   "event": "K",
+   "kind": "K",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "F",
+     "result": "foul",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "F",
+     "result": "foul",
+     "balls": 0,
+     "strikes": 1
+    },
+    {
+     "n": 3,
+     "code": "S",
+     "result": "swinging strike",
+     "balls": 0,
+     "strikes": 2
+    }
+   ],
+   "batted": null,
+   "outs_before": 1,
+   "outs_after": 2,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 0,
+   "home_before": 0,
+   "away_after": 0,
+   "home_after": 0
+  },
+  {
+   "inning": 2,
+   "half": "bottom",
+   "batter": "smitw003",
+   "pitcher": "coleg001",
+   "count": "32",
+   "event": "K",
+   "kind": "K",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "B",
+     "result": "ball",
+     "balls": 1,
+     "strikes": 0
+    },
+    {
+     "n": 3,
+     "code": "B",
+     "result": "ball",
+     "balls": 2,
+     "strikes": 0
+    },
+    {
+     "n": 4,
+     "code": "C",
+     "result": "called strike",
+     "balls": 3,
+     "strikes": 0
+    },
+    {
+     "n": 5,
+     "code": "F",
+     "result": "foul",
+     "balls": 3,
+     "strikes": 1
+    },
+    {
+     "n": 6,
+     "code": "S",
+     "result": "swinging strike",
+     "balls": 3,
+     "strikes": 2
+    }
+   ],
+   "batted": null,
+   "outs_before": 2,
+   "outs_after": 3,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 0,
+   "home_before": 0,
+   "away_after": 0,
+   "home_after": 0
+  },
+  {
+   "inning": 3,
+   "half": "top",
+   "batter": "torrg001",
+   "pitcher": "flahj002",
+   "count": "00",
+   "event": "S6/G56",
+   "kind": "S",
+   "hit": "single",
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "X",
+     "result": "in play",
+     "balls": 0,
+     "strikes": 0
+    }
+   ],
+   "batted": {
+    "trajectory": "G",
+    "location": "56",
+    "contact": null,
+    "fielder": 6
+   },
+   "outs_before": 0,
+   "outs_after": 0,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    "torrg001",
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 0,
+   "home_before": 0,
+   "away_after": 0,
+   "home_after": 0
+  },
+  {
+   "inning": 3,
+   "half": "top",
+   "batter": "sotoj001",
+   "pitcher": "flahj002",
+   "count": "32",
+   "event": "6(1)3/GDP/G4M",
+   "kind": "OUT",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "C",
+     "result": "called strike",
+     "balls": 1,
+     "strikes": 0
+    },
+    {
+     "n": 3,
+     "code": "B",
+     "result": "ball",
+     "balls": 1,
+     "strikes": 1
+    },
+    {
+     "n": 4,
+     "code": "S",
+     "result": "swinging strike",
+     "balls": 2,
+     "strikes": 1
+    },
+    {
+     "n": 5,
+     "code": "B",
+     "result": "ball",
+     "balls": 2,
+     "strikes": 2
+    },
+    {
+     "n": 6,
+     "code": "X",
+     "result": "in play",
+     "balls": 3,
+     "strikes": 2
+    }
+   ],
+   "batted": {
+    "trajectory": "G",
+    "location": "4M",
+    "contact": null,
+    "fielder": 6
+   },
+   "outs_before": 0,
+   "outs_after": 2,
+   "bases_before": [
+    "torrg001",
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 0,
+   "home_before": 0,
+   "away_after": 0,
+   "home_after": 0
+  },
+  {
+   "inning": 3,
+   "half": "top",
+   "batter": "judga001",
+   "pitcher": "flahj002",
+   "count": "12",
+   "event": "K.BX1(23)",
+   "kind": "K",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "S",
+     "result": "swinging strike",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "S",
+     "result": "swinging strike",
+     "balls": 0,
+     "strikes": 1
+    },
+    {
+     "n": 3,
+     "code": "F",
+     "result": "foul",
+     "balls": 0,
+     "strikes": 2
+    },
+    {
+     "n": 4,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 2
+    },
+    {
+     "n": 5,
+     "code": "S",
+     "result": "swinging strike",
+     "balls": 1,
+     "strikes": 2
+    }
+   ],
+   "batted": null,
+   "outs_before": 2,
+   "outs_after": 3,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 0,
+   "home_before": 0,
+   "away_after": 0,
+   "home_after": 0
+  },
+  {
+   "inning": 3,
+   "half": "bottom",
+   "batter": "lux-g001",
+   "pitcher": "coleg001",
+   "count": "21",
+   "event": "9/F89XD+",
+   "kind": "OUT",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "F",
+     "result": "foul",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 1
+    },
+    {
+     "n": 3,
+     "code": "B",
+     "result": "ball",
+     "balls": 1,
+     "strikes": 1
+    },
+    {
+     "n": 4,
+     "code": "X",
+     "result": "in play",
+     "balls": 2,
+     "strikes": 1
+    }
+   ],
+   "batted": {
+    "trajectory": "F",
+    "location": "89XD",
+    "contact": "hard",
+    "fielder": 9
+   },
+   "outs_before": 0,
+   "outs_after": 1,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 0,
+   "home_before": 0,
+   "away_after": 0,
+   "home_after": 0
+  },
+  {
+   "inning": 3,
+   "half": "bottom",
+   "batter": "edmat001",
+   "pitcher": "coleg001",
+   "count": "21",
+   "event": "3/P3SF/FL",
+   "kind": "OUT",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "C",
+     "result": "called strike",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 1
+    },
+    {
+     "n": 3,
+     "code": "B",
+     "result": "ball",
+     "balls": 1,
+     "strikes": 1
+    },
+    {
+     "n": 4,
+     "code": "X",
+     "result": "in play",
+     "balls": 2,
+     "strikes": 1
+    }
+   ],
+   "batted": {
+    "trajectory": "P",
+    "location": "3SF",
+    "contact": null,
+    "fielder": 3
+   },
+   "outs_before": 1,
+   "outs_after": 2,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 0,
+   "home_before": 0,
+   "away_after": 0,
+   "home_after": 0
+  },
+  {
+   "inning": 3,
+   "half": "bottom",
+   "batter": "ohtas001",
+   "pitcher": "coleg001",
+   "count": "22",
+   "event": "K",
+   "kind": "K",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "F",
+     "result": "foul",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 1
+    },
+    {
+     "n": 3,
+     "code": "B",
+     "result": "ball",
+     "balls": 1,
+     "strikes": 1
+    },
+    {
+     "n": 4,
+     "code": "F",
+     "result": "foul",
+     "balls": 2,
+     "strikes": 1
+    },
+    {
+     "n": 5,
+     "code": "S",
+     "result": "swinging strike",
+     "balls": 2,
+     "strikes": 2
+    }
+   ],
+   "batted": null,
+   "outs_before": 2,
+   "outs_after": 3,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 0,
+   "home_before": 0,
+   "away_after": 0,
+   "home_after": 0
+  },
+  {
+   "inning": 4,
+   "half": "top",
+   "batter": "stanm004",
+   "pitcher": "flahj002",
+   "count": "10",
+   "event": "9/F9L",
+   "kind": "OUT",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "X",
+     "result": "in play",
+     "balls": 1,
+     "strikes": 0
+    }
+   ],
+   "batted": {
+    "trajectory": "F",
+    "location": "9L",
+    "contact": null,
+    "fielder": 9
+   },
+   "outs_before": 0,
+   "outs_after": 1,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 0,
+   "home_before": 0,
+   "away_after": 0,
+   "home_after": 0
+  },
+  {
+   "inning": 4,
+   "half": "top",
+   "batter": "chisj001",
+   "pitcher": "flahj002",
+   "count": "00",
+   "event": "43/G34",
+   "kind": "OUT",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "X",
+     "result": "in play",
+     "balls": 0,
+     "strikes": 0
+    }
+   ],
+   "batted": {
+    "trajectory": "G",
+    "location": "34",
+    "contact": null,
+    "fielder": 4
+   },
+   "outs_before": 1,
+   "outs_after": 2,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 0,
+   "home_before": 0,
+   "away_after": 0,
+   "home_after": 0
+  },
+  {
+   "inning": 4,
+   "half": "top",
+   "batter": "rizza001",
+   "pitcher": "flahj002",
+   "count": "22",
+   "event": "7/L7",
+   "kind": "OUT",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "C",
+     "result": "called strike",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 1
+    },
+    {
+     "n": 3,
+     "code": "B",
+     "result": "ball",
+     "balls": 1,
+     "strikes": 1
+    },
+    {
+     "n": 4,
+     "code": "S",
+     "result": "swinging strike",
+     "balls": 2,
+     "strikes": 1
+    },
+    {
+     "n": 5,
+     "code": "X",
+     "result": "in play",
+     "balls": 2,
+     "strikes": 2
+    }
+   ],
+   "batted": {
+    "trajectory": "L",
+    "location": "7",
+    "contact": null,
+    "fielder": 7
+   },
+   "outs_before": 2,
+   "outs_after": 3,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 0,
+   "home_before": 0,
+   "away_after": 0,
+   "home_after": 0
+  },
+  {
+   "inning": 4,
+   "half": "bottom",
+   "batter": "bettm001",
+   "pitcher": "coleg001",
+   "count": "22",
+   "event": "3/P9LS",
+   "kind": "OUT",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "C",
+     "result": "called strike",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "F",
+     "result": "foul",
+     "balls": 0,
+     "strikes": 1
+    },
+    {
+     "n": 3,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 2
+    },
+    {
+     "n": 4,
+     "code": "B",
+     "result": "ball",
+     "balls": 1,
+     "strikes": 2
+    },
+    {
+     "n": 5,
+     "code": "X",
+     "result": "in play",
+     "balls": 2,
+     "strikes": 2
+    }
+   ],
+   "batted": {
+    "trajectory": "P",
+    "location": "9LS",
+    "contact": null,
+    "fielder": 3
+   },
+   "outs_before": 0,
+   "outs_after": 1,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 0,
+   "home_before": 0,
+   "away_after": 0,
+   "home_after": 0
+  },
+  {
+   "inning": 4,
+   "half": "bottom",
+   "batter": "freef001",
+   "pitcher": "coleg001",
+   "count": "02",
+   "event": "3/G3",
+   "kind": "OUT",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "C",
+     "result": "called strike",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "F",
+     "result": "foul",
+     "balls": 0,
+     "strikes": 1
+    },
+    {
+     "n": 3,
+     "code": "F",
+     "result": "foul",
+     "balls": 0,
+     "strikes": 2
+    },
+    {
+     "n": 4,
+     "code": "X",
+     "result": "in play",
+     "balls": 0,
+     "strikes": 2
+    }
+   ],
+   "batted": {
+    "trajectory": "G",
+    "location": "3",
+    "contact": null,
+    "fielder": 3
+   },
+   "outs_before": 1,
+   "outs_after": 2,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 0,
+   "home_before": 0,
+   "away_after": 0,
+   "home_after": 0
+  },
+  {
+   "inning": 4,
+   "half": "bottom",
+   "batter": "hernt002",
+   "pitcher": "coleg001",
+   "count": "32",
+   "event": "6/P6",
+   "kind": "OUT",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "F",
+     "result": "foul",
+     "balls": 1,
+     "strikes": 0
+    },
+    {
+     "n": 3,
+     "code": "B",
+     "result": "ball",
+     "balls": 1,
+     "strikes": 1
+    },
+    {
+     "n": 4,
+     "code": "S",
+     "result": "swinging strike",
+     "balls": 2,
+     "strikes": 1
+    },
+    {
+     "n": 5,
+     "code": "B",
+     "result": "ball",
+     "balls": 2,
+     "strikes": 2
+    },
+    {
+     "n": 6,
+     "code": "X",
+     "result": "in play",
+     "balls": 3,
+     "strikes": 2
+    }
+   ],
+   "batted": {
+    "trajectory": "P",
+    "location": "6",
+    "contact": null,
+    "fielder": 6
+   },
+   "outs_before": 2,
+   "outs_after": 3,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 0,
+   "home_before": 0,
+   "away_after": 0,
+   "home_after": 0
+  },
+  {
+   "inning": 5,
+   "half": "top",
+   "batter": "volpa001",
+   "pitcher": "flahj002",
+   "count": "02",
+   "event": "K",
+   "kind": "K",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "C",
+     "result": "called strike",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "S",
+     "result": "swinging strike",
+     "balls": 0,
+     "strikes": 1
+    },
+    {
+     "n": 3,
+     "code": "S",
+     "result": "swinging strike",
+     "balls": 0,
+     "strikes": 2
+    }
+   ],
+   "batted": null,
+   "outs_before": 0,
+   "outs_after": 1,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 0,
+   "home_before": 0,
+   "away_after": 0,
+   "home_after": 0
+  },
+  {
+   "inning": 5,
+   "half": "top",
+   "batter": "wella002",
+   "pitcher": "flahj002",
+   "count": "22",
+   "event": "K",
+   "kind": "K",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "S",
+     "result": "swinging strike",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 1
+    },
+    {
+     "n": 3,
+     "code": "F",
+     "result": "foul",
+     "balls": 1,
+     "strikes": 1
+    },
+    {
+     "n": 4,
+     "code": "B",
+     "result": "ball",
+     "balls": 1,
+     "strikes": 2
+    },
+    {
+     "n": 5,
+     "code": "S",
+     "result": "swinging strike",
+     "balls": 2,
+     "strikes": 2
+    }
+   ],
+   "batted": null,
+   "outs_before": 1,
+   "outs_after": 2,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 0,
+   "home_before": 0,
+   "away_after": 0,
+   "home_after": 0
+  },
+  {
+   "inning": 5,
+   "half": "top",
+   "batter": "verda001",
+   "pitcher": "flahj002",
+   "count": "11",
+   "event": "S8/L78",
+   "kind": "S",
+   "hit": "single",
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "C",
+     "result": "called strike",
+     "balls": 1,
+     "strikes": 0
+    },
+    {
+     "n": 3,
+     "code": "X",
+     "result": "in play",
+     "balls": 1,
+     "strikes": 1
+    }
+   ],
+   "batted": {
+    "trajectory": "L",
+    "location": "78",
+    "contact": null,
+    "fielder": 8
+   },
+   "outs_before": 2,
+   "outs_after": 2,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    "verda001",
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 0,
+   "home_before": 0,
+   "away_after": 0,
+   "home_after": 0
+  },
+  {
+   "inning": 5,
+   "half": "top",
+   "batter": "torrg001",
+   "pitcher": "flahj002",
+   "count": "11",
+   "event": "53/G56S",
+   "kind": "OUT",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "C",
+     "result": "called strike",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 1
+    },
+    {
+     "n": 3,
+     "code": "X",
+     "result": "in play",
+     "balls": 1,
+     "strikes": 1
+    }
+   ],
+   "batted": {
+    "trajectory": "G",
+    "location": "56S",
+    "contact": null,
+    "fielder": 5
+   },
+   "outs_before": 2,
+   "outs_after": 3,
+   "bases_before": [
+    "verda001",
+    null,
+    null
+   ],
+   "bases_after": [
+    "verda001",
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 0,
+   "home_before": 0,
+   "away_after": 0,
+   "home_after": 0
+  },
+  {
+   "inning": 5,
+   "half": "bottom",
+   "batter": "muncm001",
+   "pitcher": "coleg001",
+   "count": "12",
+   "event": "K",
+   "kind": "K",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "C",
+     "result": "called strike",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "L",
+     "result": "foul bunt",
+     "balls": 0,
+     "strikes": 1
+    },
+    {
+     "n": 3,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 2
+    },
+    {
+     "n": 4,
+     "code": "S",
+     "result": "swinging strike",
+     "balls": 1,
+     "strikes": 2
+    }
+   ],
+   "batted": null,
+   "outs_before": 0,
+   "outs_after": 1,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 0,
+   "home_before": 0,
+   "away_after": 0,
+   "home_after": 0
+  },
+  {
+   "inning": 5,
+   "half": "bottom",
+   "batter": "herne001",
+   "pitcher": "coleg001",
+   "count": "02",
+   "event": "T9/L9LD",
+   "kind": "T",
+   "hit": "triple",
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "C",
+     "result": "called strike",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "S",
+     "result": "swinging strike",
+     "balls": 0,
+     "strikes": 1
+    },
+    {
+     "n": 3,
+     "code": "F",
+     "result": "foul",
+     "balls": 0,
+     "strikes": 2
+    },
+    {
+     "n": 4,
+     "code": "X",
+     "result": "in play",
+     "balls": 0,
+     "strikes": 2
+    }
+   ],
+   "batted": {
+    "trajectory": "L",
+    "location": "9LD",
+    "contact": null,
+    "fielder": 9
+   },
+   "outs_before": 1,
+   "outs_after": 1,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    null,
+    "herne001"
+   ],
+   "scored": [],
+   "away_before": 0,
+   "home_before": 0,
+   "away_after": 0,
+   "home_after": 0
+  },
+  {
+   "inning": 5,
+   "half": "bottom",
+   "batter": "smitw003",
+   "pitcher": "coleg001",
+   "count": "11",
+   "event": "9/SF/F9L.3-H",
+   "kind": "OUT",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "F",
+     "result": "foul",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 1
+    },
+    {
+     "n": 3,
+     "code": "X",
+     "result": "in play",
+     "balls": 1,
+     "strikes": 1
+    }
+   ],
+   "batted": {
+    "trajectory": "F",
+    "location": "9L",
+    "contact": null,
+    "fielder": 9
+   },
+   "outs_before": 1,
+   "outs_after": 2,
+   "bases_before": [
+    null,
+    null,
+    "herne001"
+   ],
+   "bases_after": [
+    null,
+    null,
+    null
+   ],
+   "scored": [
+    "herne001"
+   ],
+   "away_before": 0,
+   "home_before": 0,
+   "away_after": 0,
+   "home_after": 1
+  },
+  {
+   "inning": 5,
+   "half": "bottom",
+   "batter": "lux-g001",
+   "pitcher": "coleg001",
+   "count": "12",
+   "event": "8/F8D",
+   "kind": "OUT",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "F",
+     "result": "foul",
+     "balls": 1,
+     "strikes": 0
+    },
+    {
+     "n": 3,
+     "code": "F",
+     "result": "foul",
+     "balls": 1,
+     "strikes": 1
+    },
+    {
+     "n": 4,
+     "code": "X",
+     "result": "in play",
+     "balls": 1,
+     "strikes": 2
+    }
+   ],
+   "batted": {
+    "trajectory": "F",
+    "location": "8D",
+    "contact": null,
+    "fielder": 8
+   },
+   "outs_before": 2,
+   "outs_after": 3,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 0,
+   "home_before": 1,
+   "away_after": 0,
+   "home_after": 1
+  },
+  {
+   "inning": 6,
+   "half": "top",
+   "batter": "sotoj001",
+   "pitcher": "flahj002",
+   "count": "22",
+   "event": "S8/L78D+",
+   "kind": "S",
+   "hit": "single",
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "C",
+     "result": "called strike",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 1
+    },
+    {
+     "n": 3,
+     "code": "B",
+     "result": "ball",
+     "balls": 1,
+     "strikes": 1
+    },
+    {
+     "n": 4,
+     "code": "S",
+     "result": "swinging strike",
+     "balls": 2,
+     "strikes": 1
+    },
+    {
+     "n": 5,
+     "code": "X",
+     "result": "in play",
+     "balls": 2,
+     "strikes": 2
+    }
+   ],
+   "batted": {
+    "trajectory": "L",
+    "location": "78D",
+    "contact": "hard",
+    "fielder": 8
+   },
+   "outs_before": 0,
+   "outs_after": 0,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    "sotoj001",
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 0,
+   "home_before": 1,
+   "away_after": 0,
+   "home_after": 1
+  },
+  {
+   "inning": 6,
+   "half": "top",
+   "batter": "judga001",
+   "pitcher": "flahj002",
+   "count": "32",
+   "event": "K",
+   "kind": "K",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "B",
+     "result": "ball",
+     "balls": 1,
+     "strikes": 0
+    },
+    {
+     "n": 3,
+     "code": "S",
+     "result": "swinging strike",
+     "balls": 2,
+     "strikes": 0
+    },
+    {
+     "n": 4,
+     "code": "F",
+     "result": "foul",
+     "balls": 2,
+     "strikes": 1
+    },
+    {
+     "n": 5,
+     "code": "B",
+     "result": "ball",
+     "balls": 2,
+     "strikes": 2
+    },
+    {
+     "n": 6,
+     "code": "S",
+     "result": "swinging strike",
+     "balls": 3,
+     "strikes": 2
+    }
+   ],
+   "batted": null,
+   "outs_before": 0,
+   "outs_after": 1,
+   "bases_before": [
+    "sotoj001",
+    null,
+    null
+   ],
+   "bases_after": [
+    "sotoj001",
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 0,
+   "home_before": 1,
+   "away_after": 0,
+   "home_after": 1
+  },
+  {
+   "inning": 6,
+   "half": "top",
+   "batter": "stanm004",
+   "pitcher": "flahj002",
+   "count": "12",
+   "event": "HR/F7LD.1-H",
+   "kind": "HR",
+   "hit": "home run",
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "S",
+     "result": "swinging strike",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "S",
+     "result": "swinging strike",
+     "balls": 0,
+     "strikes": 1
+    },
+    {
+     "n": 3,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 2
+    },
+    {
+     "n": 4,
+     "code": "X",
+     "result": "in play",
+     "balls": 1,
+     "strikes": 2
+    }
+   ],
+   "batted": {
+    "trajectory": "F",
+    "location": "7LD",
+    "contact": null,
+    "fielder": null
+   },
+   "outs_before": 1,
+   "outs_after": 1,
+   "bases_before": [
+    "sotoj001",
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    null,
+    null
+   ],
+   "scored": [
+    "sotoj001",
+    "stanm004"
+   ],
+   "away_before": 0,
+   "home_before": 1,
+   "away_after": 2,
+   "home_after": 1
+  },
+  {
+   "inning": 6,
+   "half": "top",
+   "batter": "chisj001",
+   "pitcher": "banda001",
+   "count": "22",
+   "event": "S9/L9",
+   "kind": "S",
+   "hit": "single",
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "C",
+     "result": "called strike",
+     "balls": 1,
+     "strikes": 0
+    },
+    {
+     "n": 3,
+     "code": "B",
+     "result": "ball",
+     "balls": 1,
+     "strikes": 1
+    },
+    {
+     "n": 4,
+     "code": "S",
+     "result": "swinging strike",
+     "balls": 2,
+     "strikes": 1
+    },
+    {
+     "n": 5,
+     "code": "X",
+     "result": "in play",
+     "balls": 2,
+     "strikes": 2
+    }
+   ],
+   "batted": {
+    "trajectory": "L",
+    "location": "9",
+    "contact": null,
+    "fielder": 9
+   },
+   "outs_before": 1,
+   "outs_after": 1,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    "chisj001",
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 2,
+   "home_before": 1,
+   "away_after": 2,
+   "home_after": 1
+  },
+  {
+   "inning": 6,
+   "half": "top",
+   "batter": "rizza001",
+   "pitcher": "banda001",
+   "count": "01",
+   "event": "SB2",
+   "kind": "SB",
+   "hit": null,
+   "pa_end": false,
+   "pitches": 2,
+   "batted": null,
+   "outs_before": 1,
+   "outs_after": 1,
+   "bases_before": [
+    "chisj001",
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    "chisj001",
+    null
+   ],
+   "scored": [],
+   "away_before": 2,
+   "home_before": 1,
+   "away_after": 2,
+   "home_after": 1
+  },
+  {
+   "inning": 6,
+   "half": "top",
+   "batter": "rizza001",
+   "pitcher": "banda001",
+   "count": "12",
+   "event": "K",
+   "kind": "K",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "C",
+     "result": "called strike",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 1
+    },
+    {
+     "n": 3,
+     "code": "F",
+     "result": "foul",
+     "balls": 1,
+     "strikes": 1
+    },
+    {
+     "n": 4,
+     "code": "S",
+     "result": "swinging strike",
+     "balls": 1,
+     "strikes": 2
+    }
+   ],
+   "batted": null,
+   "outs_before": 1,
+   "outs_after": 2,
+   "bases_before": [
+    null,
+    "chisj001",
+    null
+   ],
+   "bases_after": [
+    null,
+    "chisj001",
+    null
+   ],
+   "scored": [],
+   "away_before": 2,
+   "home_before": 1,
+   "away_after": 2,
+   "home_after": 1
+  },
+  {
+   "inning": 6,
+   "half": "top",
+   "batter": "volpa001",
+   "pitcher": "banda001",
+   "count": "30",
+   "event": "IW",
+   "kind": "IW",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "V",
+     "result": "automatic ball",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "V",
+     "result": "automatic ball",
+     "balls": 1,
+     "strikes": 0
+    },
+    {
+     "n": 3,
+     "code": "V",
+     "result": "automatic ball",
+     "balls": 2,
+     "strikes": 0
+    },
+    {
+     "n": 4,
+     "code": "V",
+     "result": "automatic ball",
+     "balls": 3,
+     "strikes": 0
+    }
+   ],
+   "batted": null,
+   "outs_before": 2,
+   "outs_after": 2,
+   "bases_before": [
+    null,
+    "chisj001",
+    null
+   ],
+   "bases_after": [
+    "volpa001",
+    "chisj001",
+    null
+   ],
+   "scored": [],
+   "away_before": 2,
+   "home_before": 1,
+   "away_after": 2,
+   "home_after": 1
+  },
+  {
+   "inning": 6,
+   "half": "top",
+   "batter": "wella002",
+   "pitcher": "banda001",
+   "count": "11",
+   "event": "S6/G4.2-3;1-2",
+   "kind": "S",
+   "hit": "single",
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "S",
+     "result": "swinging strike",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 1
+    },
+    {
+     "n": 3,
+     "code": "X",
+     "result": "in play",
+     "balls": 1,
+     "strikes": 1
+    }
+   ],
+   "batted": {
+    "trajectory": "G",
+    "location": "4",
+    "contact": null,
+    "fielder": 6
+   },
+   "outs_before": 2,
+   "outs_after": 2,
+   "bases_before": [
+    "volpa001",
+    "chisj001",
+    null
+   ],
+   "bases_after": [
+    "wella002",
+    "volpa001",
+    "chisj001"
+   ],
+   "scored": [],
+   "away_before": 2,
+   "home_before": 1,
+   "away_after": 2,
+   "home_after": 1
+  },
+  {
+   "inning": 6,
+   "half": "top",
+   "batter": "verda001",
+   "pitcher": "banda001",
+   "count": "12",
+   "event": "K",
+   "kind": "K",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "C",
+     "result": "called strike",
+     "balls": 1,
+     "strikes": 0
+    },
+    {
+     "n": 3,
+     "code": "F",
+     "result": "foul",
+     "balls": 1,
+     "strikes": 1
+    },
+    {
+     "n": 4,
+     "code": "S",
+     "result": "swinging strike",
+     "balls": 1,
+     "strikes": 2
+    }
+   ],
+   "batted": null,
+   "outs_before": 2,
+   "outs_after": 3,
+   "bases_before": [
+    "wella002",
+    "volpa001",
+    "chisj001"
+   ],
+   "bases_after": [
+    "wella002",
+    "volpa001",
+    "chisj001"
+   ],
+   "scored": [],
+   "away_before": 2,
+   "home_before": 1,
+   "away_after": 2,
+   "home_after": 1
+  },
+  {
+   "inning": 6,
+   "half": "bottom",
+   "batter": "edmat001",
+   "pitcher": "coleg001",
+   "count": "21",
+   "event": "D9/G3",
+   "kind": "D",
+   "hit": "double",
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "F",
+     "result": "foul",
+     "balls": 1,
+     "strikes": 0
+    },
+    {
+     "n": 3,
+     "code": "B",
+     "result": "ball",
+     "balls": 1,
+     "strikes": 1
+    },
+    {
+     "n": 4,
+     "code": "X",
+     "result": "in play",
+     "balls": 2,
+     "strikes": 1
+    }
+   ],
+   "batted": {
+    "trajectory": "G",
+    "location": "3",
+    "contact": null,
+    "fielder": 9
+   },
+   "outs_before": 0,
+   "outs_after": 0,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    "edmat001",
+    null
+   ],
+   "scored": [],
+   "away_before": 2,
+   "home_before": 1,
+   "away_after": 2,
+   "home_after": 1
+  },
+  {
+   "inning": 6,
+   "half": "bottom",
+   "batter": "ohtas001",
+   "pitcher": "coleg001",
+   "count": "01",
+   "event": "63/G4MS.2-3",
+   "kind": "OUT",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "F",
+     "result": "foul",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "X",
+     "result": "in play",
+     "balls": 0,
+     "strikes": 1
+    }
+   ],
+   "batted": {
+    "trajectory": "G",
+    "location": "4MS",
+    "contact": null,
+    "fielder": 6
+   },
+   "outs_before": 0,
+   "outs_after": 1,
+   "bases_before": [
+    null,
+    "edmat001",
+    null
+   ],
+   "bases_after": [
+    null,
+    null,
+    "edmat001"
+   ],
+   "scored": [],
+   "away_before": 2,
+   "home_before": 1,
+   "away_after": 2,
+   "home_after": 1
+  },
+  {
+   "inning": 6,
+   "half": "bottom",
+   "batter": "bettm001",
+   "pitcher": "coleg001",
+   "count": "22",
+   "event": "53/G56S",
+   "kind": "OUT",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "C",
+     "result": "called strike",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 1
+    },
+    {
+     "n": 3,
+     "code": "S",
+     "result": "swinging strike",
+     "balls": 1,
+     "strikes": 1
+    },
+    {
+     "n": 4,
+     "code": "B",
+     "result": "ball",
+     "balls": 1,
+     "strikes": 2
+    },
+    {
+     "n": 5,
+     "code": "F",
+     "result": "foul",
+     "balls": 2,
+     "strikes": 2
+    },
+    {
+     "n": 6,
+     "code": "X",
+     "result": "in play",
+     "balls": 2,
+     "strikes": 2
+    }
+   ],
+   "batted": {
+    "trajectory": "G",
+    "location": "56S",
+    "contact": null,
+    "fielder": 5
+   },
+   "outs_before": 1,
+   "outs_after": 2,
+   "bases_before": [
+    null,
+    null,
+    "edmat001"
+   ],
+   "bases_after": [
+    null,
+    null,
+    "edmat001"
+   ],
+   "scored": [],
+   "away_before": 2,
+   "home_before": 1,
+   "away_after": 2,
+   "home_after": 1
+  },
+  {
+   "inning": 6,
+   "half": "bottom",
+   "batter": "freef001",
+   "pitcher": "coleg001",
+   "count": "01",
+   "event": "9/F9LD+",
+   "kind": "OUT",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "S",
+     "result": "swinging strike",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "X",
+     "result": "in play",
+     "balls": 0,
+     "strikes": 1
+    }
+   ],
+   "batted": {
+    "trajectory": "F",
+    "location": "9LD",
+    "contact": "hard",
+    "fielder": 9
+   },
+   "outs_before": 2,
+   "outs_after": 3,
+   "bases_before": [
+    null,
+    null,
+    "edmat001"
+   ],
+   "bases_after": [
+    null,
+    null,
+    "edmat001"
+   ],
+   "scored": [],
+   "away_before": 2,
+   "home_before": 1,
+   "away_after": 2,
+   "home_after": 1
+  },
+  {
+   "inning": 7,
+   "half": "top",
+   "batter": "torrg001",
+   "pitcher": "gratb002",
+   "count": "12",
+   "event": "13/G1S",
+   "kind": "OUT",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "C",
+     "result": "called strike",
+     "balls": 1,
+     "strikes": 0
+    },
+    {
+     "n": 3,
+     "code": "F",
+     "result": "foul",
+     "balls": 1,
+     "strikes": 1
+    },
+    {
+     "n": 4,
+     "code": "X",
+     "result": "in play",
+     "balls": 1,
+     "strikes": 2
+    }
+   ],
+   "batted": {
+    "trajectory": "G",
+    "location": "1S",
+    "contact": null,
+    "fielder": 1
+   },
+   "outs_before": 0,
+   "outs_after": 1,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 2,
+   "home_before": 1,
+   "away_after": 2,
+   "home_after": 1
+  },
+  {
+   "inning": 7,
+   "half": "top",
+   "batter": "sotoj001",
+   "pitcher": "gratb002",
+   "count": "32",
+   "event": "6/P6M",
+   "kind": "OUT",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "B",
+     "result": "ball",
+     "balls": 1,
+     "strikes": 0
+    },
+    {
+     "n": 3,
+     "code": "F",
+     "result": "foul",
+     "balls": 2,
+     "strikes": 0
+    },
+    {
+     "n": 4,
+     "code": "S",
+     "result": "swinging strike",
+     "balls": 2,
+     "strikes": 1
+    },
+    {
+     "n": 5,
+     "code": "B",
+     "result": "ball",
+     "balls": 2,
+     "strikes": 2
+    },
+    {
+     "n": 6,
+     "code": "F",
+     "result": "foul",
+     "balls": 3,
+     "strikes": 2
+    },
+    {
+     "n": 7,
+     "code": "X",
+     "result": "in play",
+     "balls": 3,
+     "strikes": 2
+    }
+   ],
+   "batted": {
+    "trajectory": "P",
+    "location": "6M",
+    "contact": null,
+    "fielder": 6
+   },
+   "outs_before": 1,
+   "outs_after": 2,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 2,
+   "home_before": 1,
+   "away_after": 2,
+   "home_after": 1
+  },
+  {
+   "inning": 7,
+   "half": "top",
+   "batter": "judga001",
+   "pitcher": "gratb002",
+   "count": "01",
+   "event": "S8/G6M",
+   "kind": "S",
+   "hit": "single",
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "F",
+     "result": "foul",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "X",
+     "result": "in play",
+     "balls": 0,
+     "strikes": 1
+    }
+   ],
+   "batted": {
+    "trajectory": "G",
+    "location": "6M",
+    "contact": null,
+    "fielder": 8
+   },
+   "outs_before": 2,
+   "outs_after": 2,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    "judga001",
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 2,
+   "home_before": 1,
+   "away_after": 2,
+   "home_after": 1
+  },
+  {
+   "inning": 7,
+   "half": "top",
+   "batter": "stanm004",
+   "pitcher": "gratb002",
+   "count": "22",
+   "event": "K",
+   "kind": "K",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "C",
+     "result": "called strike",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "S",
+     "result": "swinging strike",
+     "balls": 0,
+     "strikes": 1
+    },
+    {
+     "n": 3,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 2
+    },
+    {
+     "n": 4,
+     "code": "B",
+     "result": "ball",
+     "balls": 1,
+     "strikes": 2
+    },
+    {
+     "n": 5,
+     "code": "C",
+     "result": "called strike",
+     "balls": 2,
+     "strikes": 2
+    }
+   ],
+   "batted": null,
+   "outs_before": 2,
+   "outs_after": 3,
+   "bases_before": [
+    "judga001",
+    null,
+    null
+   ],
+   "bases_after": [
+    "judga001",
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 2,
+   "home_before": 1,
+   "away_after": 2,
+   "home_after": 1
+  },
+  {
+   "inning": 7,
+   "half": "bottom",
+   "batter": "hernt002",
+   "pitcher": "coleg001",
+   "count": "32",
+   "event": "S8/L8",
+   "kind": "S",
+   "hit": "single",
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "C",
+     "result": "called strike",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "S",
+     "result": "swinging strike",
+     "balls": 0,
+     "strikes": 1
+    },
+    {
+     "n": 3,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 2
+    },
+    {
+     "n": 4,
+     "code": "B",
+     "result": "ball",
+     "balls": 1,
+     "strikes": 2
+    },
+    {
+     "n": 5,
+     "code": "F",
+     "result": "foul",
+     "balls": 2,
+     "strikes": 2
+    },
+    {
+     "n": 6,
+     "code": "F",
+     "result": "foul",
+     "balls": 2,
+     "strikes": 2
+    },
+    {
+     "n": 7,
+     "code": "B",
+     "result": "ball",
+     "balls": 2,
+     "strikes": 2
+    },
+    {
+     "n": 8,
+     "code": "X",
+     "result": "in play",
+     "balls": 3,
+     "strikes": 2
+    }
+   ],
+   "batted": {
+    "trajectory": "L",
+    "location": "8",
+    "contact": null,
+    "fielder": 8
+   },
+   "outs_before": 0,
+   "outs_after": 0,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    "hernt002",
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 2,
+   "home_before": 1,
+   "away_after": 2,
+   "home_after": 1
+  },
+  {
+   "inning": 7,
+   "half": "bottom",
+   "batter": "muncm001",
+   "pitcher": "holmc001",
+   "count": "20",
+   "event": "HP.1-2",
+   "kind": "HP",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "B",
+     "result": "ball",
+     "balls": 1,
+     "strikes": 0
+    },
+    {
+     "n": 3,
+     "code": "H",
+     "result": "hit by pitch",
+     "balls": 2,
+     "strikes": 0
+    }
+   ],
+   "batted": null,
+   "outs_before": 0,
+   "outs_after": 0,
+   "bases_before": [
+    "hernt002",
+    null,
+    null
+   ],
+   "bases_after": [
+    "muncm001",
+    "hernt002",
+    null
+   ],
+   "scored": [],
+   "away_before": 2,
+   "home_before": 1,
+   "away_after": 2,
+   "home_after": 1
+  },
+  {
+   "inning": 7,
+   "half": "bottom",
+   "batter": "herne001",
+   "pitcher": "holmc001",
+   "count": "00",
+   "event": "24/SH/BG2-.2-3;1-2",
+   "kind": "OUT",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "X",
+     "result": "in play",
+     "balls": 0,
+     "strikes": 0
+    }
+   ],
+   "batted": {
+    "trajectory": "BG",
+    "location": "2",
+    "contact": "soft",
+    "fielder": 2
+   },
+   "outs_before": 0,
+   "outs_after": 1,
+   "bases_before": [
+    "muncm001",
+    "hernt002",
+    null
+   ],
+   "bases_after": [
+    null,
+    "muncm001",
+    "hernt002"
+   ],
+   "scored": [],
+   "away_before": 2,
+   "home_before": 1,
+   "away_after": 2,
+   "home_after": 1
+  },
+  {
+   "inning": 7,
+   "half": "bottom",
+   "batter": "smitw003",
+   "pitcher": "holmc001",
+   "count": "00",
+   "event": "6/P6M",
+   "kind": "OUT",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "X",
+     "result": "in play",
+     "balls": 0,
+     "strikes": 0
+    }
+   ],
+   "batted": {
+    "trajectory": "P",
+    "location": "6M",
+    "contact": null,
+    "fielder": 6
+   },
+   "outs_before": 1,
+   "outs_after": 2,
+   "bases_before": [
+    null,
+    "muncm001",
+    "hernt002"
+   ],
+   "bases_after": [
+    null,
+    "muncm001",
+    "hernt002"
+   ],
+   "scored": [],
+   "away_before": 2,
+   "home_before": 1,
+   "away_after": 2,
+   "home_after": 1
+  },
+  {
+   "inning": 7,
+   "half": "bottom",
+   "batter": "lux-g001",
+   "pitcher": "kahnt001",
+   "count": "01",
+   "event": "43/G34",
+   "kind": "OUT",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "F",
+     "result": "foul",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "X",
+     "result": "in play",
+     "balls": 0,
+     "strikes": 1
+    }
+   ],
+   "batted": {
+    "trajectory": "G",
+    "location": "34",
+    "contact": null,
+    "fielder": 4
+   },
+   "outs_before": 2,
+   "outs_after": 3,
+   "bases_before": [
+    null,
+    "muncm001",
+    "hernt002"
+   ],
+   "bases_after": [
+    null,
+    "muncm001",
+    "hernt002"
+   ],
+   "scored": [],
+   "away_before": 2,
+   "home_before": 1,
+   "away_after": 2,
+   "home_after": 1
+  },
+  {
+   "inning": 8,
+   "half": "top",
+   "batter": "chisj001",
+   "pitcher": "vesia001",
+   "count": "22",
+   "event": "K",
+   "kind": "K",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "S",
+     "result": "swinging strike",
+     "balls": 1,
+     "strikes": 0
+    },
+    {
+     "n": 3,
+     "code": "C",
+     "result": "called strike",
+     "balls": 1,
+     "strikes": 1
+    },
+    {
+     "n": 4,
+     "code": "B",
+     "result": "ball",
+     "balls": 1,
+     "strikes": 2
+    },
+    {
+     "n": 5,
+     "code": "S",
+     "result": "swinging strike",
+     "balls": 2,
+     "strikes": 2
+    }
+   ],
+   "batted": null,
+   "outs_before": 0,
+   "outs_after": 1,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 2,
+   "home_before": 1,
+   "away_after": 2,
+   "home_after": 1
+  },
+  {
+   "inning": 8,
+   "half": "top",
+   "batter": "rizza001",
+   "pitcher": "vesia001",
+   "count": "32",
+   "event": "K",
+   "kind": "K",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "F",
+     "result": "foul",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 1
+    },
+    {
+     "n": 3,
+     "code": "S",
+     "result": "swinging strike",
+     "balls": 1,
+     "strikes": 1
+    },
+    {
+     "n": 4,
+     "code": "B",
+     "result": "ball",
+     "balls": 1,
+     "strikes": 2
+    },
+    {
+     "n": 5,
+     "code": "B",
+     "result": "ball",
+     "balls": 2,
+     "strikes": 2
+    },
+    {
+     "n": 6,
+     "code": "C",
+     "result": "called strike",
+     "balls": 3,
+     "strikes": 2
+    }
+   ],
+   "batted": null,
+   "outs_before": 1,
+   "outs_after": 2,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 2,
+   "home_before": 1,
+   "away_after": 2,
+   "home_after": 1
+  },
+  {
+   "inning": 8,
+   "half": "top",
+   "batter": "volpa001",
+   "pitcher": "vesia001",
+   "count": "22",
+   "event": "8/L8XD",
+   "kind": "OUT",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "F",
+     "result": "foul",
+     "balls": 1,
+     "strikes": 0
+    },
+    {
+     "n": 3,
+     "code": "B",
+     "result": "ball",
+     "balls": 1,
+     "strikes": 1
+    },
+    {
+     "n": 4,
+     "code": "F",
+     "result": "foul",
+     "balls": 2,
+     "strikes": 1
+    },
+    {
+     "n": 5,
+     "code": "X",
+     "result": "in play",
+     "balls": 2,
+     "strikes": 2
+    }
+   ],
+   "batted": {
+    "trajectory": "L",
+    "location": "8XD",
+    "contact": null,
+    "fielder": 8
+   },
+   "outs_before": 2,
+   "outs_after": 3,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 2,
+   "home_before": 1,
+   "away_after": 2,
+   "home_after": 1
+  },
+  {
+   "inning": 8,
+   "half": "bottom",
+   "batter": "edmat001",
+   "pitcher": "kahnt001",
+   "count": "02",
+   "event": "63/G6M",
+   "kind": "OUT",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "C",
+     "result": "called strike",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "F",
+     "result": "foul",
+     "balls": 0,
+     "strikes": 1
+    },
+    {
+     "n": 3,
+     "code": "F",
+     "result": "foul",
+     "balls": 0,
+     "strikes": 2
+    },
+    {
+     "n": 4,
+     "code": "X",
+     "result": "in play",
+     "balls": 0,
+     "strikes": 2
+    }
+   ],
+   "batted": {
+    "trajectory": "G",
+    "location": "6M",
+    "contact": null,
+    "fielder": 6
+   },
+   "outs_before": 0,
+   "outs_after": 1,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 2,
+   "home_before": 1,
+   "away_after": 2,
+   "home_after": 1
+  },
+  {
+   "inning": 8,
+   "half": "bottom",
+   "batter": "ohtas001",
+   "pitcher": "kahnt001",
+   "count": "10",
+   "event": "D9/L89XD+.B-3(E9/TH)",
+   "kind": "D",
+   "hit": "double",
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "X",
+     "result": "in play",
+     "balls": 1,
+     "strikes": 0
+    }
+   ],
+   "batted": {
+    "trajectory": "L",
+    "location": "89XD",
+    "contact": "hard",
+    "fielder": 9
+   },
+   "outs_before": 1,
+   "outs_after": 1,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    null,
+    "ohtas001"
+   ],
+   "scored": [],
+   "away_before": 2,
+   "home_before": 1,
+   "away_after": 2,
+   "home_after": 1
+  },
+  {
+   "inning": 8,
+   "half": "bottom",
+   "batter": "bettm001",
+   "pitcher": "weavl001",
+   "count": "12",
+   "event": "8/SF/L8XD+.3-H(UR)",
+   "kind": "OUT",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "C",
+     "result": "called strike",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 1
+    },
+    {
+     "n": 3,
+     "code": "F",
+     "result": "foul",
+     "balls": 1,
+     "strikes": 1
+    },
+    {
+     "n": 4,
+     "code": "X",
+     "result": "in play",
+     "balls": 1,
+     "strikes": 2
+    }
+   ],
+   "batted": {
+    "trajectory": "L",
+    "location": "8XD",
+    "contact": "hard",
+    "fielder": 8
+   },
+   "outs_before": 1,
+   "outs_after": 2,
+   "bases_before": [
+    null,
+    null,
+    "ohtas001"
+   ],
+   "bases_after": [
+    null,
+    null,
+    null
+   ],
+   "scored": [
+    "ohtas001"
+   ],
+   "away_before": 2,
+   "home_before": 1,
+   "away_after": 2,
+   "home_after": 2
+  },
+  {
+   "inning": 8,
+   "half": "bottom",
+   "batter": "freef001",
+   "pitcher": "weavl001",
+   "count": "01",
+   "event": "8/F8",
+   "kind": "OUT",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "F",
+     "result": "foul",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "X",
+     "result": "in play",
+     "balls": 0,
+     "strikes": 1
+    }
+   ],
+   "batted": {
+    "trajectory": "F",
+    "location": "8",
+    "contact": null,
+    "fielder": 8
+   },
+   "outs_before": 2,
+   "outs_after": 3,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 2,
+   "home_before": 2,
+   "away_after": 2,
+   "home_after": 2
+  },
+  {
+   "inning": 9,
+   "half": "top",
+   "batter": "wella002",
+   "pitcher": "kopem001",
+   "count": "10",
+   "event": "43/G34",
+   "kind": "OUT",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "X",
+     "result": "in play",
+     "balls": 1,
+     "strikes": 0
+    }
+   ],
+   "batted": {
+    "trajectory": "G",
+    "location": "34",
+    "contact": null,
+    "fielder": 4
+   },
+   "outs_before": 0,
+   "outs_after": 1,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 2,
+   "home_before": 2,
+   "away_after": 2,
+   "home_after": 2
+  },
+  {
+   "inning": 9,
+   "half": "top",
+   "batter": "verda001",
+   "pitcher": "kopem001",
+   "count": "21",
+   "event": "53/G6",
+   "kind": "OUT",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "C",
+     "result": "called strike",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 1
+    },
+    {
+     "n": 3,
+     "code": "B",
+     "result": "ball",
+     "balls": 1,
+     "strikes": 1
+    },
+    {
+     "n": 4,
+     "code": "X",
+     "result": "in play",
+     "balls": 2,
+     "strikes": 1
+    }
+   ],
+   "batted": {
+    "trajectory": "G",
+    "location": "6",
+    "contact": null,
+    "fielder": 5
+   },
+   "outs_before": 1,
+   "outs_after": 2,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 2,
+   "home_before": 2,
+   "away_after": 2,
+   "home_after": 2
+  },
+  {
+   "inning": 9,
+   "half": "top",
+   "batter": "torrg001",
+   "pitcher": "kopem001",
+   "count": "21",
+   "event": "D/F78XD+",
+   "kind": "D",
+   "hit": "double",
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "S",
+     "result": "swinging strike",
+     "balls": 1,
+     "strikes": 0
+    },
+    {
+     "n": 3,
+     "code": "B",
+     "result": "ball",
+     "balls": 1,
+     "strikes": 1
+    },
+    {
+     "n": 4,
+     "code": "X",
+     "result": "in play",
+     "balls": 2,
+     "strikes": 1
+    }
+   ],
+   "batted": {
+    "trajectory": "F",
+    "location": "78XD",
+    "contact": "hard",
+    "fielder": null
+   },
+   "outs_before": 2,
+   "outs_after": 2,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    "torrg001",
+    null
+   ],
+   "scored": [],
+   "away_before": 2,
+   "home_before": 2,
+   "away_after": 2,
+   "home_after": 2
+  },
+  {
+   "inning": 9,
+   "half": "top",
+   "batter": "sotoj001",
+   "pitcher": "kopem001",
+   "count": "30",
+   "event": "IW",
+   "kind": "IW",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "V",
+     "result": "automatic ball",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "V",
+     "result": "automatic ball",
+     "balls": 1,
+     "strikes": 0
+    },
+    {
+     "n": 3,
+     "code": "V",
+     "result": "automatic ball",
+     "balls": 2,
+     "strikes": 0
+    },
+    {
+     "n": 4,
+     "code": "V",
+     "result": "automatic ball",
+     "balls": 3,
+     "strikes": 0
+    }
+   ],
+   "batted": null,
+   "outs_before": 2,
+   "outs_after": 2,
+   "bases_before": [
+    null,
+    "torrg001",
+    null
+   ],
+   "bases_after": [
+    "sotoj001",
+    "torrg001",
+    null
+   ],
+   "scored": [],
+   "away_before": 2,
+   "home_before": 2,
+   "away_after": 2,
+   "home_after": 2
+  },
+  {
+   "inning": 9,
+   "half": "top",
+   "batter": "judga001",
+   "pitcher": "treib001",
+   "count": "12",
+   "event": "6/P6S",
+   "kind": "OUT",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "C",
+     "result": "called strike",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "C",
+     "result": "called strike",
+     "balls": 0,
+     "strikes": 1
+    },
+    {
+     "n": 3,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 2
+    },
+    {
+     "n": 4,
+     "code": "F",
+     "result": "foul",
+     "balls": 1,
+     "strikes": 2
+    },
+    {
+     "n": 5,
+     "code": "X",
+     "result": "in play",
+     "balls": 1,
+     "strikes": 2
+    }
+   ],
+   "batted": {
+    "trajectory": "P",
+    "location": "6S",
+    "contact": null,
+    "fielder": 6
+   },
+   "outs_before": 2,
+   "outs_after": 3,
+   "bases_before": [
+    "sotoj001",
+    "domij003",
+    null
+   ],
+   "bases_after": [
+    "sotoj001",
+    "domij003",
+    null
+   ],
+   "scored": [],
+   "away_before": 2,
+   "home_before": 2,
+   "away_after": 2,
+   "home_after": 2
+  },
+  {
+   "inning": 9,
+   "half": "bottom",
+   "batter": "hernt002",
+   "pitcher": "weavl001",
+   "count": "22",
+   "event": "9/L9D+",
+   "kind": "OUT",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "F",
+     "result": "foul",
+     "balls": 1,
+     "strikes": 0
+    },
+    {
+     "n": 3,
+     "code": "B",
+     "result": "ball",
+     "balls": 1,
+     "strikes": 1
+    },
+    {
+     "n": 4,
+     "code": "F",
+     "result": "foul",
+     "balls": 2,
+     "strikes": 1
+    },
+    {
+     "n": 5,
+     "code": "X",
+     "result": "in play",
+     "balls": 2,
+     "strikes": 2
+    }
+   ],
+   "batted": {
+    "trajectory": "L",
+    "location": "9D",
+    "contact": "hard",
+    "fielder": 9
+   },
+   "outs_before": 0,
+   "outs_after": 1,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 2,
+   "home_before": 2,
+   "away_after": 2,
+   "home_after": 2
+  },
+  {
+   "inning": 9,
+   "half": "bottom",
+   "batter": "muncm001",
+   "pitcher": "weavl001",
+   "count": "31",
+   "event": "4/P4D",
+   "kind": "OUT",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "C",
+     "result": "called strike",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 1
+    },
+    {
+     "n": 3,
+     "code": "B",
+     "result": "ball",
+     "balls": 1,
+     "strikes": 1
+    },
+    {
+     "n": 4,
+     "code": "B",
+     "result": "ball",
+     "balls": 2,
+     "strikes": 1
+    },
+    {
+     "n": 5,
+     "code": "X",
+     "result": "in play",
+     "balls": 3,
+     "strikes": 1
+    }
+   ],
+   "batted": {
+    "trajectory": "P",
+    "location": "4D",
+    "contact": null,
+    "fielder": 4
+   },
+   "outs_before": 1,
+   "outs_after": 2,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 2,
+   "home_before": 2,
+   "away_after": 2,
+   "home_after": 2
+  },
+  {
+   "inning": 9,
+   "half": "bottom",
+   "batter": "herne001",
+   "pitcher": "weavl001",
+   "count": "11",
+   "event": "7/F7S",
+   "kind": "OUT",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "S",
+     "result": "swinging strike",
+     "balls": 1,
+     "strikes": 0
+    },
+    {
+     "n": 3,
+     "code": "X",
+     "result": "in play",
+     "balls": 1,
+     "strikes": 1
+    }
+   ],
+   "batted": {
+    "trajectory": "F",
+    "location": "7S",
+    "contact": null,
+    "fielder": 7
+   },
+   "outs_before": 2,
+   "outs_after": 3,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 2,
+   "home_before": 2,
+   "away_after": 2,
+   "home_after": 2
+  },
+  {
+   "inning": 10,
+   "half": "top",
+   "batter": "stanm004",
+   "pitcher": "treib001",
+   "count": "02",
+   "event": "K",
+   "kind": "K",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "C",
+     "result": "called strike",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "F",
+     "result": "foul",
+     "balls": 0,
+     "strikes": 1
+    },
+    {
+     "n": 3,
+     "code": "S",
+     "result": "swinging strike",
+     "balls": 0,
+     "strikes": 2
+    }
+   ],
+   "batted": null,
+   "outs_before": 0,
+   "outs_after": 1,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 2,
+   "home_before": 2,
+   "away_after": 2,
+   "home_after": 2
+  },
+  {
+   "inning": 10,
+   "half": "top",
+   "batter": "chisj001",
+   "pitcher": "treib001",
+   "count": "10",
+   "event": "S9/G4",
+   "kind": "S",
+   "hit": "single",
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "X",
+     "result": "in play",
+     "balls": 1,
+     "strikes": 0
+    }
+   ],
+   "batted": {
+    "trajectory": "G",
+    "location": "4",
+    "contact": null,
+    "fielder": 9
+   },
+   "outs_before": 1,
+   "outs_after": 1,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    "chisj001",
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 2,
+   "home_before": 2,
+   "away_after": 2,
+   "home_after": 2
+  },
+  {
+   "inning": 10,
+   "half": "top",
+   "batter": "rizza001",
+   "pitcher": "treib001",
+   "count": "10",
+   "event": "SB2",
+   "kind": "SB",
+   "hit": null,
+   "pa_end": false,
+   "pitches": 2,
+   "batted": null,
+   "outs_before": 1,
+   "outs_after": 1,
+   "bases_before": [
+    "chisj001",
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    "chisj001",
+    null
+   ],
+   "scored": [],
+   "away_before": 2,
+   "home_before": 2,
+   "away_after": 2,
+   "home_after": 2
+  },
+  {
+   "inning": 10,
+   "half": "top",
+   "batter": "rizza001",
+   "pitcher": "treib001",
+   "count": "30",
+   "event": "IW",
+   "kind": "IW",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "B",
+     "result": "ball",
+     "balls": 1,
+     "strikes": 0
+    },
+    {
+     "n": 3,
+     "code": "B",
+     "result": "ball",
+     "balls": 2,
+     "strikes": 0
+    },
+    {
+     "n": 4,
+     "code": "V",
+     "result": "automatic ball",
+     "balls": 3,
+     "strikes": 0
+    }
+   ],
+   "batted": null,
+   "outs_before": 1,
+   "outs_after": 1,
+   "bases_before": [
+    null,
+    "chisj001",
+    null
+   ],
+   "bases_after": [
+    "rizza001",
+    "chisj001",
+    null
+   ],
+   "scored": [],
+   "away_before": 2,
+   "home_before": 2,
+   "away_after": 2,
+   "home_after": 2
+  },
+  {
+   "inning": 10,
+   "half": "top",
+   "batter": "volpa001",
+   "pitcher": "treib001",
+   "count": "01",
+   "event": "SB3",
+   "kind": "SB",
+   "hit": null,
+   "pa_end": false,
+   "pitches": 2,
+   "batted": null,
+   "outs_before": 1,
+   "outs_after": 1,
+   "bases_before": [
+    "rizza001",
+    "chisj001",
+    null
+   ],
+   "bases_after": [
+    "rizza001",
+    null,
+    "chisj001"
+   ],
+   "scored": [],
+   "away_before": 2,
+   "home_before": 2,
+   "away_after": 2,
+   "home_after": 2
+  },
+  {
+   "inning": 10,
+   "half": "top",
+   "batter": "volpa001",
+   "pitcher": "treib001",
+   "count": "22",
+   "event": "64(1)/FO/G6.3-H;B-1",
+   "kind": "OUT",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "C",
+     "result": "called strike",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 1
+    },
+    {
+     "n": 3,
+     "code": "C",
+     "result": "called strike",
+     "balls": 1,
+     "strikes": 1
+    },
+    {
+     "n": 4,
+     "code": "B",
+     "result": "ball",
+     "balls": 1,
+     "strikes": 2
+    },
+    {
+     "n": 5,
+     "code": "X",
+     "result": "in play",
+     "balls": 2,
+     "strikes": 2
+    }
+   ],
+   "batted": {
+    "trajectory": "G",
+    "location": "6",
+    "contact": null,
+    "fielder": 6
+   },
+   "outs_before": 1,
+   "outs_after": 2,
+   "bases_before": [
+    "rizza001",
+    null,
+    "chisj001"
+   ],
+   "bases_after": [
+    "volpa001",
+    null,
+    null
+   ],
+   "scored": [
+    "chisj001"
+   ],
+   "away_before": 2,
+   "home_before": 2,
+   "away_after": 3,
+   "home_after": 2
+  },
+  {
+   "inning": 10,
+   "half": "top",
+   "batter": "wella002",
+   "pitcher": "treib001",
+   "count": "00",
+   "event": "SB2",
+   "kind": "SB",
+   "hit": null,
+   "pa_end": false,
+   "pitches": 1,
+   "batted": null,
+   "outs_before": 2,
+   "outs_after": 2,
+   "bases_before": [
+    "volpa001",
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    "volpa001",
+    null
+   ],
+   "scored": [],
+   "away_before": 3,
+   "home_before": 2,
+   "away_after": 3,
+   "home_after": 2
+  },
+  {
+   "inning": 10,
+   "half": "top",
+   "batter": "wella002",
+   "pitcher": "treib001",
+   "count": "12",
+   "event": "K",
+   "kind": "K",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "C",
+     "result": "called strike",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 1
+    },
+    {
+     "n": 3,
+     "code": "F",
+     "result": "foul",
+     "balls": 1,
+     "strikes": 1
+    },
+    {
+     "n": 4,
+     "code": "C",
+     "result": "called strike",
+     "balls": 1,
+     "strikes": 2
+    }
+   ],
+   "batted": null,
+   "outs_before": 2,
+   "outs_after": 3,
+   "bases_before": [
+    null,
+    "volpa001",
+    null
+   ],
+   "bases_after": [
+    null,
+    "volpa001",
+    null
+   ],
+   "scored": [],
+   "away_before": 3,
+   "home_before": 2,
+   "away_after": 3,
+   "home_after": 2
+  },
+  {
+   "inning": 10,
+   "half": "bottom",
+   "batter": "smitw003",
+   "pitcher": "cousj001",
+   "count": "22",
+   "event": "9/F9D",
+   "kind": "OUT",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "C",
+     "result": "called strike",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 1
+    },
+    {
+     "n": 3,
+     "code": "B",
+     "result": "ball",
+     "balls": 1,
+     "strikes": 1
+    },
+    {
+     "n": 4,
+     "code": "C",
+     "result": "called strike",
+     "balls": 2,
+     "strikes": 1
+    },
+    {
+     "n": 5,
+     "code": "X",
+     "result": "in play",
+     "balls": 2,
+     "strikes": 2
+    }
+   ],
+   "batted": {
+    "trajectory": "F",
+    "location": "9D",
+    "contact": null,
+    "fielder": 9
+   },
+   "outs_before": 0,
+   "outs_after": 1,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    null,
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 3,
+   "home_before": 2,
+   "away_after": 3,
+   "home_after": 2
+  },
+  {
+   "inning": 10,
+   "half": "bottom",
+   "batter": "lux-g001",
+   "pitcher": "cousj001",
+   "count": "31",
+   "event": "W",
+   "kind": "W",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "B",
+     "result": "ball",
+     "balls": 1,
+     "strikes": 0
+    },
+    {
+     "n": 3,
+     "code": "C",
+     "result": "called strike",
+     "balls": 2,
+     "strikes": 0
+    },
+    {
+     "n": 4,
+     "code": "B",
+     "result": "ball",
+     "balls": 2,
+     "strikes": 1
+    },
+    {
+     "n": 5,
+     "code": "B",
+     "result": "ball",
+     "balls": 3,
+     "strikes": 1
+    }
+   ],
+   "batted": null,
+   "outs_before": 1,
+   "outs_after": 1,
+   "bases_before": [
+    null,
+    null,
+    null
+   ],
+   "bases_after": [
+    "lux-g001",
+    null,
+    null
+   ],
+   "scored": [],
+   "away_before": 3,
+   "home_before": 2,
+   "away_after": 3,
+   "home_after": 2
+  },
+  {
+   "inning": 10,
+   "half": "bottom",
+   "batter": "edmat001",
+   "pitcher": "cousj001",
+   "count": "12",
+   "event": "S4/G4.1-2",
+   "kind": "S",
+   "hit": "single",
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "C",
+     "result": "called strike",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "C",
+     "result": "called strike",
+     "balls": 0,
+     "strikes": 1
+    },
+    {
+     "n": 3,
+     "code": "B",
+     "result": "ball",
+     "balls": 0,
+     "strikes": 2
+    },
+    {
+     "n": 4,
+     "code": "X",
+     "result": "in play",
+     "balls": 1,
+     "strikes": 2
+    }
+   ],
+   "batted": {
+    "trajectory": "G",
+    "location": "4",
+    "contact": null,
+    "fielder": 4
+   },
+   "outs_before": 1,
+   "outs_after": 1,
+   "bases_before": [
+    "lux-g001",
+    null,
+    null
+   ],
+   "bases_after": [
+    "edmat001",
+    "lux-g001",
+    null
+   ],
+   "scored": [],
+   "away_before": 3,
+   "home_before": 2,
+   "away_after": 3,
+   "home_after": 2
+  },
+  {
+   "inning": 10,
+   "half": "bottom",
+   "batter": "ohtas001",
+   "pitcher": "cortn001",
+   "count": "00",
+   "event": "7/F7LSF/FL.2-3;1-2",
+   "kind": "OUT",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "X",
+     "result": "in play",
+     "balls": 0,
+     "strikes": 0
+    }
+   ],
+   "batted": {
+    "trajectory": "F",
+    "location": "7LSF",
+    "contact": null,
+    "fielder": 7
+   },
+   "outs_before": 1,
+   "outs_after": 2,
+   "bases_before": [
+    "edmat001",
+    "taylc001",
+    null
+   ],
+   "bases_after": [
+    null,
+    "edmat001",
+    "taylc001"
+   ],
+   "scored": [],
+   "away_before": 3,
+   "home_before": 2,
+   "away_after": 3,
+   "home_after": 2
+  },
+  {
+   "inning": 10,
+   "half": "bottom",
+   "batter": "bettm001",
+   "pitcher": "cortn001",
+   "count": "30",
+   "event": "IW",
+   "kind": "IW",
+   "hit": null,
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "V",
+     "result": "automatic ball",
+     "balls": 0,
+     "strikes": 0
+    },
+    {
+     "n": 2,
+     "code": "V",
+     "result": "automatic ball",
+     "balls": 1,
+     "strikes": 0
+    },
+    {
+     "n": 3,
+     "code": "V",
+     "result": "automatic ball",
+     "balls": 2,
+     "strikes": 0
+    },
+    {
+     "n": 4,
+     "code": "V",
+     "result": "automatic ball",
+     "balls": 3,
+     "strikes": 0
+    }
+   ],
+   "batted": null,
+   "outs_before": 2,
+   "outs_after": 2,
+   "bases_before": [
+    null,
+    "edmat001",
+    "taylc001"
+   ],
+   "bases_after": [
+    "bettm001",
+    "edmat001",
+    "taylc001"
+   ],
+   "scored": [],
+   "away_before": 3,
+   "home_before": 2,
+   "away_after": 3,
+   "home_after": 2
+  },
+  {
+   "inning": 10,
+   "half": "bottom",
+   "batter": "freef001",
+   "pitcher": "cortn001",
+   "count": "00",
+   "event": "HR/F9D.3-H;2-H;1-H",
+   "kind": "HR",
+   "hit": "home run",
+   "pa_end": true,
+   "pitches": [
+    {
+     "n": 1,
+     "code": "X",
+     "result": "in play",
+     "balls": 0,
+     "strikes": 0
+    }
+   ],
+   "batted": {
+    "trajectory": "F",
+    "location": "9D",
+    "contact": null,
+    "fielder": null
+   },
+   "outs_before": 2,
+   "outs_after": 2,
+   "bases_before": [
+    "bettm001",
+    "edmat001",
+    "taylc001"
+   ],
+   "bases_after": [
+    null,
+    null,
+    null
+   ],
+   "scored": [
+    "taylc001",
+    "edmat001",
+    "bettm001",
+    "freef001"
+   ],
+   "away_before": 3,
+   "home_before": 2,
+   "away_after": 3,
+   "home_after": 6
+  }
+ ],
+ "source": {
+  "name": "Retrosheet event file, 2024 post-season (2024WS.EVE), game LAN202410250",
+  "files": [
+   {
+    "url": "https://www.retrosheet.org/events/2024post.zip",
+    "sha256": "c606dc52f507f3088fdb33c360b26eadc9b6c552b2045116bde9ae5e1e33a220",
+    "bytes": 69880
+   },
+   {
+    "member": "2024WS.EVE",
+    "sha256": "c901a4f1edb0fc1868ab613aa772e513ccdea7601932f2c72d0e007fc9e378c2",
+    "bytes": 26715
+   }
+  ],
+  "retrieved": "2026-12-12",
+  "terms": "Retrosheet notice (https://www.retrosheet.org/notice.txt): any use is allowed; the notice must appear prominently. No guarantee of accuracy.",
+  "credit": "The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at \"www.retrosheet.org\".",
+  "changes": "Only this game; game state (outs, runners, score, count before each pitch) replayed from the events; trajectory and zone split out of the event modifiers. No values added.",
+  "not_in_source": "pitch speed, pitch type, pitch location, strike zone, hit coordinates, exit speed, distance"
+ }
+}

@@ -3,7 +3,8 @@
 
     scripts/test_onair_codes.py      # prints each check, then PASS or FAIL (exit 0 / 1)
 
-No Unreal needed. Checks the map's shape, that the Rams read LAR and the Chiefs KC on air, that no
+No Unreal needed. Checks the map's shape, that the Rams read LAR and the Chiefs KC on air (and the
+Dodgers LAD, the Yankees NYY), that no
 bug state sends the data code LA, and that the processed timeline itself still says LA (and still
 passes the ground truth).
 """
@@ -37,6 +38,11 @@ for source, table in codes.items():
     check(f"{source}: no two data codes share an on-air code", len(table), len(set(table.values())))
 
 check("LA on air", "LAR", rams_chiefs.on_air("LA"))
+check("Retrosheet LAN on air", "LAD", rams_chiefs.on_air("LAN", "retrosheet"))
+check("Retrosheet NYA on air", "NYY", rams_chiefs.on_air("NYA", "retrosheet"))
+check("Retrosheet LA is not mapped (that's nflverse's code)", "LA", rams_chiefs.on_air("LA", "retrosheet"))
+ws = json.load(open(os.path.join(HERE, "..", "data", "classics", "ws_2024_g1.json"), encoding="utf-8"))
+check("World Series timeline codes are still the data's", ("NYA", "LAN"), (ws["away"], ws["home"]))
 check("KC on air (not listed: unchanged)", "KC", rams_chiefs.on_air("KC"))
 
 t = rams_chiefs.load()
@@ -52,6 +58,8 @@ out = subprocess.run([sys.executable, "-I", os.path.join(HERE, "rams_chiefs.py")
 check("rams_chiefs.py bug --final sends LAR", "LAR", json.loads(out.stdout)["HomeName"])
 v = subprocess.run([sys.executable, "-I", os.path.join(HERE, "verify_rams_chiefs.py")], capture_output=True, text=True)
 check("ground truth still passes on the unchanged data", "PASS", v.stdout.strip().splitlines()[-1])
+v = subprocess.run([sys.executable, "-I", os.path.join(HERE, "verify_ws_g1.py")], capture_output=True, text=True)
+check("World Series ground truth still passes on the unchanged data", "PASS", v.stdout.strip().splitlines()[-1])
 
 print("PASS" if not fails else f"FAIL: {fails} check(s)")
 sys.exit(1 if fails else 0)

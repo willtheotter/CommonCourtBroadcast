@@ -193,6 +193,19 @@ It stops at the first refused call, and runs the Kobe and Rams–Chiefs dry runs
   respective owners and are governed by their terms of use, so this is for a personal, non-commercial demo.
   **On air**, the same credit line is at the bottom of the pass chart and the QB duel, and both refuse an
   update without it; one of them is on air whenever the game is (the bug has no room for it).
+- **2024 World Series Game 1:** `data/classics/ws_2024_g1.json`, a processed timeline of this one game from
+  Retrosheet's 2024 post-season event file, built by `scripts/build_ws_g1.py` and checked by
+  `scripts/verify_ws_g1.py` (raw file not in the repo; its SHA-256, URL and the retrieval date are in the JSON).
+  Retrosheet's notice:
+
+  > **The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested
+  > parties may contact Retrosheet at "www.retrosheet.org".**
+
+  Changed: only this game; outs, runners, score and the count before each pitch replayed from the events;
+  trajectory and fielding zone split out of the event text; team codes mapped for display only (LAN → LAD,
+  NYA → NYY). Retrosheet records results, not measurements: no pitch speed, type or location and no hit
+  coordinates or distance, so none are shown. (Baseball Savant's Statcast data wasn't used: MLB's terms of use
+  don't allow reproducing or displaying it, or collecting it with scripts, without MLB's written permission.)
 - **No logos.** No league, team or network logos anywhere; names are plain text.
 
 ## Security choices
