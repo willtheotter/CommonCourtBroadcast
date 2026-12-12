@@ -105,12 +105,34 @@ void ACCGraphicBase::RefreshGraphic()
 		Progress = TargetProgress = bOnAir ? 1.f : 0.f;
 	}
 
+	AttachPartsToContent();
 	ResolveLook();
 	ApplyLook();
 	ApplyLayout();
 	UpdateCanvasRect();
 	RefreshContent();
 	ApplyTransition();
+}
+
+void ACCGraphicBase::AttachPartsToContent()
+{
+	// A part on the root (or on nothing) neither moves with the transition nor hides with Content: an actor
+	// placed before Content existed keeps that attachment from the level file, whatever the constructor says.
+	TInlineComponentArray<USceneComponent*> Parts(this);
+	for (USceneComponent* Part : Parts)
+	{
+		if (!Part || Part == Root || Part == Content)
+		{
+			continue;
+		}
+		USceneComponent* Parent = Part->GetAttachParent();
+		if (Parent == nullptr || Parent == Root)
+		{
+			UE_LOG(LogCCGraphics, Warning, TEXT("%s: %s was attached to %s, not Content; re-attached (save the level to keep it)."),
+				*GetName(), *Part->GetName(), Parent ? *Parent->GetName() : TEXT("nothing"));
+			Part->AttachToComponent(Content, FAttachmentTransformRules::KeepRelativeTransform);
+		}
+	}
 }
 
 // ---------------------------------------------------------------------------

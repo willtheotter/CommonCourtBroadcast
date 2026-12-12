@@ -57,51 +57,32 @@ for g in "${GRAPHICS[@]}"; do
   expect "$(obj $cls)" bInTitleSafe True
 done
 
-CARD="$(obj CCStatCard)"; CHART="$(obj CCShotChart)"
-if [ -n "$CARD" ] && [ -n "$CHART" ]; then
-  step "3/5 Card slot: TAKE stat card, then TAKE shot chart -> the stat card goes out by itself"
-  check_call "$CARD" TakeIn '{}'
-  expect "$CARD" LastTakeIn "on air"
-  sleep 1
-  check_call "$CHART" TakeIn '{}'
-  sleep 1.2
-  expect "$CARD" bOnAir False
-  expect "$CHART" bOnAir True
-  expect "$CHART" LastTakeIn "on air (took ${CARD##*.} out of slot card)"
-  step "   ...and back: TAKE stat card -> the shot chart goes out"
-  check_call "$CARD" TakeIn '{}'
-  sleep 1.2
-  expect "$CHART" bOnAir False
-  expect "$CARD" bOnAir True
-else
-  step "3/5 Card slot: needs both the stat card and the shot chart placed (skipped)"
-fi
-
-BUG="$(obj CCScoreBug)"; FBUG="$(obj CCFootballBug)"; BBUG="$(obj CCBaseballBug)"
-if [ -n "$BUG" ] && [ -n "$FBUG" ]; then
-  step "   Bug slot: TAKE score bug, then TAKE football bug -> the score bug goes out by itself"
-  check_call "$BUG" TakeIn '{}'
-  sleep 1
-  check_call "$FBUG" TakeIn '{}'
-  sleep 1.2
-  expect "$BUG" bOnAir False
-  expect "$FBUG" bOnAir True
-  expect "$FBUG" LastTakeIn "on air (took ${BUG##*.} out of slot bug)"
-  if [ -n "$BBUG" ]; then
-    step "   ...TAKE baseball bug -> the football bug goes out by itself"
-    check_call "$BBUG" TakeIn '{}'
+# rotate CLASS...: TAKE each placed one in turn; each must take the one before it out of the slot by itself
+rotate() {
+  local slot="$1"; shift
+  local prev="" cls o
+  for cls in "$@"; do
+    o="$(obj $cls)"; [ -n "$o" ] || continue
+    check_call "$o" TakeIn '{}'
     sleep 1.2
-    expect "$FBUG" bOnAir False
-    expect "$BBUG" bOnAir True
-    expect "$BBUG" LastTakeIn "on air (took ${FBUG##*.} out of slot bug)"
-    check_call "$BBUG" TakeOut '{}'
-  else
-    check_call "$FBUG" TakeOut '{}'
-  fi
-  sleep 1.2
-else
-  step "   Bug slot: needs both the score bug and the football bug placed (skipped)"
-fi
+    expect "$o" bOnAir True
+    if [ -n "$prev" ]; then
+      expect "$(obj $prev)" bOnAir False
+      expect "$o" LastTakeIn "on air (took $(obj $prev | sed 's/.*\.//') out of slot $slot)"
+    else
+      expect "$o" LastTakeIn "on air"
+    fi
+    prev="$cls"
+  done
+  [ -z "$prev" ] || { check_call "$(obj $prev)" TakeOut '{}'; sleep 1.2; expect "$(obj $prev)" bOnAir False; }
+}
+
+step "3/5 Card slot: each card in turn takes the one before it out (stat card, shot chart, pass chart, QB duel, spray chart, pitch card, photo finish, stat card)"
+rotate card CCStatCard CCShotChart CCPassChart CCQBDuel CCSprayChart CCPitchSequence CCPhotoFinish CCStatCard
+step "   Bug slot: score bug, football bug, baseball bug, score bug: each takes the one before it out"
+rotate bug CCScoreBug CCFootballBug CCBaseballBug CCScoreBug
+step "   Tower slot: TAKE twice in a row stays on air, then out"
+rotate tower CCLeaderTower
 
 step "4/5 One graphic in every slot on air together: none refused, none overlapping"
 for cls in CCScoreBug CCLowerThird CCStatCard CCTicker CCLeaderTower; do
@@ -133,14 +114,17 @@ for cls in "${PLACED[@]}"; do expect "$(obj $cls)" bOnAir False; done
 
 step "Editor log since the test started"
 log_since 'LogCCGraphics: .*(takes|refused|title safe)' | sed 's/^/  /'
-if [ -n "$CARD" ] && [ -n "$CHART" ]; then
-  expect_log LogCCGraphics "${CHART##*.}: TakeIn takes ${CARD##*.} out of slot card" "chart takes the stat card out"
-  expect_log LogCCGraphics "${CARD##*.}: TakeIn takes ${CHART##*.} out of slot card" "stat card takes the chart out"
-fi
-if [ -n "$BUG" ] && [ -n "$FBUG" ]; then
-  expect_log LogCCGraphics "${FBUG##*.}: TakeIn takes ${BUG##*.} out of slot bug" "football bug takes the score bug out"
-  [ -z "$BBUG" ] || expect_log LogCCGraphics "${BBUG##*.}: TakeIn takes ${FBUG##*.} out of slot bug" "baseball bug takes the football bug out"
-fi
+# every handover of the rotations above is in the log
+log_takes() {
+  local slot="$1"; shift; local prev="" cls
+  for cls in "$@"; do
+    [ -n "$(obj $cls)" ] || continue
+    [ -z "$prev" ] || expect_log LogCCGraphics "$(obj $cls | sed 's/.*\.//'): TakeIn takes $(obj $prev | sed 's/.*\.//') out of slot $slot" "$cls takes $prev out"
+    prev="$cls"
+  done
+}
+log_takes card CCStatCard CCShotChart CCPassChart CCQBDuel CCSprayChart CCPitchSequence CCPhotoFinish CCStatCard
+log_takes bug CCScoreBug CCFootballBug CCBaseballBug CCScoreBug
 if log_since 'LogCCGraphics: .*TakeIn refused' | grep -q .; then bad "a TakeIn was refused (see the log above)"; else ok "no TakeIn refused"; fi
 if log_since 'LogCCGraphics: .*outside title safe' | grep -q .; then bad "a graphic is outside title safe"; else ok "nothing outside title safe"; fi
 

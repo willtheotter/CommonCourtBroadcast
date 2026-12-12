@@ -289,6 +289,8 @@ private:
 	void StartTransition(float Target);
 	bool TickTransition(float DeltaSeconds);
 	void ApplyTransition();
+	/** Every part hangs off Content (a level saved before Content existed can hold them on the root). */
+	void AttachPartsToContent();
 
 	UPROPERTY(Transient)
 	TObjectPtr<UStaticMesh> CubeMesh;
