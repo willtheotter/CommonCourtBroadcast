@@ -14,12 +14,31 @@ Each graphic is created entirely in code, and a single HTTP call updates all its
 
 ```
 score data (script / local tool)
-   └─ PUT http://127.0.0.1:30010/remote/object/call
-        └─ ACCScoreBug in level Main
-             ├─ UpdateScoreBug(Home, HomeScore, Away, AwayScore, Clock, Status)
-             ├─ SetDataDelayed(bool)  → shows "DATA DELAYED", holds values   (ACCGraphicBase)
-             └─ TakeIn() / TakeOut()  → animated on / off air                  (ACCGraphicBase)
+   └─ PUT http://127.0.0.1:30010/remote/object/call   (allowlisted functions only)
+        └─ actors in level Main, all on ACCGraphicBase
+             ├─ ACCScoreBug    UpdateScoreBug(Home, HomeScore, Away, AwayScore, Clock, Status)
+             ├─ ACCLowerThird  UpdateLowerThird(Headline, Subtitle, Tag, AccentColor)
+             ├─ ACCStatCard    UpdateStatCard(Title, Away…, Home…, Stats[])
+             ├─ ACCShotChart   UpdateShotChart(Player, Shots[], Latest, FG, ThreePT, FT)
+             ├─ ACCTicker      UpdateTicker(Label, Items[])
+             └─ every one:     SetDataDelayed(bool) → DATA DELAYED, holds values
+                               TakeIn() / TakeOut()  → animated on / off air
 ```
+
+Each Update call is atomic: it checks everything first and either applies all of it or refuses it with a
+logged reason. Long names are trimmed with a warning; bad rows, shots or items are dropped with a warning,
+never guessed or cut.
+
+Where each graphic sits (the web app's 1920×1080 canvas, relative to the score bug at world `0, 100, 0`;
+every one has Rotation `Z -90`):
+
+| Actor | Canvas box | Location |
+|---|---|---|
+| CC Score Bug | 800×186 | `X 0, Y 100, Z 0` |
+| CC Lower Third | 1100×140 | `X -150, Y 100, Z -723` |
+| CC Stat Card | 640×500 | `X -1008, Y 100, Z -323` |
+| CC Shot Chart | 600×740 | `X -1028, Y 100, Z -373` (the stat card's spot: one card at a time, as on the web) |
+| CC Ticker | 1728×56 | `X -464, Y 100, Z -847` |
 
 - `Source/CommonCourtBroadcast/CCGraphicBase.*` is the shared base and `CCGraphicsSettings.*` the palette (Project Settings → Common Court Graphics).
 - `Source/CommonCourtBroadcast/CCScoreBug.*` is the score bug. Its layout is recalculated in `OnConstruction` from editable pixel values (800×186 plate), and the shapes and text are unlit.
@@ -31,6 +50,7 @@ score data (script / local tool)
 - `scripts/test_scorebug.sh` is the score bug's end-to-end test.
 - `scripts/rc_lowerthird.sh` / `test_lowerthird.sh` and `scripts/rc_statcard.sh` / `test_statcard.sh` do the same for the lower third and the stat card, on the shared helpers in `scripts/rc_lib.sh`.
 - `scripts/rc_ticker.sh` and `scripts/test_ticker.sh` drive and test the ticker.
+- `scripts/demo.sh` runs every graphic on and off in about 60 seconds, for a screen recording (see [Demo](#demo)).
 - `scripts/test_shotchart.sh` tests the shot chart, and `scripts/replay_shotchart.py` replays Kobe's 81 into it at 1x, 5x or 20x. Both read the timeline from the common-court web app in place; it isn't copied into this repo.
 - `Config/DefaultRemoteControl.ini` and `Config/DefaultEngine.ini` hold the security settings below.
 
@@ -55,20 +75,68 @@ In the level, the actor needs an Offline font with the distance-field option and
 
 ## Test
 
-With Unreal open and level `Main` loaded:
+With Unreal open (in front) and level `Main` loaded, one script per graphic:
 
 ```bash
 scripts/test_scorebug.sh
 ```
 
-The test runs five game states 3 seconds apart:
-1. Tip-off, 0-0.
-2. An 11-character team name, which should be trimmed to 10 with a warning in the log.
-3. DATA DELAYED, with an update sent during the hold.
-4. The hold released, so the held values appear.
-5. Final score.
+```bash
+scripts/test_lowerthird.sh
+```
 
-It then reads the values back over the API, checks the editor log and prints `PASS` or `FAILED`. The viewport and log checklist is in [docs/SCOREBUG.md](docs/SCOREBUG.md#test).
+```bash
+scripts/test_statcard.sh
+```
+
+```bash
+scripts/test_shotchart.sh
+```
+
+```bash
+scripts/test_ticker.sh
+```
+
+Each one cycles realistic states 3 seconds apart (`DELAY=5` to slow down), including a too-long name,
+refused updates and a DATA DELAYED hold. It reads the values back over the API, checks the editor log and
+prints `PASS` or `FAILED`. Each graphic's doc has a "What you should see" table for the viewport and log.
+
+## Demo
+
+Start a screen recording of the viewport, then:
+
+```bash
+scripts/demo.sh
+```
+
+After a 3-second countdown (`COUNTDOWN=0` to skip), in about 57 seconds:
+
+| Time | On screen |
+|---|---|
+| 0 s | Score bug and ticker on: Harbor 58, Summit 61, 3rd 6:44; the ticker crawls |
+| 4 s | Scores move to 66-70 on both |
+| 7 s | Lower third on: Harbor at Summit, "3RD 2:10 · Summit leads 70–66", LIVE |
+| 12 s | End of 3rd: 71-72 on the bug and the lower third |
+| 16–17 s | Lower third off; stat card on: scoring by quarter |
+| 22 s | Final/OT 109-106: 4th and OT rows join the card; bug and ticker go final |
+| 27–28 s | Card and bug off; shot chart on: Kobe's 81 at the end of the 3rd, REPLAY |
+| 30–43 s | Kobe's last 13 shots pop in, about one a second |
+| 45 s | Final line: FG 28-46, 3PT 7-13, FT 18-20 |
+| 47–51 s | DATA DELAYED on the ticker and the chart, then restored |
+| 53–57 s | Shot chart off, ticker off |
+
+It stops at the first refused call, and runs the Kobe dry run before anything goes on air.
+
+## Data
+
+- **Demo games:** Harbor at Summit, Ridgeview at Bayport and Eastport at Lakeside are the common-court web
+  app's own fictional demo recordings. Quarter scores are differences of that recording's frames.
+- **Test-only values:** the score bug, lower third and stat card tests use made-up HAWKS / COMETS data, and
+  each test marks its limit cases (long names, bad rows) as test text.
+- **Kobe's 81:** read in place from the web app's `kobe81.json` and never copied here. It comes from ESPN's
+  play-by-play, under Disney's terms of use, for personal, non-commercial use: see
+  [docs/SHOTCHART.md](docs/SHOTCHART.md#data-where-it-comes-from).
+- **No logos.** No league, team or network logos anywhere; names are plain text.
 
 ## Security choices
 
@@ -82,7 +150,8 @@ It then reads the values back over the API, checks the editor log and prints `PA
 
 - **Offline fonts only.** Text Render components can't draw Runtime fonts, so a plain imported TTF shows nothing.
 - **Exposure can shift colours.** Unlit stops lighting from changing them, but auto exposure and tonemapping still apply. Use manual exposure for exact on-air colours.
-- **The object path is tied to the actor.** `/Game/Main.Main:PersistentLevel.CCScoreBug_1` changes if the actor is re-placed; run `scripts/rc_scorebug.sh describe` to check it. Calls target the editor world, not Play-In-Editor.
+- **The object path is tied to the actor.** `/Game/Main.Main:PersistentLevel.CCScoreBug_1` changes if the actor is re-placed; run `scripts/rc_scorebug.sh describe` to check it. The other scripts look for `<Class>`, `<Class>_0` … `_9`, or `OBJECT_PATH`. Calls target the editor world, not Play-In-Editor.
+- **Unreal rewrites `Config/DefaultEngine.ini` on launch** (it adds an Android File Server token). Don't commit that change: `git checkout -- Config/DefaultEngine.ini`.
 - **No undo, and calls aren't saved.** Remote calls aren't recorded for undo, and values sent at runtime aren't saved unless the level is saved.
 - **Name length is measured in characters.** It doesn't account for how wide the letters are.
 - **The API has no authentication.** It relies on the localhost binding and the allowlist.
