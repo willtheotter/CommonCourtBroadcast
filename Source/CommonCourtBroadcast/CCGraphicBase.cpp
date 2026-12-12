@@ -220,7 +220,15 @@ void ACCGraphicBase::ApplyTransition()
 	FVector Location = FVector::ZeroVector;
 	FVector Scale3D = FVector::OneVector;
 
-	if (TransitionStyle != ECCTransitionStyle::Cut)
+	if (TransitionStyle == ECCTransitionStyle::Staged)
+	{
+		// The graphic moves its own parts.
+		if (bShow)
+		{
+			ApplyLayout();
+		}
+	}
+	else if (TransitionStyle != ECCTransitionStyle::Cut)
 	{
 		if (TransitionDirection == ECCTransitionDirection::Up)
 		{
@@ -238,6 +246,12 @@ void ACCGraphicBase::ApplyTransition()
 
 	Content->SetRelativeLocation(Location);
 	Content->SetRelativeScale3D(Scale3D);
+}
+
+float ACCGraphicBase::StageAmount(float From, float To) const
+{
+	const float T = To > From ? FMath::Clamp((Progress - From) / (To - From), 0.f, 1.f) : (Progress >= To ? 1.f : 0.f);
+	return 1.f - FMath::Pow(1.f - T, 3.f);
 }
 
 // ---------------------------------------------------------------------------

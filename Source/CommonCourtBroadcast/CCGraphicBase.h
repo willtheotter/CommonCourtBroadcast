@@ -25,6 +25,11 @@ enum class ECCTransitionStyle : uint8
 	Wipe,
 	/** On and off instantly. */
 	Cut,
+	/**
+	 * The graphic animates its own parts (e.g. bar, then plate, then text): Content is not moved;
+	 * ApplyLayout() runs every frame and reads GetTransitionProgress() / StageAmount().
+	 */
+	Staged,
 };
 
 UENUM(BlueprintType)
@@ -164,6 +169,15 @@ protected:
 
 	static const FCCPalette& Palette();
 
+	/** Linear transition progress: 0 = off air, 1 = fully on. */
+	float GetTransitionProgress() const { return Progress; }
+
+	/** For Staged transitions: eased 0..1 for the slice [From, To] of the transition (reverses on the way out). */
+	float StageAmount(float From, float To) const;
+
+	/** true while any part of the graphic should be drawn. */
+	bool IsShowing() const { return Progress > 0.f; }
+
 	/** Trims In to MaxLen characters. Returns true if it trimmed (the caller logs its own warning). */
 	static bool TrimToLength(const FString& In, int32 MaxLen, FString& Out);
 
@@ -198,7 +212,6 @@ private:
 	void StartTransition(float Target);
 	bool TickTransition(float DeltaSeconds);
 	void ApplyTransition();
-	bool IsShowing() const { return Progress > 0.f; }
 
 	UPROPERTY(Transient)
 	TObjectPtr<UStaticMesh> CubeMesh;
