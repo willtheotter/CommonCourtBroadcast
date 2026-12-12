@@ -186,7 +186,7 @@ Start a screen recording of the viewport, then:
 scripts/demo.sh
 ```
 
-After a 3-second countdown (`COUNTDOWN=0` to skip), in about 77 seconds:
+After a 3-second countdown (`COUNTDOWN=0` to skip), in about 2 minutes:
 
 | Time | On screen |
 |---|---|
@@ -203,8 +203,10 @@ After a 3-second countdown (`COUNTDOWN=0` to skip), in about 77 seconds:
 | 53–57 s | Shot chart off, ticker off |
 | 57 s | Rams 54, Chiefs 51 from Q4 2:55 at 20x: football bug, QB duel or pass chart, Conley's and Everett's TD lower thirds (REPLAY), then FINAL and the ground-truth check |
 | 75–77 s | Football graphics off |
+| 78 s | 2024 World Series Game 1 from the bottom of the 10th at 20x: baseball bug pitch by pitch, the pitch card (Smith, Lux, Edman, Ohtani, the intentional walk to Betts), then Freeman's first pitch: HOME RUN, FINAL/10 LAD 6 NYY 3, "WALK-OFF GRAND SLAM" lower third (REPLAY), the spray chart with the slam outlined, and the ground-truth check |
+| 122–124 s | Baseball graphics off |
 
-It stops at the first refused call, and runs the Kobe and Rams–Chiefs dry runs before anything goes on air.
+It stops at the first refused call, and runs the Kobe, Rams–Chiefs and World Series dry runs before anything goes on air.
 
 ## Data
 
