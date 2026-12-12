@@ -8,6 +8,8 @@
     scripts/rams_chiefs.py bug --final            # ...final
     scripts/rams_chiefs.py pass --qb mahomes --upto 3:07:15   # UpdatePassChart: his attempts up to that play
     scripts/rams_chiefs.py pass --qb goff --final             # ...all of them, totals from the ground truth
+    scripts/rams_chiefs.py duel --upto 3:11:01                # UpdateQBDuel: both QBs' lines up to that play
+    scripts/rams_chiefs.py duel --final                       # ...final, from the ground truth
 
 Team names are the data's codes mapped to on-air codes by data/onair_codes.json (LA -> LAR; KC stays KC); the
 data itself is unchanged. Stripe colours are left empty (neutral), since the data has none. Every state carries Tag "REPLAY": this is a replay of a past game.
@@ -121,6 +123,48 @@ def pass_state(t, qb, upto=None, final=False):
     return s
 
 
+def qb_line(t, passer, upto=None):
+    """Passing line (as the pass chart counts it) and rushing TDs, up to and including play index upto."""
+    att = [x for _, x in attempts(t, passer, upto)]
+    rush_td = sum(1 for i, p in enumerate(t["plays"]) if (upto is None or i <= upto)
+                  and p.get("rush") and p["rush"]["rusher"] == passer and p["rush"]["touchdown"])
+    return {"CmpAtt": f"{sum(x['complete'] for x in att)}-{len(att)}",
+            "Yards": sum(x["yards"] for x in att if x["complete"]),
+            "TD": sum(x["touchdown"] for x in att if x["complete"]),
+            "INT": sum(x["interception"] for x in att), "RushTD": rush_td}
+
+
+def rush_note(n):
+    return f"+{n} RUSH TD" if n else ""
+
+
+def duel_state(t, upto=None, final=False):
+    """Away QB (Mahomes, KC) on the left, home QB (Goff, LAR) on the right."""
+    s = {}
+    truth = None
+    if final:
+        sys.path.insert(0, HERE)
+        sys.dont_write_bytecode = True
+        import verify_rams_chiefs
+        truth = verify_rams_chiefs.TRUTH
+    for side, qb in (("Away", "mahomes"), ("Home", "goff")):
+        passer = PASSERS[qb]
+        line = qb_line(t, passer, upto)
+        if truth:
+            q = truth["qb"][passer]
+            line.update(CmpAtt=f"{q['cmp']}-{q['att']}", Yards=q["yds"], TD=q["td"])
+            if q["int"] is not None:
+                line["INT"] = q["int"]
+            if passer == "Jared Goff":
+                line["RushTD"] = truth["goff_rush_td"]
+        team = next((t["plays"][i]["posteam"] for i, _ in attempts(t, passer)), "")
+        s.update({f"{side}Passer": passer, f"{side}Team": on_air(team), f"{side}CmpAtt": line["CmpAtt"],
+                  f"{side}Yards": line["Yards"], f"{side}TD": line["TD"], f"{side}INT": line["INT"],
+                  f"{side}Note": rush_note(line["RushTD"])})
+    s["Credit"] = t["source"]["credit"]
+    return s
+
+
 def find(t, at):
     q, mm, ss = at.split(":")
     for i, p in enumerate(t["plays"]):
@@ -131,10 +175,18 @@ def find(t, at):
 
 def main():
     a = sys.argv[1:]
-    if len(a) < 2 or a[0] not in ("bug", "pass"):
+    if len(a) < 2 or a[0] not in ("bug", "pass", "duel"):
         sys.exit(__doc__)
     t = load()
     plays = t["plays"]
+    if a[0] == "duel":
+        if a[1] == "--final":
+            print(json.dumps(duel_state(t, final=True)))
+        elif a[1] == "--upto" and len(a) > 2:
+            print(json.dumps(duel_state(t, upto=find(t, a[2]))))
+        else:
+            sys.exit(__doc__)
+        return
     if a[0] == "pass":
         if len(a) < 4 or a[1] != "--qb" or a[2] not in PASSERS or a[3] not in ("--upto", "--final"):
             sys.exit(__doc__)
