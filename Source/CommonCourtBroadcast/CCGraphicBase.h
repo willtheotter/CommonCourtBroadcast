@@ -1,0 +1,217 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Containers/Ticker.h"
+#include "GameFramework/Actor.h"
+#include "CCGraphicBase.generated.h"
+
+struct FCCPalette;
+class UFont;
+class UMaterialInstanceDynamic;
+class UMaterialInterface;
+class USceneComponent;
+class UStaticMesh;
+class UStaticMeshComponent;
+class UTextRenderComponent;
+
+DECLARE_LOG_CATEGORY_EXTERN(LogCCGraphics, Log, All);
+
+UENUM(BlueprintType)
+enum class ECCTransitionStyle : uint8
+{
+	/** Grows from its anchored edge while sliding in by SlideDistance. */
+	WipeAndSlide,
+	/** Grows from its anchored edge in place. */
+	Wipe,
+	/** On and off instantly. */
+	Cut,
+};
+
+UENUM(BlueprintType)
+enum class ECCTransitionDirection : uint8
+{
+	/** Enters upwards, anchored at the bottom edge (score bug, ticker). */
+	Up,
+	/** Enters rightwards from the left, anchored at the left edge (lower third). */
+	FromLeft,
+};
+
+/**
+ * Base for every CC broadcast graphic: shared look (palette, font, materials), the DATA DELAYED
+ * hold-last-values rule, and TakeIn/TakeOut transitions.
+ *
+ * Coordinates: subclasses lay out in "pixels" (1 px = 1 Unreal unit at actor scale 1), origin at the
+ * graphic's top-left, x right, y down, via ToLocal/PlaceBox/PlaceText. The actor origin is the graphic's
+ * centre and it faces +X. Every visible component hangs off Content, which the transition moves and scales.
+ *
+ * Subclass contract:
+ *  - GetGraphicSize(): width/height in px.
+ *  - CommitLatestToShown(): copy the latest received values to what is drawn.
+ *  - ApplyLook(), ApplyLayout(), RefreshContent(): colours/materials, positions, text.
+ *  - The atomic Update function stores the latest values, then calls CommitLatestToShown() only
+ *    when !bDataDelayed, then RefreshContent().
+ */
+UCLASS(Abstract)
+class COMMONCOURTBROADCAST_API ACCGraphicBase : public AActor
+{
+	GENERATED_BODY()
+
+public:
+	ACCGraphicBase();
+
+	virtual void OnConstruction(const FTransform& Transform) override;
+	virtual void BeginDestroy() override;
+
+	/** true: hold everything on screen and show the delayed treatment; updates are stored, not shown. false: show the latest values. */
+	UFUNCTION(BlueprintCallable, CallInEditor, Category = "Graphic")
+	void SetDataDelayed(bool bDelayed);
+
+	/** TAKE: animate the graphic on air (TransitionSeconds). Safe to call while it is animating out. */
+	UFUNCTION(BlueprintCallable, CallInEditor, Category = "Graphic")
+	void TakeIn();
+
+	/** CLEAR: animate the graphic off air. Values are kept, so it can be updated off air and taken again. */
+	UFUNCTION(BlueprintCallable, CallInEditor, Category = "Graphic")
+	void TakeOut();
+
+	/** Re-applies look, layout and text (Project Settings changes call this on every graphic). */
+	void RefreshGraphic();
+
+	// ---------- Components ----------
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Graphic|Components")
+	TObjectPtr<USceneComponent> Root;
+
+	/** Parent of every visible part; the transition moves and scales this. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Graphic|Components")
+	TObjectPtr<USceneComponent> Content;
+
+	// ---------- Air ----------
+
+	/** On air now. Ticking this in Details cuts on/off without animation; TakeIn/TakeOut animate. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Graphic|Transition")
+	bool bOnAir = true;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Graphic|Transition", meta = (ClampMin = "0", UIMax = "2", Units = "s"))
+	float TransitionSeconds = 0.4f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Graphic|Transition")
+	ECCTransitionStyle TransitionStyle = ECCTransitionStyle::WipeAndSlide;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Graphic|Transition")
+	ECCTransitionDirection TransitionDirection = ECCTransitionDirection::Up;
+
+	/** How far (px) WipeAndSlide travels. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Graphic|Transition", meta = (ClampMin = "0"))
+	float SlideDistance = 40.f;
+
+	// ---------- Layout shared by all graphics (px) ----------
+
+	/** Vertical nudge for all text (px, + = down), to correct for a font's baseline. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Graphic|Layout")
+	float TextVerticalOffset = 0.f;
+
+	/** Distance along X between layers (plate -> blocks -> text), to avoid z-fighting. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Graphic|Layout", meta = (ClampMin = "0.01"))
+	float LayerSpacing = 0.5f;
+
+	/** Thickness of the shape slabs along X. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Graphic|Layout", meta = (ClampMin = "0.01"))
+	float ShapeThickness = 0.1f;
+
+	// ---------- Look ----------
+
+	/** Font for this graphic. Empty = Project Settings > Common Court Graphics > Default Font. Must be Offline. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Graphic|Look")
+	TObjectPtr<UFont> Font;
+
+	/** Unlit shape material for this graphic. Empty = Project Settings default, then the engine's lit BasicShapeMaterial. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Graphic|Look")
+	TObjectPtr<UMaterialInterface> ShapeMaterial;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Graphic|Look")
+	FName ColorParameterName = TEXT("Color");
+
+	/** Material for all text. Default: engine UnlitText (unlit, uses the text colour). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Graphic|Look")
+	TObjectPtr<UMaterialInterface> TextMaterial;
+
+	/**
+	 * Text colour reaches the material as a raw vertex colour. When true, the sRGB hex is converted to
+	 * linear first so it matches the shapes. Turn off if text looks too dark.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Graphic|Look", AdvancedDisplay)
+	bool bLinearizeTextColors = true;
+
+	// ---------- Data ----------
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Graphic|Data")
+	FString DelayedText = TEXT("DATA DELAYED");
+
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "Graphic|Data")
+	bool bDataDelayed = false;
+
+protected:
+	// ---------- Subclass hooks ----------
+
+	virtual FVector2D GetGraphicSize() const { return FVector2D(100.f, 100.f); }
+	virtual void CommitLatestToShown() {}
+	virtual void ApplyLook() {}
+	virtual void ApplyLayout() {}
+	virtual void RefreshContent() {}
+
+	// ---------- Helpers ----------
+
+	static const FCCPalette& Palette();
+
+	/** Trims In to MaxLen characters. Returns true if it trimmed (the caller logs its own warning). */
+	static bool TrimToLength(const FString& In, int32 MaxLen, FString& Out);
+
+	/** For constructors: a cube slab / a text component under Content. */
+	UStaticMeshComponent* MakeBox(const TCHAR* Name);
+	UTextRenderComponent* MakeText(const TCHAR* Name);
+
+	FVector ToLocal(float X, float Y, int32 Layer) const;
+	void PlaceBox(UStaticMeshComponent* Box, float X, float Y, float W, float H, int32 Layer) const;
+	void PlaceText(UTextRenderComponent* Text, float X, float Y, float Size, int32 Layer = 2) const;
+
+	/** Colours Box through a dynamic instance of the resolved shape material. */
+	void ApplyShapeColor(UStaticMeshComponent* Box, TObjectPtr<UMaterialInstanceDynamic>& MID, const FColor& Color);
+
+	/** Font, text material and colour for one text component. */
+	void ApplyTextStyle(UTextRenderComponent* Text, const FColor& Srgb) const;
+
+	FColor ToTextColor(const FColor& Srgb) const;
+
+	/** Instance value, else Project Settings, else engine fallback (set by ResolveLook). */
+	UPROPERTY(Transient)
+	TObjectPtr<UFont> ResolvedFont;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UMaterialInterface> ResolvedShapeMaterial;
+
+	/** true once something has been copied to the shown values. */
+	bool bHasShown = false;
+
+private:
+	void ResolveLook();
+	void StartTransition(float Target);
+	bool TickTransition(float DeltaSeconds);
+	void ApplyTransition();
+	bool IsShowing() const { return Progress > 0.f; }
+
+	UPROPERTY(Transient)
+	TObjectPtr<UStaticMesh> CubeMesh;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UMaterialInterface> FallbackShapeMaterial;
+
+	/** 0 = off air, 1 = fully on; eased when applied. */
+	float Progress = 1.f;
+	float TargetProgress = 1.f;
+	bool bContentVisible = true;
+	FTSTicker::FDelegateHandle TransitionTicker;
+
+	bool bWarnedFallbackMaterial = false;
+	bool bWarnedRuntimeFont = false;
+};

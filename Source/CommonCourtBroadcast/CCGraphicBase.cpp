@@ -1,0 +1,349 @@
+#include "CCGraphicBase.h"
+
+#include "CCGraphicsSettings.h"
+#include "Components/SceneComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Components/TextRenderComponent.h"
+#include "Engine/Font.h"
+#include "Engine/StaticMesh.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialInterface.h"
+#include "UObject/ConstructorHelpers.h"
+
+DEFINE_LOG_CATEGORY(LogCCGraphics);
+
+namespace CCGraphic
+{
+	// Engine basic cube: 100 x 100 x 100 units, pivot at its centre.
+	constexpr float CubeSize = 100.f;
+
+	// Never scale to exactly zero (degenerate transforms); the content is hidden at zero anyway.
+	constexpr float MinScale = 0.001f;
+}
+
+ACCGraphicBase::ACCGraphicBase()
+{
+	// Transitions run on the core ticker, which also runs in the editor world (no actor tick needed).
+	PrimaryActorTick.bCanEverTick = false;
+
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeFinder(TEXT("/Engine/BasicShapes/Cube.Cube"));
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> FallbackFinder(TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> UnlitTextFinder(TEXT("/Engine/EngineMaterials/UnlitText.UnlitText"));
+
+	CubeMesh = CubeFinder.Object;
+	FallbackShapeMaterial = FallbackFinder.Object;
+	TextMaterial = UnlitTextFinder.Object;
+
+	Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+	RootComponent = Root;
+
+	Content = CreateDefaultSubobject<USceneComponent>(TEXT("Content"));
+	Content->SetupAttachment(Root);
+}
+
+UStaticMeshComponent* ACCGraphicBase::MakeBox(const TCHAR* Name)
+{
+	UStaticMeshComponent* Box = CreateDefaultSubobject<UStaticMeshComponent>(Name);
+	Box->SetupAttachment(Content);
+	Box->SetStaticMesh(CubeMesh);
+	Box->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Box->SetGenerateOverlapEvents(false);
+	Box->SetCastShadow(false);
+	Box->bReceivesDecals = false;
+	return Box;
+}
+
+UTextRenderComponent* ACCGraphicBase::MakeText(const TCHAR* Name)
+{
+	UTextRenderComponent* Text = CreateDefaultSubobject<UTextRenderComponent>(Name);
+	Text->SetupAttachment(Content);
+	Text->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Text->SetCastShadow(false);
+	return Text;
+}
+
+void ACCGraphicBase::OnConstruction(const FTransform& Transform)
+{
+	Super::OnConstruction(Transform);
+
+	if (!bHasShown)
+	{
+		CommitLatestToShown();
+		bHasShown = true;
+	}
+
+	RefreshGraphic();
+}
+
+void ACCGraphicBase::BeginDestroy()
+{
+	if (TransitionTicker.IsValid())
+	{
+		FTSTicker::RemoveTicker(TransitionTicker);
+		TransitionTicker.Reset();
+	}
+	Super::BeginDestroy();
+}
+
+void ACCGraphicBase::RefreshGraphic()
+{
+	if (!Content)
+	{
+		return;
+	}
+
+	// Outside a transition, what is drawn follows bOnAir (so ticking it in Details cuts on or off).
+	if (!TransitionTicker.IsValid())
+	{
+		Progress = TargetProgress = bOnAir ? 1.f : 0.f;
+	}
+
+	ResolveLook();
+	ApplyLook();
+	ApplyLayout();
+	RefreshContent();
+	ApplyTransition();
+}
+
+// ---------------------------------------------------------------------------
+// Data
+
+void ACCGraphicBase::SetDataDelayed(bool bDelayed)
+{
+	bDataDelayed = bDelayed;
+
+	if (!bDataDelayed)
+	{
+		// Show the latest values that arrived during the hold.
+		CommitLatestToShown();
+		bHasShown = true;
+	}
+
+	UE_LOG(LogCCGraphics, Log, TEXT("%s: SetDataDelayed(%s)"), *GetName(), bDataDelayed ? TEXT("true") : TEXT("false"));
+	RefreshContent();
+}
+
+bool ACCGraphicBase::TrimToLength(const FString& In, int32 MaxLen, FString& Out)
+{
+	MaxLen = FMath::Max(1, MaxLen);
+	if (In.Len() <= MaxLen)
+	{
+		Out = In;
+		return false;
+	}
+	Out = In.Left(MaxLen);
+	return true;
+}
+
+// ---------------------------------------------------------------------------
+// Transitions
+
+void ACCGraphicBase::TakeIn()
+{
+	UE_LOG(LogCCGraphics, Log, TEXT("%s: TakeIn"), *GetName());
+	bOnAir = true;
+	StartTransition(1.f);
+}
+
+void ACCGraphicBase::TakeOut()
+{
+	UE_LOG(LogCCGraphics, Log, TEXT("%s: TakeOut"), *GetName());
+	bOnAir = false;
+	StartTransition(0.f);
+}
+
+void ACCGraphicBase::StartTransition(float Target)
+{
+	TargetProgress = Target;
+
+	if (TransitionStyle == ECCTransitionStyle::Cut || TransitionSeconds <= 0.f || FMath::IsNearlyEqual(Progress, Target))
+	{
+		if (TransitionTicker.IsValid())
+		{
+			FTSTicker::RemoveTicker(TransitionTicker);
+			TransitionTicker.Reset();
+		}
+		Progress = Target;
+		ApplyTransition();
+		return;
+	}
+
+	// Reverses smoothly from wherever a running transition is.
+	if (!TransitionTicker.IsValid())
+	{
+		TransitionTicker = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateUObject(this, &ACCGraphicBase::TickTransition));
+	}
+}
+
+bool ACCGraphicBase::TickTransition(float DeltaSeconds)
+{
+	// A hitch (or a backgrounded editor) resumes smoothly instead of jumping to the end.
+	const float Step = FMath::Min(DeltaSeconds, 0.1f) / FMath::Max(TransitionSeconds, KINDA_SMALL_NUMBER);
+	Progress = TargetProgress > Progress ? FMath::Min(TargetProgress, Progress + Step) : FMath::Max(TargetProgress, Progress - Step);
+	ApplyTransition();
+
+	if (Progress == TargetProgress)
+	{
+		TransitionTicker.Reset();
+		UE_LOG(LogCCGraphics, Log, TEXT("%s: %s"), *GetName(), Progress > 0.f ? TEXT("on air") : TEXT("off air"));
+		return false; // removes the ticker
+	}
+	return true;
+}
+
+void ACCGraphicBase::ApplyTransition()
+{
+	if (!Content)
+	{
+		return;
+	}
+
+	const bool bShow = IsShowing();
+	if (bShow != bContentVisible)
+	{
+		Content->SetVisibility(bShow, /*bPropagateToChildren*/ true);
+		bContentVisible = bShow;
+		if (bShow)
+		{
+			// Propagation made every part visible; the layout hides the ones with zero size again.
+			ApplyLayout();
+		}
+	}
+
+	// Ease-out cubic on the way in; the same curve run backwards is ease-in on the way out.
+	const float Amount = 1.f - FMath::Pow(1.f - Progress, 3.f);
+	const float Rest = 1.f - Amount;
+	const float Scale = FMath::Max(Amount, CCGraphic::MinScale);
+	const FVector2D Size = GetGraphicSize();
+	const float Slide = TransitionStyle == ECCTransitionStyle::WipeAndSlide ? SlideDistance : 0.f;
+
+	FVector Location = FVector::ZeroVector;
+	FVector Scale3D = FVector::OneVector;
+
+	if (TransitionStyle != ECCTransitionStyle::Cut)
+	{
+		if (TransitionDirection == ECCTransitionDirection::Up)
+		{
+			// Grow upwards from the bottom edge (local -Z), which starts Slide px lower.
+			Scale3D.Z = Scale;
+			Location.Z = -(Size.Y * 0.5f + Slide) * Rest;
+		}
+		else
+		{
+			// Grow rightwards from the left edge (screen-left is local +Y), which starts Slide px further left.
+			Scale3D.Y = Scale;
+			Location.Y = (Size.X * 0.5f + Slide) * Rest;
+		}
+	}
+
+	Content->SetRelativeLocation(Location);
+	Content->SetRelativeScale3D(Scale3D);
+}
+
+// ---------------------------------------------------------------------------
+// Layout helpers
+
+FVector ACCGraphicBase::ToLocal(float X, float Y, int32 Layer) const
+{
+	// Graphic faces +X, so screen-right is -Y and screen-up is +Z. Origin = graphic centre.
+	const FVector2D Size = GetGraphicSize();
+	return FVector(Layer * LayerSpacing, Size.X * 0.5f - X, Size.Y * 0.5f - Y);
+}
+
+void ACCGraphicBase::PlaceBox(UStaticMeshComponent* Box, float X, float Y, float W, float H, int32 Layer) const
+{
+	const bool bHasSize = W > 0.f && H > 0.f;
+	Box->SetVisibility(bHasSize && IsShowing());
+	if (!bHasSize)
+	{
+		return;
+	}
+
+	Box->SetRelativeLocation(ToLocal(X + W * 0.5f, Y + H * 0.5f, Layer));
+	Box->SetRelativeRotation(FRotator::ZeroRotator);
+	Box->SetRelativeScale3D(FVector(ShapeThickness, W, H) / CCGraphic::CubeSize);
+}
+
+void ACCGraphicBase::PlaceText(UTextRenderComponent* Text, float X, float Y, float Size, int32 Layer) const
+{
+	Text->SetRelativeLocation(ToLocal(X, Y + TextVerticalOffset, Layer));
+	Text->SetRelativeRotation(FRotator::ZeroRotator);
+	Text->SetWorldSize(Size);
+	Text->SetVerticalAlignment(EVRTA_TextCenter);
+}
+
+// ---------------------------------------------------------------------------
+// Look helpers
+
+const FCCPalette& ACCGraphicBase::Palette()
+{
+	return UCCGraphicsSettings::GetPalette();
+}
+
+void ACCGraphicBase::ResolveLook()
+{
+	const UCCGraphicsSettings& Settings = UCCGraphicsSettings::Get();
+
+	ResolvedShapeMaterial = ShapeMaterial ? ShapeMaterial.Get() : Settings.DefaultShapeMaterial.LoadSynchronous();
+	if (ResolvedShapeMaterial)
+	{
+		bWarnedFallbackMaterial = false;
+	}
+	else
+	{
+		ResolvedShapeMaterial = FallbackShapeMaterial;
+		if (!bWarnedFallbackMaterial)
+		{
+			UE_LOG(LogCCGraphics, Warning, TEXT("%s: no Shape Material (here or in Project Settings > Common Court Graphics); using the engine's lit BasicShapeMaterial. Assign an unlit material so lighting cannot change the colours."), *GetName());
+			bWarnedFallbackMaterial = true;
+		}
+	}
+
+	ResolvedFont = Font ? Font.Get() : Settings.DefaultFont.LoadSynchronous();
+	const bool bRuntimeFont = ResolvedFont && ResolvedFont->FontCacheType != EFontCacheType::Offline;
+	if (!bRuntimeFont)
+	{
+		bWarnedRuntimeFont = false;
+	}
+	else if (!bWarnedRuntimeFont)
+	{
+		UE_LOG(LogCCGraphics, Warning, TEXT("%s: Font %s uses Font Cache Type = Runtime; Text Render components only draw Offline fonts, so text will be invisible."), *GetName(), *ResolvedFont->GetName());
+		bWarnedRuntimeFont = true;
+	}
+}
+
+FColor ACCGraphicBase::ToTextColor(const FColor& Srgb) const
+{
+	// FLinearColor(FColor) decodes sRGB to linear; ToFColor(false) stores it without re-encoding.
+	return bLinearizeTextColors ? FLinearColor(Srgb).ToFColor(false) : Srgb;
+}
+
+void ACCGraphicBase::ApplyShapeColor(UStaticMeshComponent* Box, TObjectPtr<UMaterialInstanceDynamic>& MID, const FColor& Color)
+{
+	UMaterialInterface* Parent = ResolvedShapeMaterial;
+	if (!Parent)
+	{
+		return;
+	}
+
+	if (!MID || MID->Parent != Parent)
+	{
+		MID = UMaterialInstanceDynamic::Create(Parent, this);
+	}
+
+	MID->SetVectorParameterValue(ColorParameterName, FLinearColor(Color));
+	Box->SetMaterial(0, MID);
+}
+
+void ACCGraphicBase::ApplyTextStyle(UTextRenderComponent* Text, const FColor& Srgb) const
+{
+	if (ResolvedFont)
+	{
+		Text->SetFont(ResolvedFont);
+	}
+	if (TextMaterial)
+	{
+		Text->SetTextMaterial(TextMaterial);
+	}
+	Text->SetTextRenderColor(ToTextColor(Srgb));
+}

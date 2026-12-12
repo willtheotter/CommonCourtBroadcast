@@ -1,51 +1,36 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "GameFramework/Actor.h"
+#include "CCGraphicBase.h"
 #include "CCScoreBug.generated.h"
 
-class UFont;
 class UMaterialInstanceDynamic;
-class UMaterialInterface;
-class USceneComponent;
 class UStaticMeshComponent;
 class UTextRenderComponent;
 
 /**
- * Broadcast score bug built entirely in code.
- *
- * Coordinates: the graphic is laid out in "pixels" (1 px = 1 Unreal unit at actor scale 1),
- * origin at the plate's top-left, x to the right, y down. The actor origin is the plate centre.
- * The graphic faces +X: view it from in front (+X) looking back along -X.
+ * Broadcast score bug built entirely in code, on ACCGraphicBase (see that class for coordinates,
+ * SetDataDelayed and TakeIn/TakeOut).
  *
  * Data arrives through UpdateScoreBug / SetDataDelayed (Blueprint or Remote Control).
  */
 UCLASS(Blueprintable, meta = (DisplayName = "CC Score Bug"))
-class COMMONCOURTBROADCAST_API ACCScoreBug : public AActor
+class COMMONCOURTBROADCAST_API ACCScoreBug : public ACCGraphicBase
 {
 	GENERATED_BODY()
 
 public:
 	ACCScoreBug();
 
-	virtual void OnConstruction(const FTransform& Transform) override;
-
 	/** Sets all six values in one call. Team names longer than MaxNameLength are trimmed (with a warning in the log). */
 	UFUNCTION(BlueprintCallable, CallInEditor, Category = "ScoreBug")
 	void UpdateScoreBug(const FString& Home, const FString& HomeScore, const FString& Away, const FString& AwayScore, const FString& Clock, const FString& Status);
-
-	/** true: Status shows DelayedText and every other value is held as shown. false: shows the latest values, including the last real status. */
-	UFUNCTION(BlueprintCallable, CallInEditor, Category = "ScoreBug")
-	void SetDataDelayed(bool bDelayed);
 
 	/** Details-panel button: pushes the values in ScoreBug|Data through UpdateScoreBug (functions with parameters get no button). */
 	UFUNCTION(CallInEditor, Category = "ScoreBug")
 	void ApplyDataFromDetails();
 
 	// ---------- Components ----------
-
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ScoreBug|Components")
-	TObjectPtr<USceneComponent> Root;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ScoreBug|Components")
 	TObjectPtr<UStaticMeshComponent> Plate;
@@ -105,18 +90,6 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ScoreBug|Layout", meta = (ClampMin = "0"))
 	float DividerThickness = 2.f;
 
-	/** Vertical nudge for all text (px, + = down), to correct for a font's baseline. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ScoreBug|Layout")
-	float TextVerticalOffset = 0.f;
-
-	/** Distance along X between layers (plate -> blocks -> text), to avoid z-fighting. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ScoreBug|Layout", meta = (ClampMin = "0.01"))
-	float LayerSpacing = 0.5f;
-
-	/** Thickness of the shape slabs along X. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ScoreBug|Layout", meta = (ClampMin = "0.01"))
-	float ShapeThickness = 0.1f;
-
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ScoreBug|Layout", meta = (ClampMin = "1"))
 	float ScoreTextSize = 66.f;
 
@@ -130,6 +103,7 @@ public:
 	float StatusTextSize = 40.f;
 
 	// ---------- Colours (sRGB, as hex) ----------
+	// The score bug keeps its own colours (they predate the shared palette and differ slightly from it).
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ScoreBug|Colors")
 	FColor PlateColor = FColor(0x0E, 0x12, 0x1A);
@@ -149,40 +123,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ScoreBug|Colors")
 	FColor StatusColor = FColor(0xC9, 0xD1, 0xDC);
 
-	/**
-	 * Text colour reaches the material as a raw vertex colour. When true, the sRGB hex is converted to
-	 * linear first so it matches the shapes. Turn off if text looks too dark.
-	 */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ScoreBug|Colors", AdvancedDisplay)
-	bool bLinearizeTextColors = true;
-
-	// ---------- Look ----------
-
-	/** Font for all text. Must be a Font asset with Font Cache Type = Offline; Text Render cannot draw Runtime fonts. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ScoreBug|Look")
-	TObjectPtr<UFont> Font;
-
-	/**
-	 * Unlit parent material for the plate, accent bar, clock block and divider. Needs a Vector Parameter
-	 * named ColorParameterName wired to Emissive Color. Empty = engine BasicShapeMaterial (lit: lighting will change the colours).
-	 */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ScoreBug|Look")
-	TObjectPtr<UMaterialInterface> ShapeMaterial;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ScoreBug|Look")
-	FName ColorParameterName = TEXT("Color");
-
-	/** Material for all text. Default: engine UnlitText (unlit, uses the text colour). */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ScoreBug|Look")
-	TObjectPtr<UMaterialInterface> TextMaterial;
-
 	// ---------- Data ----------
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ScoreBug|Data", meta = (ClampMin = "1"))
 	int32 MaxNameLength = 10;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ScoreBug|Data")
-	FString DelayedText = TEXT("DATA DELAYED");
 
 	/** Latest values received (also editable here; press ApplyDataFromDetails to push them). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ScoreBug|Data")
@@ -203,25 +147,15 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ScoreBug|Data")
 	FString StatusValue = TEXT("1ST");
 
-	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "ScoreBug|Data")
-	bool bDataDelayed = false;
+protected:
+	virtual FVector2D GetGraphicSize() const override { return FVector2D(PlateWidth, PlateHeight); }
+	virtual void CommitLatestToShown() override;
+	virtual void ApplyLook() override;
+	virtual void ApplyLayout() override;
+	virtual void RefreshContent() override;
 
 private:
-	void ApplyLayout();
-	void ApplyLook();
-	void RefreshText();
-	void CopyLatestToShown();
 	FString TrimName(const FString& Name, const TCHAR* Which) const;
-
-	void PlaceBox(UStaticMeshComponent* Box, float X, float Y, float W, float H, int32 Layer) const;
-	void PlaceText(UTextRenderComponent* Text, float X, float Y, float Size) const;
-	FVector ToLocal(float X, float Y, int32 Layer) const;
-
-	void ApplyShapeColor(UStaticMeshComponent* Box, TObjectPtr<UMaterialInstanceDynamic>& MID, UMaterialInterface* Parent, const FColor& Color);
-	FColor ToTextColor(const FColor& Srgb) const;
-
-	UPROPERTY(Transient)
-	TObjectPtr<UMaterialInterface> FallbackShapeMaterial;
 
 	UPROPERTY(Transient)
 	TObjectPtr<UMaterialInstanceDynamic> PlateMID;
@@ -237,7 +171,4 @@ private:
 
 	// What is on screen right now (held while data is delayed).
 	FString ShownHome, ShownHomeScore, ShownAway, ShownAwayScore, ShownClock, ShownStatus;
-	bool bHasShown = false;
-	bool bWarnedFallbackMaterial = false;
-	bool bWarnedRuntimeFont = false;
 };

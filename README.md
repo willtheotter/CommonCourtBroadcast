@@ -1,10 +1,10 @@
 # CommonCourtBroadcast
 
-A broadcast score bug built as a C++ actor in Unreal Engine 5.9 and driven by the Remote Control API.
-The whole graphic (plate, accent bar, clock block, divider and six text fields) is created in code,
-and a single HTTP call updates all six values at once.
+Broadcast graphics built as C++ actors in Unreal Engine 5.9 and driven by the Remote Control API.
+Each graphic is created entirely in code, and a single HTTP call updates all its values at once.
 
-Full details: [docs/SCOREBUG.md](docs/SCOREBUG.md).
+- [docs/GRAPHICS.md](docs/GRAPHICS.md): the shared base (`ACCGraphicBase`): palette and font in one place, DATA DELAYED, TakeIn/TakeOut transitions, and the allowlist.
+- [docs/SCOREBUG.md](docs/SCOREBUG.md): the score bug.
 
 ## Architecture
 
@@ -13,11 +13,13 @@ score data (script / local tool)
    └─ PUT http://127.0.0.1:30010/remote/object/call
         └─ ACCScoreBug in level Main
              ├─ UpdateScoreBug(Home, HomeScore, Away, AwayScore, Clock, Status)
-             └─ SetDataDelayed(bool)  → shows "DATA DELAYED", holds values
+             ├─ SetDataDelayed(bool)  → shows "DATA DELAYED", holds values   (ACCGraphicBase)
+             └─ TakeIn() / TakeOut()  → animated on / off air                  (ACCGraphicBase)
 ```
 
-- `Source/CommonCourtBroadcast/CCScoreBug.*` is the actor. Its layout is recalculated in `OnConstruction` from editable pixel values (800×186 plate), and the shapes and text are unlit.
-- `scripts/rc_scorebug.sh` provides the `describe`, `update` and `delayed on|off` commands.
+- `Source/CommonCourtBroadcast/CCGraphicBase.*` is the shared base and `CCGraphicsSettings.*` the palette (Project Settings → Common Court Graphics).
+- `Source/CommonCourtBroadcast/CCScoreBug.*` is the score bug. Its layout is recalculated in `OnConstruction` from editable pixel values (800×186 plate), and the shapes and text are unlit.
+- `scripts/rc_scorebug.sh` provides the `describe`, `update`, `delayed on|off` and `take in|out` commands.
 - `scripts/test_scorebug.sh` is the end-to-end test.
 - `Config/DefaultRemoteControl.ini` and `Config/DefaultEngine.ini` hold the security settings below.
 
@@ -60,7 +62,7 @@ It then reads the values back over the API, checks the editor log and prints `PA
 ## Security choices
 
 - **Localhost only.** The Remote Control HTTP API (30010), WebSocket (30020) and web app (30000) are bound to `127.0.0.1`. Check with `lsof -nP -iTCP -sTCP:LISTEN | grep -E ':(30000|30010|30020)'`.
-- **Function allowlist.** `/remote/object/call` is allowed only for `ACCScoreBug::UpdateScoreBug` and `ACCScoreBug::SetDataDelayed`, through Custom Allowed Remote Function Calls.
+- **Function allowlist.** `/remote/object/call` is allowed only for the functions listed in [docs/GRAPHICS.md](docs/GRAPHICS.md#remote-control-allowlist), per class, through Custom Allowed Remote Function Calls.
 - **Allow Any Remote Function Call stays off.** The API's allowed origin is `*`, so with it on, any web page in a local browser could call any engine function.
 - **Refused-call test.** Calling a function that isn't allowed, such as `ApplyDataFromDetails`, returns HTTP 400 ("unavailable remotely").
 - **No credentials** are stored in the repo or the scripts. Unreal's own per-user settings under `Saved/` are git-ignored.

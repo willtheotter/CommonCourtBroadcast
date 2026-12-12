@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # Remote Control helpers for the C++ score bug. Talks to 127.0.0.1 only.
-# Uses PUT /remote/object/call on OBJECT_PATH. The two functions must be listed in
+# Uses PUT /remote/object/call on OBJECT_PATH. The functions must be listed in
 # Project Settings > Remote Control > Custom Allowed Remote Function Calls
-# (they are, via Config/DefaultRemoteControl.ini).
+# (see Config/DefaultRemoteControl.ini and docs/GRAPHICS.md).
 #
 #   scripts/rc_scorebug.sh describe                    # check OBJECT_PATH resolves to the actor
 #   scripts/rc_scorebug.sh update HAWKS 42 COMETS 39 "4:32" 2ND
 #   scripts/rc_scorebug.sh delayed on|off
+#   scripts/rc_scorebug.sh take in|out                 # TakeIn / TakeOut (animated)
 set -euo pipefail
 
 # Object path of the CCScoreBug actor in level Main (verify with: describe).
@@ -33,6 +34,9 @@ case "${1:-}" in
   delayed)
     case "${2:-}" in on) v=true ;; off) v=false ;; *) echo "usage: $0 delayed on|off" >&2; exit 2 ;; esac
     call SetDataDelayed "{\"bDelayed\": $v}" ;;
+  take)
+    case "${2:-}" in in) f=TakeIn ;; out) f=TakeOut ;; *) echo "usage: $0 take in|out" >&2; exit 2 ;; esac
+    call "$f" '{}' ;;
   *)
-    sed -n '2,9p' "$0"; exit 2 ;;
+    sed -n '2,10p' "$0"; exit 2 ;;
 esac

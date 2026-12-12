@@ -1,0 +1,68 @@
+# CC graphics: shared base
+
+Every broadcast graphic in this project is a C++ actor derived from `ACCGraphicBase`
+(`Source/CommonCourtBroadcast/CCGraphicBase.*`). The base gives all of them the same look, the same
+DATA DELAYED rule and the same on/off-air transitions. The score bug ([SCOREBUG.md](SCOREBUG.md)) is
+the first graphic built on it.
+
+## What the base provides
+
+| | |
+|---|---|
+| **Palette and look, in one place** | Project Settings → Project → **Common Court Graphics** (`UCCGraphicsSettings`, saved to `Config/DefaultGame.ini`): the palette, Default Font and Default Shape Material. A graphic's own Font / Shape Material, when set, wins over the default. Changing a setting redraws every placed graphic. |
+| **Palette values** | The web app's (`palette.ts`): Panel `#0E121A`, Panel Deep `#06080C`, Edge `#30333A`, Text `#F5F7FA`, Text Dim `#AEB7C4`, Accent `#F2B705`, Neutral Team `#5A6472`, Delayed `#E0A100`, Miss `#C9D1DC`, Ink Dark `#0B0D10`, Ink Light `#FFFFFF`. `CCColor::ReadableOn()` picks dark or light ink by WCAG contrast, as `color.ts` does. |
+| **`SetDataDelayed(bool)`** | `true`: everything on screen is held and the graphic shows its delayed treatment; updates that arrive are stored, not shown. `false`: the latest stored values appear. Logged as `LogCCGraphics: <actor>: SetDataDelayed(...)`. |
+| **`TakeIn()` / `TakeOut()`** | TAKE and CLEAR. Animated on the core ticker, so they play in the editor viewport without Play. Calling one during the other reverses smoothly from where it is. Values are kept off air, so a graphic can be updated off air (PREVIEW) and then taken. Logged as `TakeIn` / `TakeOut`, then `on air` / `off air` when the move finishes. Both have buttons in the Details panel. |
+| **Transition settings** (Details → Graphic → Transition) | `bOnAir` (ticking it cuts on/off without animation), `TransitionSeconds` (default 0.4 s), `TransitionStyle` (`WipeAndSlide` / `Wipe` / `Cut`), `TransitionDirection` (`Up`: grows from the bottom edge; `FromLeft`: grows from the left edge), `SlideDistance` (40 px). Easing is cubic out on the way in and cubic in on the way out, as on the web. |
+
+### Why a wipe, not a fade
+
+The shape material and the engine's UnlitText are opaque, so they can't fade. The transition grows the
+graphic from its anchored edge (and slides it in) instead. A true fade would need translucent versions
+of both materials with an opacity parameter.
+
+## Remote Control allowlist
+
+Unreal matches **Custom Allowed Remote Function Calls** by the object's own class and the function
+name. So inherited functions (`SetDataDelayed`, `TakeIn`, `TakeOut`) are listed for each graphic class,
+with **Allow Child Classes** off. **Allow Any Remote Function Call** stays off.
+
+Current list (all `bAllowChildClasses=False`):
+
+| Class Path | Function Name |
+|---|---|
+| `/Script/CommonCourtBroadcast.CCScoreBug` | `UpdateScoreBug` |
+| `/Script/CommonCourtBroadcast.CCScoreBug` | `SetDataDelayed` |
+| `/Script/CommonCourtBroadcast.CCScoreBug` | `TakeIn` |
+| `/Script/CommonCourtBroadcast.CCScoreBug` | `TakeOut` |
+
+`Config/DefaultRemoteControl.ini` holds the same entries, but your per-user
+`Saved/Config/MacEditor/RemoteControl.ini` overrides it, so add them in the editor:
+
+1. **Edit → Project Settings → Plugins → Remote Control**.
+2. Find **Custom Allowed Remote Function Calls** and press **+** once per new row.
+3. For each row: **Class Path** = `/Script/CommonCourtBroadcast.CCScoreBug` (pick *CCScoreBug* in the class picker), **Function Name** = tick it and type the name, **Allow Child Classes** = unticked.
+4. Check **Allow Any Remote Function Call** is still unticked. Settings save on their own.
+
+## Setting the default look once (optional)
+
+The score bug already has its Font and Shape Material set on the actor. To set them once for every
+new graphic:
+
+1. **Edit → Project Settings → Project → Common Court Graphics**.
+2. **Look → Default Font**: the same Offline, distance-field font the score bug uses.
+3. **Look → Default Shape Material**: `M_CC_Unlit`.
+
+## Writing a new graphic
+
+Derive from `ACCGraphicBase` and:
+
+1. In the constructor, create parts with `MakeBox(...)` / `MakeText(...)` (they attach under `Content`) and set `TransitionDirection`.
+2. Override `GetGraphicSize()`, `ApplyLook()`, `ApplyLayout()` (use `PlaceBox` / `PlaceText`), `CommitLatestToShown()` and `RefreshContent()`.
+3. Write one atomic `UpdateX(...)` UFUNCTION: trim each input with `TrimToLength` and log a warning in the graphic's own log category; store the latest values; then `if (!bDataDelayed) CommitLatestToShown();` and `RefreshContent()`.
+4. Add allowlist rows for `UpdateX`, `SetDataDelayed`, `TakeIn` and `TakeOut` on the new class.
+
+## Known limits
+
+- **The editor throttles in the background.** With *Use Less CPU when in Background* on (Editor Preferences → General → Performance), transitions run slowly while the editor window isn't focused. They still finish in the right state.
+- **No clipping.** Text Render can't be clipped, so a graphic grows into place rather than sliding out from behind a mask.
