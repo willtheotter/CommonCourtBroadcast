@@ -6,9 +6,15 @@
     scripts/rams_chiefs.py bug --after 4:01:56    # ...right after that play (score after it, clock after it)
     scripts/rams_chiefs.py bug --goal-to-go       # ...at the first snap that's goal to go
     scripts/rams_chiefs.py bug --final            # ...final
+    scripts/rams_chiefs.py pass --qb mahomes --upto 3:07:15   # UpdatePassChart: his attempts up to that play
+    scripts/rams_chiefs.py pass --qb goff --final             # ...all of them, totals from the ground truth
 
 Team names are the data's codes mapped to on-air codes by data/onair_codes.json (LA -> LAR; KC stays KC); the
 data itself is unchanged. Stripe colours are left empty (neutral), since the data has none. Every state carries Tag "REPLAY": this is a replay of a past game.
+
+Pass chart: an attempt is a pass play that isn't a sack or a two-point try (as verify_rams_chiefs.py counts).
+Mid-game totals are the running counts of those attempts; --final sends the ground-truth totals instead, so
+the chart's own add-up check is made against numbers from outside the timeline.
 """
 import json
 import os
@@ -18,6 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TIMELINE = os.path.join(HERE, "..", "data", "classics", "rams_chiefs_2018.json")
 CODES = os.path.join(HERE, "..", "data", "onair_codes.json")
 QUARTER = {1: "1ST", 2: "2ND", 3: "3RD", 4: "4TH", 5: "OT"}
+PASSERS = {"mahomes": "Patrick Mahomes", "goff": "Jared Goff"}
 
 
 def load():
@@ -67,6 +74,53 @@ def bug_state(t, i, after=False):
     }
 
 
+def attempts(t, passer, upto=None):
+    """(play index, pass dict) for each official attempt by passer, up to and including play index upto."""
+    out = []
+    for i, p in enumerate(t["plays"]):
+        if upto is not None and i > upto:
+            break
+        x = p.get("pass")
+        if x and x["passer"] == passer and not x["sack"] and not x["two_point"]:
+            out.append((i, x))
+    return out
+
+
+def attempt_text(p, x):
+    """'air|direction|result|yards|seq' for UpdatePassChart."""
+    result = "X" if x["interception"] else "T" if x["complete"] and x["touchdown"] else "C" if x["complete"] else "I"
+    has_loc = x["air_yards"] is not None and x["location"]
+    air = str(x["air_yards"]) if has_loc else ""
+    loc = x["location"] if has_loc else ""
+    return f"{air}|{loc}|{result}|{x['yards'] if x['complete'] else 0}|{p['seq']}"
+
+
+def pass_state(t, qb, upto=None, final=False):
+    passer = PASSERS[qb]
+    att = attempts(t, passer, upto)
+    plays = t["plays"]
+    team = next((plays[i]["posteam"] for i, _ in attempts(t, passer)), "")
+    s = {
+        "Passer": passer, "Team": on_air(team),
+        "Attempts": [attempt_text(plays[i], x) for i, x in att],
+        "Latest": plays[att[-1][0]]["seq"] if att and not final else 0,
+        "CmpAtt": f"{sum(x['complete'] for _, x in att)}-{len(att)}",
+        "Yards": sum(x["yards"] for _, x in att if x["complete"]),
+        "TD": sum(x["touchdown"] for _, x in att if x["complete"]),
+        "INT": sum(x["interception"] for _, x in att),
+        "Credit": t["source"]["credit"],
+    }
+    if final:
+        sys.path.insert(0, HERE)
+        sys.dont_write_bytecode = True
+        import verify_rams_chiefs
+        truth = verify_rams_chiefs.TRUTH["qb"][passer]
+        s.update(CmpAtt=f"{truth['cmp']}-{truth['att']}", Yards=truth["yds"], TD=truth["td"])
+        if truth["int"] is not None:
+            s["INT"] = truth["int"]
+    return s
+
+
 def find(t, at):
     q, mm, ss = at.split(":")
     for i, p in enumerate(t["plays"]):
@@ -77,10 +131,18 @@ def find(t, at):
 
 def main():
     a = sys.argv[1:]
-    if len(a) < 2 or a[0] != "bug":
+    if len(a) < 2 or a[0] not in ("bug", "pass"):
         sys.exit(__doc__)
     t = load()
     plays = t["plays"]
+    if a[0] == "pass":
+        if len(a) < 4 or a[1] != "--qb" or a[2] not in PASSERS or a[3] not in ("--upto", "--final"):
+            sys.exit(__doc__)
+        if a[3] == "--final":
+            print(json.dumps(pass_state(t, a[2], final=True)))
+        else:
+            print(json.dumps(pass_state(t, a[2], upto=find(t, a[4]))))
+        return
     if a[1] == "--kickoff":
         s = bug_state(t, 0)
         s.update(Clock="15:00", Down=0, Distance=0, bGoalToGo=False, Possession="")

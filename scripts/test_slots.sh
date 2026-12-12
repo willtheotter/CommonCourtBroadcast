@@ -21,6 +21,7 @@ GRAPHICS=(
   "CCShotChart|card|1224,86,600,804"
   "CCTicker|ticker|96,966,1728,56"
   "CCFootballBug|bug|96,54,760,110"
+  "CCPassChart|card|1224,86,600,804"
 )
 # obj CLASS: the placed actor's path, or nothing (bash 3.2 on macOS: no associative arrays)
 obj() { local v="OBJ_$1"; echo "${!v:-}"; }
