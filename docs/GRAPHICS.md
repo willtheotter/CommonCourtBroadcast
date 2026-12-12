@@ -3,8 +3,8 @@
 Every broadcast graphic in this project is a C++ actor derived from `ACCGraphicBase`
 (`Source/CommonCourtBroadcast/CCGraphicBase.*`). The base gives all of them the same look, the same
 DATA DELAYED rule and the same on/off-air transitions. The score bug ([SCOREBUG.md](SCOREBUG.md)), the
-lower third ([LOWERTHIRD.md](LOWERTHIRD.md)) the stat card ([STATCARD.md](STATCARD.md)) and the
-shot chart ([SHOTCHART.md](SHOTCHART.md)) are built on it.
+lower third ([LOWERTHIRD.md](LOWERTHIRD.md)) the stat card ([STATCARD.md](STATCARD.md)), the
+shot chart ([SHOTCHART.md](SHOTCHART.md)) and the ticker ([TICKER.md](TICKER.md)) are built on it.
 
 ## What the base provides
 
@@ -49,6 +49,10 @@ Current list (all `bAllowChildClasses=False`):
 | `/Script/CommonCourtBroadcast.CCShotChart` | `SetDataDelayed` |
 | `/Script/CommonCourtBroadcast.CCShotChart` | `TakeIn` |
 | `/Script/CommonCourtBroadcast.CCShotChart` | `TakeOut` |
+| `/Script/CommonCourtBroadcast.CCTicker` | `UpdateTicker` |
+| `/Script/CommonCourtBroadcast.CCTicker` | `SetDataDelayed` |
+| `/Script/CommonCourtBroadcast.CCTicker` | `TakeIn` |
+| `/Script/CommonCourtBroadcast.CCTicker` | `TakeOut` |
 
 `Config/DefaultRemoteControl.ini` holds the same entries, but your per-user
 `Saved/Config/MacEditor/RemoteControl.ini` overrides it, so add them in the editor:

@@ -1,0 +1,492 @@
+#include "CCTicker.h"
+
+#include "CCGraphicsSettings.h"
+#include "Components/StaticMeshComponent.h"
+#include "Components/TextRenderComponent.h"
+#include "Materials/MaterialInstanceDynamic.h"
+
+DEFINE_LOG_CATEGORY_STATIC(LogCCTicker, Log, All);
+
+namespace CCTicker
+{
+	constexpr int32 SeparatorPoolSize = 24;
+
+	// Layers along X, back to front: panel, crawl, the blocks that cover the crawl's ends, label text.
+	constexpr int32 LayerPanel = 0;
+	constexpr int32 LayerCrawl = 2;
+	constexpr int32 LayerCover = 4;
+	constexpr int32 LayerLabel = 5;
+
+	constexpr uint8 KindLeague = 0;
+	constexpr uint8 KindTeam = 1;
+	constexpr uint8 KindStatus = 2;
+
+	// Letter spacing, px, as the web (league 2, status 1, label 3, delayed caption 1.5).
+	constexpr float LeagueSpacing = 2.f;
+	constexpr float StatusSpacing = 1.f;
+
+	constexpr float SeparatorWidth = 2.f;
+	constexpr float SeparatorHeight = 24.f;
+
+	enum EMid { MidPanel, MidLabel, MidCap, MidFirstSeparator };
+}
+
+ACCTicker::ACCTicker()
+{
+	// Web: slide-up, 400 ms, both ways.
+	TransitionStyle = ECCTransitionStyle::WipeAndSlide;
+	TransitionDirection = ECCTransitionDirection::Up;
+	TransitionSeconds = 0.4f;
+
+	Panel = MakeBox(TEXT("Panel"));
+	LabelBlock = MakeBox(TEXT("LabelBlock"));
+	EndCap = MakeBox(TEXT("EndCap"));
+	LabelText = MakeText(TEXT("Label"));
+	DelayedCaption = MakeText(TEXT("DelayedCaption"));
+	Measure = MakeText(TEXT("Measure"));
+
+	for (int32 Index = 0; Index < GlyphPoolSize; ++Index)
+	{
+		Glyphs.Add(MakeText(*FString::Printf(TEXT("Glyph%d"), Index)));
+	}
+	for (int32 Index = 0; Index < CCTicker::SeparatorPoolSize; ++Index)
+	{
+		Separators.Add(MakeBox(*FString::Printf(TEXT("Separator%d"), Index)));
+	}
+}
+
+// ---------------------------------------------------------------------------
+// Data
+
+TArray<TArray<FString>> ACCTicker::ParseItems(const TArray<FString>& In, bool bLog) const
+{
+	TArray<TArray<FString>> Out;
+	int32 Extra = 0;
+	for (int32 Index = 0; Index < In.Num(); ++Index)
+	{
+		const FString Item = In[Index].TrimStartAndEnd();
+		auto Drop = [&](const TCHAR* Why)
+		{
+			if (bLog)
+			{
+				UE_LOG(LogCCTicker, Warning, TEXT("Item %d \"%s\" %s; dropped (scores are never cut or guessed)."), Index + 1, *Item, Why);
+			}
+		};
+
+		TArray<FString> Parts;
+		Item.ParseIntoArray(Parts, TEXT("|"), /*bCullEmpty*/ false);
+		if (Parts.Num() != 4)
+		{
+			Drop(TEXT("is not LEAGUE|away|home|status"));
+			continue;
+		}
+		for (FString& Part : Parts)
+		{
+			Part.TrimStartAndEndInline();
+		}
+		if (Parts[0].IsEmpty() || Parts[1].IsEmpty() || Parts[2].IsEmpty())
+		{
+			Drop(TEXT("has an empty league or team"));
+			continue;
+		}
+		if (Item.Len() > MaxItemLength)
+		{
+			Drop(*FString::Printf(TEXT("is %d characters, over %d"), Item.Len(), MaxItemLength));
+			continue;
+		}
+		if (Out.Num() == MaxItems)
+		{
+			++Extra;
+			continue;
+		}
+		Out.Add(MoveTemp(Parts));
+	}
+	if (bLog && Extra > 0)
+	{
+		UE_LOG(LogCCTicker, Warning, TEXT("%d more item(s) sent than fit; only the first %d crawl."), Extra, MaxItems);
+	}
+	return Out;
+}
+
+void ACCTicker::UpdateTicker(const FString& Label, const TArray<FString>& Items)
+{
+	const FString CleanLabel = Label.TrimStartAndEnd();
+	if (CleanLabel.IsEmpty())
+	{
+		UE_LOG(LogCCTicker, Warning, TEXT("UpdateTicker refused: Label is empty; keeping the current values."));
+		return;
+	}
+
+	const TArray<TArray<FString>> Parsed = ParseItems(Items, /*bLog*/ true);
+	if (Parsed.IsEmpty())
+	{
+		UE_LOG(LogCCTicker, Warning, TEXT("UpdateTicker refused: none of the %d item(s) is usable; keeping the current values."), Items.Num());
+		return;
+	}
+
+	FString Trimmed;
+	if (TrimToLength(CleanLabel, MaxLabelLength, Trimmed))
+	{
+		Trimmed.TrimEndInline();
+		UE_LOG(LogCCTicker, Warning, TEXT("Label \"%s\" is %d characters; trimmed to \"%s\" (MaxLabelLength = %d)."),
+			*CleanLabel, CleanLabel.Len(), *Trimmed, FMath::Max(1, MaxLabelLength));
+	}
+	LabelValue = Trimmed;
+
+	ItemsValue.Reset();
+	for (const TArray<FString>& Parts : Parsed)
+	{
+		ItemsValue.Add(FString::Join(Parts, TEXT("|")));
+	}
+
+	if (bDataDelayed)
+	{
+		UE_LOG(LogCCTicker, Log, TEXT("UpdateTicker received while data is delayed: holding the shown values until SetDataDelayed(false)."));
+	}
+	else
+	{
+		CommitLatestToShown();
+	}
+
+	RefreshContent();
+}
+
+void ACCTicker::ApplyDataFromDetails()
+{
+	UpdateTicker(LabelValue, ItemsValue);
+}
+
+void ACCTicker::CommitLatestToShown()
+{
+	ShownLabel = LabelValue.TrimStartAndEnd().Left(FMath::Max(1, MaxLabelLength));
+	ShownItems.Reset();
+	for (const TArray<FString>& Parts : ParseItems(ItemsValue, /*bLog*/ false))
+	{
+		ShownItems.Add(FString::Join(Parts, TEXT("|")));
+	}
+	bHasShown = true;
+}
+
+// ---------------------------------------------------------------------------
+// The run: every letter of one pass through the items, at its place
+
+float ACCTicker::MeasureAdvance(const FString& Char, float Size, float Spacing)
+{
+	const FString Key = FString::Printf(TEXT("%s|%.2f"), *Char, Size);
+	float Width;
+	if (const float* Found = AdvanceCache.Find(Key))
+	{
+		Width = *Found;
+	}
+	else
+	{
+		Measure->SetWorldSize(Size);
+		Measure->SetXScale(1.f);
+		Measure->SetHorizSpacingAdjust(0.f);
+		if (Char == TEXT(" "))
+		{
+			// A lone space measures as nothing: take it from "x x" minus "xx".
+			Measure->SetText(FText::FromString(TEXT("x x")));
+			const float WithSpace = TextWidth(Measure);
+			Measure->SetText(FText::FromString(TEXT("xx")));
+			Width = WithSpace - TextWidth(Measure);
+		}
+		else
+		{
+			Measure->SetText(FText::FromString(Char));
+			Width = TextWidth(Measure);
+		}
+		Measure->SetText(FText::GetEmpty());
+		AdvanceCache.Add(Key, Width);
+	}
+	return Width + Spacing;
+}
+
+void ACCTicker::RebuildRun()
+{
+	using namespace CCTicker;
+
+	Run.Reset();
+	SeparatorX.Reset();
+	float X = 0.f;
+	float Widest = 0.f;
+
+	auto AddPart = [&](const FString& Text, float Size, float Spacing, uint8 Kind)
+	{
+		for (int32 Index = 0; Index < Text.Len(); ++Index)
+		{
+			const FString Char = Text.Mid(Index, 1);
+			const float Advance = MeasureAdvance(Char, Size, Spacing);
+			if (Char != TEXT(" "))
+			{
+				FCCTickerGlyph& Glyph = Run.AddDefaulted_GetRef();
+				Glyph.Char = Char;
+				Glyph.X = X;
+				Glyph.Width = Advance;
+				Glyph.Size = Size;
+				Glyph.Kind = Kind;
+				Widest = FMath::Max(Widest, Advance);
+			}
+			X += Advance;
+		}
+	};
+
+	FString PreviousLeague;
+	for (int32 Index = 0; Index < ShownItems.Num(); ++Index)
+	{
+		TArray<FString> Parts;
+		ShownItems[Index].ParseIntoArray(Parts, TEXT("|"), /*bCullEmpty*/ false);
+		if (Parts.Num() != 4)
+		{
+			continue;
+		}
+		X += ItemPadding;
+		// The league tag only where it changes (the first item always has one).
+		if (Index == 0 || Parts[0] != PreviousLeague)
+		{
+			AddPart(Parts[0], LeagueTextSize, LeagueSpacing, KindLeague);
+			X += PartGap;
+		}
+		PreviousLeague = Parts[0];
+		AddPart(Parts[1], TeamTextSize, 0.f, KindTeam);
+		X += PartGap;
+		AddPart(Parts[2], TeamTextSize, 0.f, KindTeam);
+		X += PartGap;
+		if (!Parts[3].IsEmpty())
+		{
+			AddPart(Parts[3], StatusTextSize, StatusSpacing, KindStatus);
+			X += PartGap;
+		}
+		X += SeparatorMargin;
+		SeparatorX.Add(X);
+		X += SeparatorWidth;
+	}
+
+	LoopWidth = X;
+	// The right cap hides letters entering the window, so it must be as wide as the widest letter.
+	RightCapWidth = FMath::CeilToFloat(FMath::Max(Widest, 8.f)) + 4.f;
+	// Keep the position: an update never sends the crawl back to the start.
+	CrawlOffset = LoopWidth > 0.f ? FMath::Fmod(CrawlOffset, LoopWidth) : 0.f;
+	SlotKeys.Init(FString(), GlyphPoolSize);
+	bWarnedPool = false;
+}
+
+FColor ACCTicker::GlyphColor(uint8 Kind) const
+{
+	const FCCPalette& P = Palette();
+	switch (Kind)
+	{
+	case CCTicker::KindLeague:
+		return P.Accent;
+	case CCTicker::KindTeam:
+		return P.Text;
+	default:
+		if (!bDataDelayed)
+		{
+			return P.TextDim;
+		}
+		// Dimmed toward the panel, the web's 60% opacity.
+		const FLinearColor Dim = FMath::Lerp(FLinearColor::FromSRGBColor(P.TextDim), FLinearColor::FromSRGBColor(P.Panel), DelayedDim);
+		return Dim.ToFColorSRGB();
+	}
+}
+
+// ---------------------------------------------------------------------------
+// Look and layout
+
+void ACCTicker::ApplyLook()
+{
+	using namespace CCTicker;
+	const FCCPalette& P = Palette();
+
+	MIDs.SetNum(MidFirstSeparator + SeparatorPoolSize);
+	ApplyShapeColor(Panel, MIDs[MidPanel], P.Panel);
+	ApplyShapeColor(LabelBlock, MIDs[MidLabel], P.Accent);
+	ApplyShapeColor(EndCap, MIDs[MidCap], P.Panel);
+	for (int32 Index = 0; Index < Separators.Num(); ++Index)
+	{
+		ApplyShapeColor(Separators[Index], MIDs[MidFirstSeparator + Index], P.Edge);
+	}
+
+	// Label ink: dark on the accent unless the accent is dark (the web uses #0B0D10).
+	const FColor Ink = CCColor::ReadableOn(P.Accent);
+	ApplyTextStyle(LabelText, Ink);
+	ApplyTextStyle(DelayedCaption, Ink);
+	LabelText->SetHorizSpacingAdjust(3.f);
+	DelayedCaption->SetHorizSpacingAdjust(1.5f);
+	ApplyTextStyle(Measure, P.Text);
+	Measure->SetVisibility(false);
+
+	// Font or colours may have changed: measure and dress every letter again.
+	AdvanceCache.Reset();
+	for (UTextRenderComponent* Glyph : Glyphs)
+	{
+		ApplyTextStyle(Glyph, P.Text);
+		Glyph->SetHorizontalAlignment(EHTA_Left);
+	}
+	RebuildRun();
+}
+
+void ACCTicker::RefreshContent()
+{
+	LabelText->SetText(FText::FromString(ShownLabel));
+	DelayedCaption->SetText(FText::FromString(DelayedText));
+	RebuildRun();
+	ApplyLayout();
+}
+
+bool ACCTicker::TickAnimation(float DeltaSeconds)
+{
+	if (!IsShowing() || LoopWidth <= 0.f)
+	{
+		return false; // stops; ApplyLayout starts it again when the ticker shows
+	}
+	CrawlOffset += CrawlSpeed * DeltaSeconds;
+	while (CrawlOffset >= LoopWidth)
+	{
+		CrawlOffset -= LoopWidth;
+		++Wraps;
+	}
+	LayoutCrawl();
+	return true;
+}
+
+void ACCTicker::ApplyLayout()
+{
+	using namespace CCTicker;
+
+	const float W = TickerWidth;
+	const float H = TickerHeight;
+	const bool bShow = IsShowing();
+
+	PlaceBox(Panel, 0.f, 0.f, W, H, LayerPanel);
+
+	// Label block: fits the label (and the delayed caption), at least MinLabelWidth.
+	LabelText->SetWorldSize(LabelTextSize);
+	DelayedCaption->SetWorldSize(DelayedTextSize);
+	LabelText->SetXScale(1.f);
+	const float LabelW = FitTextWidth(LabelText, W * 0.3f);
+	const float CaptionW = bDataDelayed ? TextWidth(DelayedCaption) : 0.f;
+	LabelBlockWidth = FMath::Max(MinLabelWidth, FMath::Max(LabelW, CaptionW) + 2.f * LabelPadding);
+	PlaceBox(LabelBlock, 0.f, 0.f, LabelBlockWidth, H, LayerCover);
+
+	const float CentreY = H * 0.5f;
+	const float LabelY = bDataDelayed ? CentreY - DelayedTextSize * 0.6f : CentreY;
+	PlaceText(LabelText, LabelBlockWidth * 0.5f, LabelY, LabelTextSize, LayerLabel);
+	LabelText->SetHorizontalAlignment(EHTA_Center);
+	LabelText->SetVisibility(bShow);
+	PlaceText(DelayedCaption, LabelBlockWidth * 0.5f, LabelY + LabelTextSize * 0.5f + DelayedTextSize * 0.7f, DelayedTextSize, LayerLabel);
+	DelayedCaption->SetHorizontalAlignment(EHTA_Center);
+	DelayedCaption->SetVisibility(bShow && bDataDelayed);
+
+	PlaceBox(EndCap, W - RightCapWidth, 0.f, RightCapWidth, H, LayerCover);
+	Measure->SetVisibility(false);
+
+	LayoutCrawl();
+
+	if (bShow && LoopWidth > 0.f)
+	{
+		StartAnimation();
+	}
+}
+
+void ACCTicker::LayoutCrawl()
+{
+	using namespace CCTicker;
+
+	const float W = TickerWidth;
+	const float CentreY = TickerHeight * 0.5f;
+	const bool bShow = IsShowing();
+	// The crawl window: from the label block's right edge to the ticker's right edge. The label block
+	// covers letters on their way out on the left, the end cap letters on their way in on the right.
+	const float WindowLeft = LabelBlockWidth;
+	const float CapLeft = W - RightCapWidth;
+
+	TBitArray<> Used(false, GlyphPoolSize);
+	int32 Visible = 0;
+	int32 Dropped = 0;
+	float MinX = TNumericLimits<float>::Max();
+	float MaxX = TNumericLimits<float>::Lowest();
+	int32 SeparatorsUsed = 0;
+
+	if (bShow && LoopWidth > 0.f && Run.Num() > 0)
+	{
+		const int32 Copies = FMath::Max(2, FMath::CeilToInt((W - WindowLeft) / LoopWidth) + 1);
+		for (int32 Copy = 0; Copy < Copies; ++Copy)
+		{
+			const float Base = WindowLeft + Copy * LoopWidth - CrawlOffset;
+			for (int32 Index = 0; Index < Run.Num(); ++Index)
+			{
+				const FCCTickerGlyph& G = Run[Index];
+				const float Left = Base + G.X;
+				const float Right = Left + G.Width;
+				// Part of it inside the window, and nothing past the ticker's right edge.
+				if (Right <= WindowLeft || Left >= CapLeft || Right > W)
+				{
+					continue;
+				}
+				// The same letter keeps the same slot while it crosses the window, so its text is set once.
+				const int64 Global = (Wraps + Copy) * int64(Run.Num()) + Index;
+				const int32 Slot = int32(Global % GlyphPoolSize);
+				if (Used[Slot])
+				{
+					++Dropped;
+					continue;
+				}
+				Used[Slot] = true;
+
+				UTextRenderComponent* Glyph = Glyphs[Slot];
+				const FString Key = FString::Printf(TEXT("%s|%.1f|%d|%d"), *G.Char, G.Size, G.Kind, bDataDelayed ? 1 : 0);
+				if (SlotKeys[Slot] != Key)
+				{
+					Glyph->SetText(FText::FromString(G.Char));
+					Glyph->SetWorldSize(G.Size);
+					Glyph->SetTextRenderColor(ToTextColor(GlyphColor(G.Kind)));
+					SlotKeys[Slot] = Key;
+				}
+				Glyph->SetRelativeLocation(ToLocal(Left, CentreY + TextVerticalOffset, LayerCrawl));
+				Glyph->SetRelativeRotation(FRotator::ZeroRotator);
+				Glyph->SetVerticalAlignment(EVRTA_TextCenter);
+				if (!Glyph->IsVisible())
+				{
+					Glyph->SetVisibility(true);
+				}
+				++Visible;
+				MinX = FMath::Min(MinX, Left);
+				MaxX = FMath::Max(MaxX, Right);
+			}
+
+			for (const float SX : SeparatorX)
+			{
+				const float Left = FMath::Max(Base + SX, WindowLeft);
+				const float Right = FMath::Min(Base + SX + SeparatorWidth, W);
+				if (Right > Left && SeparatorsUsed < Separators.Num())
+				{
+					PlaceBox(Separators[SeparatorsUsed++], Left, CentreY - SeparatorHeight * 0.5f, Right - Left, SeparatorHeight, LayerCrawl);
+				}
+			}
+		}
+	}
+
+	for (int32 Slot = 0; Slot < GlyphPoolSize; ++Slot)
+	{
+		if (!Used[Slot] && Glyphs[Slot]->IsVisible())
+		{
+			Glyphs[Slot]->SetVisibility(false);
+		}
+	}
+	for (int32 Index = SeparatorsUsed; Index < Separators.Num(); ++Index)
+	{
+		PlaceBox(Separators[Index], 0.f, 0.f, 0.f, 0.f, LayerCrawl);
+	}
+
+	VisibleGlyphs = Visible;
+	CrawlMinX = Visible > 0 ? MinX : 0.f;
+	CrawlMaxX = Visible > 0 ? MaxX : 0.f;
+	GlyphsDropped = Dropped;
+	if (Dropped > 0 && !bWarnedPool)
+	{
+		bWarnedPool = true;
+		UE_LOG(LogCCTicker, Warning, TEXT("%d letter(s) didn't fit the pool of %d; raise GlyphPoolSize or use smaller text."), Dropped, GlyphPoolSize);
+	}
+}
