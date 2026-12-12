@@ -1,0 +1,133 @@
+# Clean broadcast frame
+
+How level `Main` becomes a clean program output: every graphic unlit, in Barlow Condensed, on a solid black
+background, seen through one 16:9 Cine Camera that frames the web app's 1920×1080 canvas with all graphics
+inside title safe (96 px left/right, 54 px top/bottom).
+
+Everything here is done by hand in the editor, in this order. Do **A** before **B**: until the graphics have an
+unlit material, deleting the lights turns their panels dark.
+
+## A. Unlit material for every graphic
+
+The graphics' text already uses the engine's unlit `UnlitText` material. Their panels, bars and markers
+use the Default Shape Material from Project Settings; with none set they fall back to the engine's **lit**
+`BasicShapeMaterial` (the log says so for each graphic). Make an unlit one:
+
+1. **Content Browser → Add → New Folder** under `Content`, name it `CC`. Open it.
+2. **Add → Material**, name it exactly `M_CC_Unlit`. Double-click it.
+3. Click the big result node. In **Details → Material**: **Material Domain** `Surface`, **Blend Mode** `Opaque`,
+   **Shading Model** `Unlit`.
+4. Right-click the graph → search **Vector Parameter** → add it. In its Details set **Parameter Name** to `Color`
+   (exactly; the graphics set this parameter) and **Default Value** to white.
+5. Drag from its top (RGB) output pin to **Emissive Color** on the result node.
+6. **Save**, close the material editor.
+
+`Config/DefaultGame.ini` already points the Default Shape Material at `/Game/CC/M_CC_Unlit`, so nothing to set in
+Project Settings. To check: **Project Settings → Project → Common Court Graphics → Look → Default Shape Material**
+shows `M_CC_Unlit`. Every graphic redraws with it on the next editor start (or when any setting there changes).
+
+## B. Delete the default scene
+
+In the **Outliner**, select each of these and press **Delete** (if one isn't there, skip it):
+
+| Delete | Why |
+|---|---|
+| `SM_SkySphere` (or `BP_Sky_Sphere`) | sky backdrop |
+| `SkyAtmosphere` | sky colour |
+| `VolumetricCloud` | clouds |
+| `ExponentialHeightFog` | fog in front of the graphics |
+| `DirectionalLight` | sun; nothing unlit needs it |
+| `SkyLight` | ambient light; same |
+| `Floor` (a `StaticMeshActor`) | the template's floor |
+| `PlayerStart` | not used; nothing is played |
+| `CameraActor` | replaced by the Cine Camera below |
+
+**Lighting to keep: none.** Text and shapes are unlit, so they render the same with no lights at all. With the sky,
+atmosphere, clouds and fog gone, the background is solid black.
+
+Keep the five graphics (`CCScoreBug_1`, `CCLowerThird_1`, `CCStatCard_1`, `CCShotChart_1`, `CCTicker_1`) and
+`WorldSettings`/`WorldDataLayers` if listed (those can't be deleted anyway).
+
+The editor may show a "lighting needs to be rebuilt" message; with no lights it doesn't matter, ignore it.
+
+## C. Cine Camera at 16:9, framing the canvas
+
+The graphics sit on the plane Y = 100, facing −Y; the web canvas's centre (960, 540) is world `X -464, Z -393`
+(1 px = 1 unit). A 16:9 DSLR filmback (36 × 20.25 mm) at 50 mm shows exactly 1920 × 1080 units at a distance of
+2666.67, so the canvas fills the frame and the canvas margins are the title-safe margins.
+
+1. **Window → Place Actors**, search **Cine Camera Actor**, drag it into the level. Name it `ProgramCamera`
+   (F2 in the Outliner).
+2. **Details → Transform**: **Location** `X -464, Y -2566.67, Z -393`; **Rotation** `X 0, Y 0, Z 90`; Scale 1.
+3. **Details → Current Camera Settings**:
+   - **Filmback → Filmback Preset**: `16:9 DSLR` (Sensor Width 36, Sensor Height 20.25).
+   - **Lens Settings**: leave. **Current Focal Length**: `50`.
+   - **Focus Settings → Focus Method**: `Disable` (no depth of field).
+   - **Constrain Aspect Ratio**: ticked.
+4. **Details → Post Process** (on the camera, so it travels with it). Tick each box, then set:
+   - **Lens → Exposure**: **Metering Mode** `Manual`, **Exposure Compensation** `0`,
+     **Apply Physical Camera Exposure** unticked.
+   - **Lens → Bloom**: **Intensity** `0`.
+   - **Lens → Image Effects**: **Vignette Intensity** `0`.
+   - **Film Grain**: **Film Grain Intensity** `0`.
+   - **Color Grading → Misc**: **Tone Curve Amount** `0`, **Expand Gamut** `0` (palette colours come out as typed).
+   - **Rendering Features → Motion Blur**: **Amount** `0`.
+5. Look through it: right-click `ProgramCamera` in the Outliner → **Pilot 'ProgramCamera'**. Don't move the view
+   while piloting (that moves the camera). Stop with the eject button at the top-left of the viewport.
+6. Title safe overlay: while piloting, open the viewport options menu (top-left ☰) and tick **Safe Frames**.
+   Unreal's title safe is 90% of the frame, which on 1920×1080 is exactly 96 px left/right and 54 px top/bottom.
+   The graphics should touch, not cross, the inner rectangle: score bug and lower third at the left edge, the
+   ticker at the left, right and bottom edges. If your build has no Safe Frames toggle, skip this: step 2's
+   `test_slots.sh` checks title safe numerically.
+
+Take everything on air to check the framing:
+
+```bash
+scripts/demo.sh
+```
+
+## D. Barlow Condensed as the graphics font
+
+Barlow Condensed is by Jeremy Tribby, under the **SIL Open Font License 1.1**: free to use, embed and bundle;
+it can't be sold on its own. The font files aren't added to this repo; only the Unreal font asset made from them,
+in `Content/CC`, is.
+
+1. Download it from Google Fonts (fonts.google.com/specimen/Barlow+Condensed → **Get font → Download all**).
+   Unzip, and double-click `BarlowCondensed-SemiBold.ttf` → **Install** in Font Book. (The web app's labels use
+   Barlow at weight 600, SemiBold; Condensed fits more on a line.)
+2. Quit and reopen Unreal so it sees the new system font.
+3. In `Content/CC`: **Add → User Interface → Font**, name it exactly `F_BarlowCondensed`. Double-click it.
+4. In the font editor's **Details**:
+   - **Font Cache Type**: `Offline`. (Text Render components can't draw Runtime fonts.)
+   - **Import Options** (now visible):
+     - **Font Name**: `Barlow Condensed SemiBold` (as Font Book shows the full name).
+     - **Height**: `64`.
+     - **Use Distance Field Alpha**: ticked (sharp at any size).
+     - **Distance Field Scale Factor**: `16` (default).
+     - **Enable Antialiasing**: ticked.
+     - **Include ASCII Range**: ticked.
+     - **Chars**: `·–’…` (the lower third uses `·` and `–`; the others are spare).
+     - **Texture Page Width / Max Height**: `1024` / `1024`.
+5. Click **Update** in the font editor toolbar to build the font pages. The preview at the bottom should show
+   Barlow Condensed (narrow letters, flat-sided round letters). If it looks like a plain sans-serif instead, set
+   **Font Name** to `Barlow Condensed`, tick **Enable Bold**, and **Update** again.
+6. **Save**.
+
+`Config/DefaultGame.ini` already sets the Default Font to `/Game/CC/F_BarlowCondensed`. None of the five graphics
+sets its own Font, so all of them use it. Restart the editor once to be sure every graphic redraws with it.
+
+## Save
+
+**File → Save All** (the level, `M_CC_Unlit` and `F_BarlowCondensed`).
+
+## Check
+
+After A–D, with the editor restarted:
+
+- The Output Log at startup has **no** `no Shape Material … using the engine's lit BasicShapeMaterial` warnings and
+  no `Runtime` font warning.
+- Through `ProgramCamera`: black background; panels in the palette colours (score bug panel `#0E121A`, amber
+  `#F2B705`); all text in Barlow Condensed.
+- All five tests still pass (layouts measure their text, so the narrower font only changes widths).
+
+`scripts/preflight.sh` (coming next) checks the material and font settings automatically.

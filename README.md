@@ -3,6 +3,7 @@
 Broadcast graphics built as C++ actors in Unreal Engine 5.9 and driven by the Remote Control API.
 Each graphic is created entirely in code, and a single HTTP call updates all its values at once.
 
+- [docs/FRAME.md](docs/FRAME.md): the clean program frame: unlit material, black background, 16:9 Cine Camera with title safe, Barlow Condensed.
 - [docs/GRAPHICS.md](docs/GRAPHICS.md): the shared base (`ACCGraphicBase`): palette and font in one place, DATA DELAYED, TakeIn/TakeOut transitions, and the allowlist.
 - [docs/SCOREBUG.md](docs/SCOREBUG.md): the score bug.
 - [docs/LOWERTHIRD.md](docs/LOWERTHIRD.md): the lower third (headline, subtitle, tag, accent; sizes to its text; staged take in/out).

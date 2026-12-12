@@ -31,3 +31,8 @@ Plugins/*/Intermediate/
 # OS
 .DS_Store
 Thumbs.db
+
+# Source font files: only the Unreal font asset made from them is kept (docs/FRAME.md)
+Content/**/*.ttf
+Content/**/*.otf
+.DS_Store
