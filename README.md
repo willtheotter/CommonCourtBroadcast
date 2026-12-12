@@ -210,7 +210,7 @@ Start a screen recording of the viewport, then:
 scripts/demo.sh
 ```
 
-After a 3-second countdown (`COUNTDOWN=0` to skip), in about 2 minutes:
+After a 3-second countdown (`COUNTDOWN=0` to skip), in about 2½ minutes:
 
 | Time | On screen |
 |---|---|
@@ -229,8 +229,10 @@ After a 3-second countdown (`COUNTDOWN=0` to skip), in about 2 minutes:
 | 75–77 s | Football graphics off |
 | 78 s | 2024 World Series Game 1 from the bottom of the 10th at 20x: baseball bug pitch by pitch, the pitch card (Smith, Lux, Edman, Ohtani, the intentional walk to Betts), then Freeman's first pitch: HOME RUN, FINAL/10 LAD 6 NYY 3, "WALK-OFF GRAND SLAM" lower third (REPLAY), the spray chart with the slam outlined, and the ground-truth check |
 | 122–124 s | Baseball graphics off |
+| 124 s | 2016 Daytona 500, the last lap at 20x: the leader tower (laps led, Kenseth then Hamlin outlined), "Denny Hamlin / TAKES THE LEAD · LAP 200" lower third (REPLAY), then the official finish on the tower (LEADER, +0.010), the photo finish card (0.010 SECONDS), the tower paging through all 40, and the ground-truth check |
+| 150–152 s | Racing graphics off |
 
-It stops at the first refused call, and runs the Kobe, Rams–Chiefs and World Series dry runs before anything goes on air.
+It stops at the first refused call, and runs the Kobe, Rams–Chiefs, World Series and Daytona dry runs before anything goes on air.
 
 ## Data
 

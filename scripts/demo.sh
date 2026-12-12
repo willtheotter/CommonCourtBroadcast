@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# A ~2-minute run of every graphic for a screen recording: each one goes on air, updates, and comes off.
+# A ~2.5-minute run of every graphic for a screen recording: each one goes on air, updates, and comes off.
 # Talks to 127.0.0.1:30010 only, calling the allowlisted functions (docs/GRAPHICS.md).
 #
 #   scripts/demo.sh             # 3-second countdown, then the run
@@ -15,9 +15,12 @@
 #   - 2024 World Series Game 1: the bottom of the 10th from data/classics/ws_2024_g1.json (Retrosheet; its
 #     notice is on the pitch card and the spray chart), played by replay_ws_g1.py --jump into the baseball bug,
 #     pitch sequence card, spray chart and lower third, ending on Freeman's walk-off grand slam.
+#   - 2016 Daytona 500: the last lap from data/classics/daytona500_2016.json (Wikipedia, CC BY-SA 4.0; the credit is
+#     on the tower and the card), played by replay_daytona16.py --jump into the leader tower, lower third and photo
+#     finish card, ending on Hamlin over Truex by 0.010 s.
 # Score bug and shot chart are separate stories, so the score bug is off while the shot chart is up.
 #
-# Unreal must be open with level Main and all eleven graphics placed. Keep the editor in front (the ticker's
+# Unreal must be open with level Main and all thirteen graphics placed. Keep the editor in front (the ticker's
 # crawl follows the frame rate). Start the screen recording, then run this.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -27,6 +30,7 @@ rc_up || exit 1
 python3 -I "$HERE/replay_shotchart.py" --dry-run >/dev/null || { echo "The Kobe replay dry run failed; not starting." >&2; exit 1; }
 python3 -I "$HERE/replay_rams_chiefs.py" --dry-run --jump >/dev/null || { echo "The Rams-Chiefs replay dry run failed; not starting." >&2; exit 1; }
 python3 -I "$HERE/replay_ws_g1.py" --dry-run --jump >/dev/null || { echo "The World Series replay dry run failed; not starting." >&2; exit 1; }
+python3 -I "$HERE/replay_daytona16.py" --dry-run --jump >/dev/null || { echo "The Daytona replay dry run failed; not starting." >&2; exit 1; }
 
 BUG="$(find_actor CCScoreBug_1 2>/dev/null || find_actor CCScoreBug)" || exit 1
 TICK="$(find_actor CCTicker)" || exit 1
@@ -39,6 +43,8 @@ PASS="$(find_actor CCPassChart)" || exit 1
 BBUG="$(find_actor CCBaseballBug)" || exit 1
 PITCH="$(find_actor CCPitchSequence)" || exit 1
 SPRAY="$(find_actor CCSprayChart)" || exit 1
+TOWER="$(find_actor CCLeaderTower)" || exit 1
+PHOTO="$(find_actor CCPhotoFinish)" || exit 1
 
 # call <object> <function> <json>: stops the demo if anything is refused.
 call() {
@@ -61,7 +67,7 @@ at() {
 }
 
 echo "Clearing all graphics (off air, data live) and loading the first values while hidden..."
-for g in "$BUG" "$TICK" "$LOWER" "$CARD" "$CHART" "$FBUG" "$DUEL" "$PASS" "$BBUG" "$PITCH" "$SPRAY"; do
+for g in "$BUG" "$TICK" "$LOWER" "$CARD" "$CHART" "$FBUG" "$DUEL" "$PASS" "$BBUG" "$PITCH" "$SPRAY" "$TOWER" "$PHOTO"; do
   delayed "$g" false
   take "$g" Out
 done
@@ -121,4 +127,8 @@ at 78  "World Series Game 1 from the bottom of the 10th at 20x: baseball bug, pi
 python3 -I "$HERE/replay_ws_g1.py" --jump | sed -n '/Ground truth/,$p' | sed 's/^/        /'
 at 122 "Baseball graphics off"
 take "$BBUG" Out; take "$PITCH" Out; take "$SPRAY" Out
-at 124 "Done: everything is off air."
+at 124 "Daytona 500 2016, the last lap at 20x: leader tower, lead-change lower third, photo finish card (REPLAY)"
+python3 -I "$HERE/replay_daytona16.py" --jump | sed -n '/Ground truth/,$p' | sed 's/^/        /'
+at 150 "Racing graphics off"
+take "$TOWER" Out; take "$PHOTO" Out
+at 152 "Done: everything is off air."
