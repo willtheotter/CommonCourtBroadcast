@@ -15,6 +15,7 @@ Each graphic is created entirely in code, and a single HTTP call updates all its
 - [docs/QBDUEL.md](docs/QBDUEL.md): two quarterbacks' lines side by side, changes underlined.
 - [docs/RAMS_CHIEFS.md](docs/RAMS_CHIEFS.md): the Classic Rams 54, Chiefs 51 replay into all of them, with a ground-truth check.
 - [docs/BASEBALLBUG.md](docs/BASEBALLBUG.md): the baseball score bug (inning arrow, count, outs, bases diamond, REPLAY tag).
+- [docs/SPRAYCHART.md](docs/SPRAYCHART.md): balls in play on a generic field by result, filtered by batter, refused unless they add up.
 
 ## Architecture
 
@@ -31,6 +32,7 @@ score data (script / local tool)
              ├─ ACCPassChart   UpdatePassChart(Passer, Team, Attempts[], Latest, CmpAtt, Yards, TD, INT, Credit)
              ├─ ACCQBDuel      UpdateQBDuel(Away…, Home…, Credit)
              ├─ ACCBaseballBug UpdateBaseballBug(Away…, Home…, Inning, Half, Status, Outs, Balls, Strikes, bases…, Tag)
+             ├─ ACCSprayChart  UpdateSprayChart(Team, Batter, Balls[], Latest, BIP, 1B, 2B, 3B, HR, Credit)
              └─ every one:     SetDataDelayed(bool) → DATA DELAYED, holds values
                                TakeIn() / TakeOut()  → animated on / off air
 ```
@@ -53,6 +55,7 @@ every one has Rotation `Z -90`):
 | CC Pass Chart | 600×740 | `X -1028, Y 100, Z -373` (the shot chart's spot) |
 | CC QB Duel | 640×500 | `X -1008, Y 100, Z -323` (the stat card's spot) |
 | CC Baseball Bug | 760×110 | `X 20, Y 100, Z 38` (the football bug's spot) |
+| CC Spray Chart | 600×740 | `X -1028, Y 100, Z -373` (the pass chart's spot) |
 
 An actor's location is its graphic's centre (canvas box without the REPLAY tag). Slots, overlaps and title safe:
 [docs/GRAPHICS.md](docs/GRAPHICS.md#slots).
@@ -130,6 +133,10 @@ scripts/test_qbduel.sh
 
 ```bash
 scripts/test_baseballbug.sh
+```
+
+```bash
+scripts/test_spraychart.sh
 ```
 
 ```bash
@@ -213,6 +220,9 @@ It stops at the first refused call, and runs the Kobe and Rams–Chiefs dry runs
   NYA → NYY). Retrosheet records results, not measurements: no pitch speed, type or location and no hit
   coordinates or distance, so none are shown. (Baseball Savant's Statcast data wasn't used: MLB's terms of use
   don't allow reproducing or displaying it, or collecting it with scripts, without MLB's written permission.)
+  **On air**, the notice is in full at the bottom of the spray chart (and of the pitch card, step 3), and both
+  refuse an update without it; the bug has no room for it. Spray chart spots are the centres of Retrosheet's
+  hit-location zones on a generic field, not measured spots.
 - **No logos.** No league, team or network logos anywhere; names are plain text.
 
 ## Security choices
