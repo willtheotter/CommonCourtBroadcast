@@ -3,7 +3,8 @@
 
     python3 -I scripts/verify_on_this_day.py
 
-For each of the five Classic dates (2016 Jun 19, 2006 Jan 22, 2018 Nov 19, 2024 Oct 25, 2016 Feb 21): the
+For each of the seven Classic dates (2016 Jun 19, 2006 Jan 22, 2018 Nov 19, 2017 Feb 5, 2024 Oct 25,
+2025 Oct 17, 2016 Feb 21): the
 source is that day's "Portal:Current events/YYYY Month D" page at a fixed revision (oldid in the URL); 1-6 items
 (fewer than 4 must say why in "skipped"); each item has its stored source text, its section, and the tag for that
 section; the headline is 1-90 characters with no "|"; every number in the headline is in the source text and every
@@ -23,6 +24,7 @@ import on_this_day as otd  # noqa: E402
 CREDIT = "News: Wikipedia, Current events portal, CC BY-SA 4.0"
 DATES = {"06-19": ("2016 June 19", "JUNE 19, 2016"), "01-22": ("2006 January 22", "JAN. 22, 2006"),
          "11-19": ("2018 November 19", "NOV. 19, 2018"), "10-25": ("2024 October 25", "OCT. 25, 2024"),
+         "02-05": ("2017 February 5", "FEB. 5, 2017"), "10-17": ("2025 October 17", "OCT. 17, 2025"),
          "02-21": ("2016 February 21", "FEB. 21, 2016")}
 SKIPPED_SECTIONS = {"Armed conflicts and attacks", "Disasters and accidents"}
 TONE = re.compile(r"\b(kill\w*|dead|deaths?|died|dies|attack\w*|shoot\w*|shot|bomb\w*|murder\w*|arrest\w*|sentenc\w*|"
@@ -35,7 +37,7 @@ GLUE = {"A", "AN", "THE", "OF", "IN", "ON", "AT", "FOR", "TO", "AND", "ITS", "IS
 
 
 def checks(d):
-    yield "the five Classic dates", sorted(DATES), sorted(d["dates"])
+    yield "the seven Classic dates", sorted(DATES), sorted(d["dates"])
     yield "credit", CREDIT, d["credit"]
     for mmdd, day in d["dates"].items():
         page_date, label_date = DATES[mmdd]

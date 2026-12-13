@@ -1,7 +1,7 @@
 {
  "credit": "News: Wikipedia, Current events portal, CC BY-SA 4.0",
  "license": "CC BY-SA 4.0",
- "note": "That day's news from Wikipedia's Current events portal page for each Classic's date, at the revision given. Each item keeps the page's text (wiki markup removed, links shown as their text); source_excerpt true means it is the first 125 characters of a longer item, and the headline uses only what the excerpt says. Skipped by rule: attacks, armed conflict, disasters, deaths, crimes, and the Classic game itself. Tags are the page's own section names (NEWS where a page has no sections). Checked 2026-12-12.",
+ "note": "That day's news from Wikipedia's Current events portal page for each Classic's date, at the revision given. Each item keeps the page's text (wiki markup removed, links shown as their text); source_excerpt true means it is the first 125 characters of a longer item, and the headline uses only what the excerpt says. Skipped by rule: attacks, armed conflict, disasters, deaths, crimes, and the Classic game itself. Tags are the page's own section names (NEWS where a page has no sections). Checked 2026-12-12; Feb 5, 2017 and Oct 17, 2025 added 2026-12-12 from the page wikitext (full item text, so no excerpts).",
  "tags": {
   "Arts and culture": "CULTURE",
   "International relations": "WORLD",
@@ -141,6 +141,67 @@
     }
    ]
   },
+  "02-05": {
+   "classic": "Super Bowl LI",
+   "label": "ON THIS DAY · FEB. 5, 2017",
+   "page": {
+    "title": "Portal:Current events/2017 February 5",
+    "oldid": 1251963717,
+    "timestamp": "2024-10-19T01:51:50Z",
+    "url": "https://en.wikipedia.org/w/index.php?title=Portal:Current_events/2017_February_5&oldid=1251963717"
+   },
+   "skipped": "1 disaster (avalanches), 1 law and crime (arrests), 1 report on undisclosed airstrikes, Super Bowl LI and Brady's MVP award (the Classic)",
+   "items": [
+    {
+     "tag": "POLITICS",
+     "section": "Politics and elections",
+     "topic": "U.S. immigration suspension, State of Washington v. Trump",
+     "text": "TRAVEL BAN REMAINS SUSPENDED AS THE NINTH CIRCUIT DENIES THE JUSTICE DEPARTMENT'S REQUEST",
+     "source_text": "Trump's travel ban remains suspended as the U.S. Court of Appeals for the Ninth Circuit denies the Justice Department's request to stay the ruling which blocks major portions of the executive order.",
+     "source_excerpt": false
+    },
+    {
+     "tag": "POLITICS",
+     "section": "Politics and elections",
+     "topic": "U.S. immigration suspension, State of Washington v. Trump",
+     "text": "IRAN ALLOWS VISAS FOR THE UNITED STATES WRESTLING TEAM AT THE 2017 WORLD CUP",
+     "source_text": "Following the court's suspension of the travel ban, Iran allows visas for the United States men's freestyle wrestling team to compete in the 2017 World Cup.",
+     "source_excerpt": false
+    },
+    {
+     "tag": "POLITICS",
+     "section": "Politics and elections",
+     "topic": "2017 Romanian protests",
+     "text": "MORE THAN 600,000 PEOPLE PROTEST IN ROMANIA AGAINST THE GRINDEANU GOVERNMENT",
+     "source_text": "More than 600,000 people protest in dozens of cities in Romania and diaspora against Grindeanu Government.",
+     "source_excerpt": false
+    },
+    {
+     "tag": "POLITICS",
+     "section": "Politics and elections",
+     "topic": "",
+     "text": "SERBS TEAR DOWN A WALL IN MITROVICA AFTER EUROPEAN UNION AND UNITED STATES MEDIATION",
+     "source_text": "Following diplomatic mediation by the European Union and the United States, minority Serbs tear down a concrete wall in Mitrovica. The city's majority Albanians regarded the wall as a provocation.",
+     "source_excerpt": false
+    },
+    {
+     "tag": "POLITICS",
+     "section": "Politics and elections",
+     "topic": "",
+     "text": "LIECHTENSTEIN GENERAL ELECTION: A COALITION GOVERNMENT UNDER PRIME MINISTER ADRIAN HASLER",
+     "source_text": "The Liechtenstein general election, 2017 took place in Liechtenstein resulting in a Progressive Citizens' Party and Patriotic Union coalition government under Prime Minister Adrian Hasler.",
+     "source_excerpt": false
+    },
+    {
+     "tag": "SPORTS",
+     "section": "Sports",
+     "topic": "In association football",
+     "text": "CAMEROON WINS THE 2017 AFRICA CUP OF NATIONS WITH A 2–1 VICTORY OVER EGYPT",
+     "source_text": "Cameroon wins the 2017 Africa Cup of Nations with a 2–1 victory over Egypt.",
+     "source_excerpt": false
+    }
+   ]
+  },
   "10-25": {
    "classic": "2024 World Series Game 1",
    "label": "ON THIS DAY · OCT. 25, 2024",
@@ -175,6 +236,35 @@
      "text": "DELTA AIR LINES FILES A LAWSUIT AGAINST CROWDSTRIKE AFTER ITS GLOBAL OUTAGES IN JULY",
      "source_text": "Delta Air Lines files a lawsuit against cybersecurity company CrowdStrike after Crowdstrike's global outages in July forced th",
      "source_excerpt": true
+    }
+   ]
+  },
+  "10-17": {
+   "classic": "2025 NLCS Game 4",
+   "label": "ON THIS DAY · OCT. 17, 2025",
+   "page": {
+    "title": "Portal:Current events/2025 October 17",
+    "oldid": 1323850341,
+    "timestamp": "2025-11-24T02:49:45Z",
+    "url": "https://en.wikipedia.org/w/index.php?title=Portal:Current_events/2025_October_17&oldid=1323850341"
+   },
+   "skipped": "Only 2 items fit the rules: the rest of the page is armed conflict (6), disasters (4) and law and crime about a killing, a sabotage case, a gun threat and corruption charges (4)",
+   "items": [
+    {
+     "tag": "LAW",
+     "section": "Law and crime",
+     "topic": "Hijab and burka controversies in Europe",
+     "text": "THE PORTUGUESE PARLIAMENT APPROVES A BAN ON FACE VEILS",
+     "source_text": "The Portuguese parliament approves a ban on face veils for \"gender or religious\" reasons and making it punishable by up to €2,000. The bill, promoted by right-wing party Chega, is passed to President Marcelo Rebelo de Sousa for review.",
+     "source_excerpt": false
+    },
+    {
+     "tag": "POLITICS",
+     "section": "Politics and elections",
+     "topic": "",
+     "text": "MONGOLIAN PRIME MINISTER GOMBOJAVYN ZANDANSHATAR IS OUSTED BY THE STATE GREAT KHURAL",
+     "source_text": "Mongolian prime minister Gombojavyn Zandanshatar is ousted by the State Great Khural after four months in power.",
+     "source_excerpt": false
     }
    ]
   },
