@@ -53,3 +53,14 @@ One line each: the decision, then why.
     - POLITICS  EXIT POLLS: BOLIVIAN VOTERS REJECT A CONSTITUTIONAL AMENDMENT ON PRESIDENT MORALES
     - POLITICS  THE DEBATE SERIES PILIPINAS DEBATES 2016 KICKS OFF IN CAGAYAN DE ORO
     - WORLD     THOUSANDS PROTEST IN TOKYO AGAINST THE RELOCATION OF A U.S. MILITARY BASE ON OKINAWA
+
+## Item 4: Super Bowl LI
+
+- Spikes count as pass attempts in build_sb51.py: official stats do (Ryan 17/23 needs his spike); the Rams–Chiefs builder is unchanged.
+- QB duel as the "QB line card": it carries a credit line, unlike the stat card, and shows both quarterbacks.
+- Card slot: Brady's pass chart while NE has the ball, the QB line card otherwise (same rule as Rams–Chiefs).
+- White's line on the stat card as RECEIVING | RUSHING columns (REC / CAR, YARDS, TD); two-point tries left out of both.
+- DOWN 28–3 lower third goes up after the extra point at 3RD 8:31, when the bug shows 3–28.
+- "First Super Bowl decided in OT" comes from Wikipedia (pinned revision 1391201419) with the CC BY-SA credit on its lower third; everything else is from nflverse.
+- Bug status FINAL/OT at the end (fits the 12-character status).
+- --jump starts two minutes of game time before Amendola's tying two-point catch, so the jump shows the tie and OT.
