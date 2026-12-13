@@ -1,0 +1,29 @@
+{
+  "game": "2016 NBA Finals, Game 7",
+  "date": "2016-06-19",
+  "venue": "Oracle Arena, Oakland, California",
+  "away": {"name": "Cleveland Cavaliers", "short": "CLE", "label": "CAVALIERS", "series": "4–3"},
+  "home": {"name": "Golden State Warriors", "short": "GSW", "label": "WARRIORS", "series": "3–4"},
+  "credit": "Game facts: Wikipedia, \"2016 NBA Finals\" and \"The Block (basketball)\", CC BY-SA 4.0",
+  "note": "Facts only, typed in from the two revisions below. No play-by-play: NBA.com's terms bar using its statistics for an archived play-by-play account (Terms of Use, sec. 9), and Sports Reference asks that no tools be built on data scraped from it. Only what the articles state is here: the bug shows no score they don't give (the score when Thompson's layup tied the game at 4:39 isn't stated, so the bug goes from the end of the 3rd to 1:56).",
+  "sources": {
+    "finals": {"title": "2016 NBA Finals", "url": "https://en.wikipedia.org/w/index.php?title=2016_NBA_Finals&oldid=1389066607", "oldid": 1389066607, "license": "CC BY-SA 4.0"},
+    "block": {"title": "The Block (basketball)", "url": "https://en.wikipedia.org/w/index.php?title=The_Block_(basketball)&oldid=1389078916", "oldid": 1389078916, "license": "CC BY-SA 4.0"}
+  },
+  "facts": {
+    "quarters": {"away": [23, 19, 33, 18], "home": [22, 27, 27, 13],
+                 "source": "finals", "quote": "|Q1='''23'''–22 |Q2=19–'''27''' |Q3='''33'''–27 |Q4='''18'''–13",
+                 "also": {"source": "block", "quote": "|Q1=23–22|Q2=19–27|Q3=33–27|Q4=18–13|"}},
+    "final": {"away": 93, "home": 89, "source": "finals", "quote": "The Cavaliers defeated the Warriors 93–89 in Game 7 to win the series 4–3."},
+    "half": {"away": 42, "home": 49, "source": "finals", "quote": "At halftime, the Warriors led 49–42."},
+    "attendance": {"value": 19596, "source": "finals", "quote": "|attendance=19,596"},
+    "last_basket": {"clock": "4:39", "source": "finals", "quote": "the Warriors failed to score a basket during the last 4:39 of the game."},
+    "thompson_tie": {"clock": "4:39", "source": "block", "quote": "After Thompson put in a layup off the glass with 4:39 left to tie the game"},
+    "tied_89": {"clock": "1:56", "away": 89, "home": 89, "source": "block", "quote": "with the game tied at 89."},
+    "block": {"clock": "1:50", "away": 89, "home": 89, "source": "finals", "quote": "with the score tied at 89 and 1:50 remaining in the game"},
+    "shot": {"clock": "0:53", "away": 92, "home": 89, "source": "finals", "quote": "to give Cleveland a 92–89 lead with 53 seconds remaining in the game"},
+    "stop": {"source": "finals", "quote": "forced Curry into a contested three-pointer, which he missed."},
+    "free_throw": {"clock": "10.6", "away": 93, "home": 89, "source": "finals", "quote": "making one of two free throws, putting them four points ahead with only 10.6 seconds left in the game."},
+    "james_line": {"pts": 27, "reb": 11, "ast": 11, "source": "finals", "quote": "|points1=[[LeBron James]] 27", "also": {"source": "finals", "quote": "11 assists and 11 rebounds"}}
+  }
+}
