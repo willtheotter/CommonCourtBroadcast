@@ -38,6 +38,7 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
+import camera_cue  # noqa: E402
 import daytona16 as d  # noqa: E402
 import verify_daytona16 as vd  # noqa: E402
 
@@ -198,6 +199,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--speed", type=int, default=20, choices=SPEEDS, help="nominal race seconds per real second (default 20)")
     ap.add_argument("--jump", action="store_true", help="start at lap 199: the last lap and the finish")
+    ap.add_argument("--camera", action="store_true", help="slow camera push-in on each key moment (CC Camera Rig)")
     ap.add_argument("--dry-run", action="store_true", help="build and check every update without contacting Unreal")
     args = ap.parse_args()
 
@@ -281,6 +283,8 @@ def main():
         wait_until(flag + CARD_AFTER_FLAG)
         call(pf_o, "TakeIn", {})
         print("         photo finish card in", flush=True)
+        if args.camera:
+            camera_cue.push(pf_o)
         for p in (1, 2, 3, 0):
             wait_until(time.monotonic() + PAGE_SECONDS)
             call(tower_o, "UpdateLeaderTower", final_pages[p])

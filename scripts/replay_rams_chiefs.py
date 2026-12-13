@@ -31,6 +31,7 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
+import camera_cue  # noqa: E402
 import rams_chiefs as rc  # noqa: E402
 import verify_rams_chiefs as vr  # noqa: E402
 
@@ -225,6 +226,7 @@ def main():
     ap.add_argument("--qb", default="mahomes", choices=sorted(rc.PASSERS), help="whose passes the pass chart shows")
     ap.add_argument("--jump", action="store_true", help="start about a minute of game time before Goff to Everett")
     ap.add_argument("--hold", type=float, default=0.0, help="real seconds to pause on Goff to Everett (the go-ahead TD), its lower third up")
+    ap.add_argument("--camera", action="store_true", help="slow camera push-in on each key moment (CC Camera Rig)")
     ap.add_argument("--dry-run", action="store_true", help="build and check every update without contacting Unreal")
     args = ap.parse_args()
 
@@ -320,6 +322,8 @@ def main():
                 shown = (read(lt_o, "ShownHeadline"), read(lt_o, "ShownSubtitle"))
                 lts.append(shown)
                 if shown[0] == TRUTH["go_ahead"]["player"] and shown[1].startswith(f"{TRUTH['go_ahead']['yards']}-yd"):
+                    if args.camera:
+                        camera_cue.push(lt_o)
                     if args.hold > 0:
                         held += args.hold
                         lt_off_at = time.monotonic() + max(LOWER_THIRD_SECONDS, args.hold)

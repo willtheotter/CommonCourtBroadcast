@@ -33,6 +33,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 import g7  # noqa: E402
+import camera_cue  # noqa: E402
 import verify_g7 as vg  # noqa: E402
 
 RC = "http://127.0.0.1:30010"
@@ -142,6 +143,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--speed", type=int, default=20, choices=SPEEDS, help="game seconds per real second in the 4th (default 20)")
     ap.add_argument("--hold", type=float, default=0.0, help="real seconds to pause on THE BLOCK and THE SHOT, their lower thirds up")
+    ap.add_argument("--camera", action="store_true", help="slow camera push-in on each key moment (CC Camera Rig)")
     ap.add_argument("--dry-run", action="store_true", help="build and check every update without contacting Unreal")
     args = ap.parse_args()
 
@@ -210,6 +212,8 @@ def main():
                 call(lt_o, "TakeIn", {})
                 lt_off_at = time.monotonic() + on
                 got["lts"][lt["Headline"]] = (read(lt_o, "ShownHeadline"), read(lt_o, "ShownSubtitle"))
+                if args.camera and name in HELD:
+                    camera_cue.push(lt_o)
             got["bug_at"][name] = (read(bug_o, "AwayScoreValue"), read(bug_o, "HomeScoreValue"), read(bug_o, "ClockValue")) if bug_in else None
             print(f"  {time.monotonic() - t0:5.1f}s  {name}", flush=True)
         if lt_off_at:

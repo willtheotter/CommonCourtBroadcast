@@ -33,8 +33,8 @@ scripts/replay_nlcs_g4.py --highlights --speed 5 --hold 7
 
 - No option: the whole game pitch by pitch at 20x (about 6 minutes plus lower thirds).
 - `--jump`: from his 10th strikeout (top 6) to the end.
-- `--highlights`: only his four plate appearances, the 10th strikeout, and his exit. About 2 minutes at 5x;
-  the demo uses this mode.
+- `--highlights`: only his three home runs, the 10th strikeout, and his exit (his walk is on the stat card).
+  About 2 minutes at 5x; the demo uses this mode.
 - `--hold 7`: adds 7 real seconds to the lower thirds for his home runs, the 10th strikeout and his exit.
 
 Add `--dry-run` to any of them to check it without Unreal. Ctrl+C stops it; the graphics keep what they show.

@@ -81,3 +81,13 @@ One line each: the decision, then why.
 - No rundown existed (none in this repo; the web app's broadcast feature has none), so scripts/rundown.sh is new: keys 1-7 run each Classic's replay at 5x with 7 s holds, C runs scripts/clear_all.sh, D dry-runs everything; keys can be passed as arguments for scripting and testing.
 - clear_all.sh skips (and names) an actor that isn't placed instead of failing, so it still clears a partial level; any refused call fails it.
 - Ctrl+C in the rundown stops the running item, not the rundown (a trap handler, so replays still get KeyboardInterrupt).
+
+## Item 7: the videos
+
+- Segments live in scripts/demo_lib.sh; the five demo scripts are one-line run_demo calls, so the full run and the sport videos can't drift apart.
+- demo.sh runs about 11 minutes, not 8: seven Classics at 5x with 7 s holds don't fit; every replay already uses its shortest mode (jumps, Ohtani highlights). The 5x-or-slower rule wins over the length.
+- Ohtani's walk left out of --highlights (it's on the stat card) to save about 20 s.
+- Camera push-ins come from the replays (--camera, scripts/camera_cue.py) so they land exactly on the held moments; the push focuses the graphic carrying the moment (lower third; the pitch card for Freeman's slam; the photo finish card). Kobe's 81 gets the court orbit instead.
+- A refused camera cue stops the demo (it means a moment went by without its push); the replays themselves only print it, since the camera is dressing.
+- Game 7, Super Bowl LI and the NLCS: the replay's own opener is the section lower third (it carries the data credit); the other four get a section lower third from the demo.
+- Final states held 6 s (key moments 7 s), within the 6–8 s rule.

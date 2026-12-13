@@ -6,7 +6,7 @@ the lower third over Remote Control, then check the ground truth against what th
     scripts/replay_nlcs_g4.py --dry-run                 # every update built and checked, nothing sent; run first
     scripts/replay_nlcs_g4.py                           # the whole game, pitch by pitch, 20x (about 9 minutes)
     scripts/replay_nlcs_g4.py --jump --speed 5          # from his 10th strikeout (top 6) to the end
-    scripts/replay_nlcs_g4.py --highlights --speed 5 --hold 7   # only his plate appearances, the 10th K, his exit
+    scripts/replay_nlcs_g4.py --highlights --speed 5 --hold 7   # only his home runs, the 10th K, his exit
 
 Pitch by pitch, as in the 2024 World Series Game 1 replay (docs/WS_G1.md): the bug moves after each pitch. The
 pitch sequence card is on air for Ohtani's plate appearances, batting or pitching (so all ten strikeouts are
@@ -34,6 +34,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
+import camera_cue  # noqa: E402
 import nlcs_g4 as n  # noqa: E402
 import replay_ws_g1 as rw  # noqa: E402  (Remote Control helpers: find_actor, call, read, report)
 import verify_nlcs_g4 as vn  # noqa: E402
@@ -58,8 +59,8 @@ def chosen(t, mode):
     k10 = vn.pitching(t)["strikeouts"][-1]
     if mode == "jump":
         return [i for i in ends if i >= k10]
-    if mode == "highlights":
-        return [i for i in ends if plays[i]["batter"] == OHTANI or i == k10]
+    if mode == "highlights":   # his three home runs and the 10th strikeout (his walk is on the stat card)
+        return [i for i in ends if (plays[i]["batter"] == OHTANI and plays[i]["kind"] == "HR") or i == k10]
     return ends
 
 
@@ -157,8 +158,9 @@ def main():
     ap.add_argument("--speed", type=int, default=20, choices=SPEEDS, help="nominal game seconds per real second (default 20)")
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--jump", action="store_true", help="start at his 10th strikeout (top 6)")
-    g.add_argument("--highlights", action="store_true", help="only his plate appearances, the 10th strikeout and his exit")
+    g.add_argument("--highlights", action="store_true", help="only his home runs, the 10th strikeout and his exit")
     ap.add_argument("--hold", type=float, default=0.0, help="extra real seconds on his home runs, the 10th strikeout and his exit")
+    ap.add_argument("--camera", action="store_true", help="slow camera push-in on each key moment (CC Camera Rig)")
     ap.add_argument("--dry-run", action="store_true", help="build and check every update without contacting Unreal")
     args = ap.parse_args()
     mode = "jump" if args.jump else "highlights" if args.highlights else "full"
@@ -269,6 +271,8 @@ def main():
             if "lt" in st:
                 extra = args.hold if key in ("hr", "k10", "exit") else 0.0
                 h, s = lower(st["lt"], extra)
+                if args.camera and key in ("hr", "k10", "exit"):
+                    camera_cue.push(lt_o)
                 held += extra
                 if key == "hr":
                     got["hr_lts"].append(s)

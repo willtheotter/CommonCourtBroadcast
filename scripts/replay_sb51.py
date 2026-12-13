@@ -33,6 +33,7 @@ sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 import rams_chiefs as rc  # noqa: E402
 import replay_rams_chiefs as rrc  # noqa: E402  (Remote Control helpers: put, find_actor, call, read)
+import camera_cue  # noqa: E402
 import sb51  # noqa: E402
 import verify_sb51 as vs  # noqa: E402
 
@@ -149,6 +150,7 @@ def main():
     ap.add_argument("--speed", type=int, default=20, choices=SPEEDS, help="game seconds per real second (default 20)")
     ap.add_argument("--jump", action="store_true", help="start two minutes of game time before the tying two-point catch")
     ap.add_argument("--hold", type=float, default=0.0, help="extra real seconds on DOWN 28-3, the tie and the OT touchdown")
+    ap.add_argument("--camera", action="store_true", help="slow camera push-in on each key moment (CC Camera Rig)")
     ap.add_argument("--dry-run", action="store_true", help="build and check every update without contacting Unreal")
     args = ap.parse_args()
 
@@ -209,6 +211,8 @@ def main():
         nonlocal lt_until
         call(lt_o, "UpdateLowerThird", lt)
         call(lt_o, "TakeIn", {})
+        if args.camera and key in ("deficit", "tie", "ot"):
+            camera_cue.push(lt_o)   # the focus must be on air
         lt_until = time.monotonic() + LOWER_THIRD_SECONDS + extra
         shown = {"headline": read(lt_o, "ShownHeadline"), "subtitle": read(lt_o, "ShownSubtitle")}
         if key in ("deficit", "tie"):
