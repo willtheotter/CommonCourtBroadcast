@@ -2,10 +2,7 @@
 
 Things I couldn't or shouldn't do unattended. Nothing here blocks the rest of the work.
 
-1. **Content/Main.umap was saved at 20:49 (Dec 12) while Unreal quit,** after the rig commit (892b6d0): a "Save Content"
-   prompt was answered with Save (not by me: I never answer it). I left the file as it is and did not commit it,
-   since I can't tell what changed. If that save was yours and you want it kept, commit it; otherwise
-   `git checkout -- Content/Main.umap` brings back the committed level (with the rig placed).
+1. ~~Content/Main.umap save~~ **Resolved 2026-12-13:** the 20:49 save was Will placing CC Camera Rig, and the 21:59 save was Will's too; committed as is.
 
 2. **One clean end-to-end run of `scripts/demo.sh`.** The first full run passed all six segments through Ohtani
    (every ground truth, camera cue and checkpoint), then the editor was quit from outside the run at 21:59. It

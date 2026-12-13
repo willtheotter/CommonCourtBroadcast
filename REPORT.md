@@ -96,8 +96,7 @@ All decisions are in DECISIONS.md, each with its reason. The main ones:
 
 ## NEEDS_WILL items
 
-1. **`Content/Main.umap`** has an uncommitted save from a quit prompt at 20:49. Commit it, or restore the
-   committed level with `git checkout -- Content/Main.umap`.
+1. **`Content/Main.umap`**: resolved. Both saves (20:49, 21:59) were yours; the level is committed.
 2. **One clean `scripts/demo.sh` run** with the editor in front.
 3. **Recording the videos** (commands below).
 
