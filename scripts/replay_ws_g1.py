@@ -35,6 +35,7 @@ import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import pacing  # noqa: E402
 sys.dont_write_bytecode = True
 import camera_cue  # noqa: E402
 import left_panel as lp  # noqa: E402
@@ -43,10 +44,10 @@ import ws_g1 as w  # noqa: E402
 
 RC = "http://127.0.0.1:30010"
 LEVEL_PREFIX = os.environ.get("LEVEL_PREFIX", "/Game/Main.Main:PersistentLevel")
-SPEEDS = (1, 5, 20)
+SPEEDS = pacing.SPEEDS
 PITCH_SECONDS, BETWEEN_AT_BATS, BETWEEN_HALVES = 15, 30, 120  # nominal: the data has no times
-RESULT_HOLD = 2.0  # real seconds between an in-play result and the spray chart
-LOWER_THIRD_SECONDS = 6.0
+RESULT_HOLD = 3.0  # real seconds between an in-play result and the spray chart
+LOWER_THIRD_SECONDS = pacing.LOWER_THIRD_SECONDS
 TRUTH = vw.TRUTH
 
 
@@ -326,7 +327,8 @@ def main():
     g0 = ms[0][0]
     held = 0.0
     try:
-        for g, hold, st, want_card, what in ms:
+        dwell = pacing.Dwell()
+        for n_ev, (g, hold, st, want_card, what) in enumerate(ms):
             due = t0 + (g - g0) / args.speed + held
             held += hold
             while True:
@@ -352,9 +354,10 @@ def main():
                     innings["away"].append(int(read(bug_o, "ShownAwayRuns")) - sum(innings["away"]))
                     innings["home"].append(int(read(bug_o, "ShownHomeRuns")) - sum(innings["home"]))
                 last_line = line
-            if want_card != card:
+            if want_card != card and dwell.swap_ok(last=n_ev == len(ms) - 1):
                 call(pc_o if want_card == "pitch" else sp_o, "TakeIn", {})
                 card = want_card
+                dwell.took()
             if st.get("lt"):
                 call(lt_o, "UpdateLowerThird", st["lt"])
                 call(lt_o, "TakeIn", {})

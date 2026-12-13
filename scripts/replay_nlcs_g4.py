@@ -33,6 +33,7 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import pacing  # noqa: E402
 sys.dont_write_bytecode = True
 import camera_cue  # noqa: E402
 import left_panel as lp  # noqa: E402
@@ -41,10 +42,10 @@ import replay_ws_g1 as rw  # noqa: E402  (Remote Control helpers: find_actor, ca
 import verify_nlcs_g4 as vn  # noqa: E402
 import ws_g1 as w  # noqa: E402
 
-SPEEDS = (1, 5, 20)
+SPEEDS = pacing.SPEEDS
 PITCH_SECONDS, BETWEEN_AT_BATS, BETWEEN_HALVES, BETWEEN_HIGHLIGHTS = 15, 30, 120, 10  # nominal
-RESULT_HOLD = 2.0
-LOWER_THIRD_SECONDS = 6.0
+RESULT_HOLD = 3.0
+LOWER_THIRD_SECONDS = pacing.LOWER_THIRD_SECONDS
 TRUTH = vn.TRUTH
 OHTANI = vn.OHTANI
 
@@ -251,7 +252,9 @@ def main():
         time.sleep(0.05)
     t0, g0, held = time.monotonic(), ms[0][0], 0.0
     try:
-        for gs, hold, st, want_card, what, key in ms:
+        dwell = pacing.Dwell()
+        for n_ev, (gs, hold, st, want_card, what, key) in enumerate(ms):
+            last_ev = n_ev == len(ms) - 1
             wait_until(t0 + (gs - g0) / args.speed + held)
             held += hold
             if "pitch" in st:
@@ -262,10 +265,11 @@ def main():
                 call(bug_o, "UpdateBaseballBug", st["bug"])
             if "panel" in st:
                 call(panel_o, "UpdateLeftPanel", st["panel"])
-            if want_card in ("pitch", "spray") and want_card != card_on:
+            if want_card in ("pitch", "spray") and want_card != card_on and dwell.swap_ok(last_ev):
                 call(pc_o if want_card == "pitch" else sp_o, "TakeIn", {})
                 card_on = want_card
-            elif want_card == "none" and card_on:
+                dwell.took()
+            elif want_card == "none" and card_on and dwell.swap_ok(last_ev):
                 call(pc_o if card_on == "pitch" else sp_o, "TakeOut", {})
                 card_on = None
             pc = st.get("pitch")

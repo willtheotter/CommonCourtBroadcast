@@ -8,7 +8,7 @@ script talks to Remote Control on `127.0.0.1:30010` only, calling allowlisted fu
 | Do this | Command |
 |---|---|
 | **CLEAR** (the panic button): everything off air, DATA DELAYED off, camera to Program, empty-frame check | `scripts/clear_all.sh` |
-| The rundown: keys 1–7 = the Classics at 5x; C = CLEAR; D = dry-run all; Q = quit | `scripts/rundown.sh` |
+| The rundown: keys 1–7 = the Classics at 3x; C = CLEAR; D = dry-run all; Q = quit | `scripts/rundown.sh` |
 | Rundown keys without the menu, in order | `scripts/rundown.sh C 4 C` |
 
 ## Videos
@@ -23,17 +23,17 @@ script talks to Remote Control on `127.0.0.1:30010` only, calling allowlisted fu
 
 `COUNTDOWN=0` before any of them skips the 3-second countdown.
 
-## Replays (each: `--dry-run` first; `--speed 1|5|20`; Ctrl+C stops, graphics keep what they show)
+## Replays (each: `--dry-run` first; `--speed 1|2|3|5|20`; Ctrl+C stops, graphics keep what they show)
 
 | Classic | Command | Options |
 |---|---|---|
-| 2016 NBA Finals Game 7 | `scripts/replay_g7.py --speed 5 --hold 7` | `--camera` |
-| Kobe's 81 | `scripts/replay_shotchart.py --speed 5 --from 4` | `--from 1-4` |
-| Rams 54, Chiefs 51 | `scripts/replay_rams_chiefs.py --jump --speed 5 --hold 7` | `--qb mahomes\|goff`, `--camera` |
-| Super Bowl LI | `scripts/replay_sb51.py --jump --speed 5 --hold 7` | `--camera` |
-| 2024 World Series G1 | `scripts/replay_ws_g1.py --jump --speed 5 --hold 7` | `--camera` |
-| 2025 NLCS G4 (Ohtani) | `scripts/replay_nlcs_g4.py --highlights --speed 5 --hold 7` | `--jump`, `--camera` |
-| 2016 Daytona 500 | `scripts/replay_daytona16.py --jump --speed 5` | `--camera` |
+| 2016 NBA Finals Game 7 | `scripts/replay_g7.py --speed 3 --hold 11` | `--camera` |
+| Kobe's 81 | `scripts/replay_shotchart.py --speed 3 --from 4` | `--from 1-4` |
+| Rams 54, Chiefs 51 | `scripts/replay_rams_chiefs.py --jump --speed 3 --hold 11` | `--qb mahomes\|goff`, `--camera` |
+| Super Bowl LI | `scripts/replay_sb51.py --jump --speed 3 --hold 11` | `--camera` |
+| 2024 World Series G1 | `scripts/replay_ws_g1.py --jump --speed 3 --hold 11` | `--camera` |
+| 2025 NLCS G4 (Ohtani) | `scripts/replay_nlcs_g4.py --highlights --speed 3 --hold 11` | `--jump`, `--camera` |
+| 2016 Daytona 500 | `scripts/replay_daytona16.py --jump --speed 3` | `--camera` |
 
 ## One graphic by hand
 
@@ -54,9 +54,21 @@ Each `rc_<graphic>.sh` takes `path`, `delayed on|off` and `take in|out`, plus:
 | Spray chart | `scripts/rc_spraychart.sh state --team LAD --batter "Freddie Freeman"` |
 | Leader tower | `scripts/rc_leadertower.sh state --final --page 3` |
 | Photo finish | `scripts/rc_photofinish.sh state --top 2` |
+| Left panel | `. scripts/rc_lib.sh; rc_call "$(find_actor CCLeftPanel)" UpdateLeftPanel "$(scripts/left_panel.py g7 --moment "THE SHOT")"` (also `kobe --period 3`, `rams/sb51/ws/ohtani --upto <play>`) |
+| Title slate | `rc_call "$(find_actor CCSlate)" UpdateSlate "$(scripts/slates.py open sb51)"` (or `credits`), then `TakeIn` |
+
+### Transforms (one card, two views of the same data)
+
+| Chart | Call | Views |
+|---|---|---|
+| Shot chart | `rc_call "$(find_actor CCShotChart)" Transform '{"View": "Zones"}'` | `Shots` ↔ `Zones` (made/attempted by area) |
+| Pass chart | `rc_call "$(find_actor CCPassChart)" Transform '{"View": "Depth"}'` | `Grid` ↔ `Depth` (short / medium / deep) |
+| Spray chart | `rc_call "$(find_actor CCSprayChart)" Transform '{"View": "Totals"}'` | `Balls` ↔ `Totals` (by hit type) |
+| Leader tower | `rc_call "$(find_actor CCLeaderTower)" Transform '{"View": "Finish"}'` | `Rows` → `Finish` (top rows fly into the photo finish) |
 
 State printers, for building payloads: `scripts/g7.py`, `scripts/rams_chiefs.py`, `scripts/sb51.py`,
-`scripts/ws_g1.py`, `scripts/nlcs_g4.py`, `scripts/daytona16.py` (each prints its usage with no arguments).
+`scripts/ws_g1.py`, `scripts/nlcs_g4.py`, `scripts/daytona16.py`, `scripts/left_panel.py`, `scripts/slates.py` (each prints
+its usage with no arguments).
 
 ## Camera (CC Camera Rig)
 
@@ -72,9 +84,10 @@ Presets: `PushIn` (toward an on-air graphic, or the frame centre with `""`), `Or
 | Check | Command |
 |---|---|
 | A frame through ProgramCamera holds exactly these graphics | `scripts/check_frame.sh <name> CCScoreBug CCTicker` (or `none`) |
-| Moving text stays sharp (crawl, rolls, card, lower third) | `scripts/test_motion.sh` |
-| Every graphic's test | `scripts/test_<graphic>.sh` (scorebug, ticker, crawl, lowerthird, statcard, shotchart, footballbug, qbduel, passchart, baseballbug, pitchsequence, spraychart, leadertower, photofinish, slots, textpixels, camera) |
-| Ground truth of each Classic's data | `scripts/verify_g7.py`, `verify_rams_chiefs.py`, `verify_sb51.py`, `verify_ws_g1.py`, `verify_nlcs_g4.py`, `verify_daytona16.py`, `verify_on_this_day.py` |
+| Moving text stays sharp (crawl, rolls, card, lower third, the four transforms) | `scripts/test_motion.sh` |
+| Every graphic's test | `scripts/test_<graphic>.sh` (scorebug, ticker, crawl, lowerthird, statcard, shotchart, footballbug, qbduel, passchart, baseballbug, pitchsequence, spraychart, leadertower, photofinish, slate, leftpanel, transform, slots, textpixels, textsize, camera) |
+| Four on air, no overlaps, title safe, no empty plate, nothing too small | `scripts/test_slots.sh` (a full page, frame-checked) |
+| Ground truth of each Classic's data | `scripts/verify_g7.py`, `verify_rams_chiefs.py`, `verify_sb51.py`, `verify_ws_g1.py`, `verify_nlcs_g4.py`, `verify_daytona16.py`, `verify_on_this_day.py`, `left_panel.py check`, `slates.py check` |
 | On-air team codes | `scripts/test_onair_codes.py` |
 
 ## Before committing

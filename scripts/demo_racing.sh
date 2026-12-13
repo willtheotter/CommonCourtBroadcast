@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Racing video: the 2016 Daytona 500.
-# Segments, CLEAR and checks: scripts/demo_lib.sh. Replays at 5x, key moments held 7 s with a camera push-in,
+# Segments, CLEAR and checks: scripts/demo_lib.sh. Replays at 3x, key moments held 11 s with a camera push-in,
 # each Classic opened by its section lower third with that date's ON THIS DAY crawl, CLEAR at the start,
 # between segments and at the end. Data and credits: docs/DEMO.md.
 #

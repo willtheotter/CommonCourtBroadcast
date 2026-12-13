@@ -30,6 +30,7 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import pacing  # noqa: E402
 sys.dont_write_bytecode = True
 import rams_chiefs as rc  # noqa: E402
 import replay_rams_chiefs as rrc  # noqa: E402  (Remote Control helpers: put, find_actor, call, read)
@@ -38,8 +39,8 @@ import left_panel as lp  # noqa: E402
 import sb51  # noqa: E402
 import verify_sb51 as vs  # noqa: E402
 
-SPEEDS = (1, 5, 20)
-LOWER_THIRD_SECONDS = 6.0
+SPEEDS = pacing.SPEEDS
+LOWER_THIRD_SECONDS = pacing.LOWER_THIRD_SECONDS
 TRUTH = vs.TRUTH
 
 
@@ -148,7 +149,7 @@ def truth_checks(got):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--speed", type=int, default=20, choices=SPEEDS, help="game seconds per real second (default 20)")
+    ap.add_argument("--speed", type=int, default=20, choices=SPEEDS, help="game seconds per real second (default 20; the demo uses 3)")
     ap.add_argument("--jump", action="store_true", help="start two minutes of game time before the tying two-point catch")
     ap.add_argument("--hold", type=float, default=0.0, help="extra real seconds on DOWN 28-3, the tie and the OT touchdown")
     ap.add_argument("--camera", action="store_true", help="slow camera push-in on each key moment (CC Camera Rig)")
@@ -247,7 +248,8 @@ def main():
     g0 = ev[0][1]
     paused = drain()
     try:
-        for i, g, bug, duel, pas, lts, want_card in ev:
+        dwell = pacing.Dwell()
+        for n_ev, (i, g, bug, duel, pas, lts, want_card) in enumerate(ev):
             due = t0 + (g - g0) / args.speed + paused
             while time.monotonic() < due:
                 time.sleep(min(0.25, due - time.monotonic()))
@@ -259,9 +261,10 @@ def main():
             if lp.sb51_state(t, i) != panel:
                 panel = lp.sb51_state(t, i)
                 call(panel_o, "UpdateLeftPanel", panel)
-            if want_card != card:
+            if want_card != card and dwell.swap_ok(last=n_ev == len(ev) - 1):
                 call(pass_o if want_card == "pass" else duel_o, "TakeIn", {})
                 card = want_card
+                dwell.took()
             p = t["plays"][i]
             print(f"Q{p['qtr']} {bug['Clock']:>5}  {bug['AwayName']} {bug['AwayScore']:>2}  {bug['HomeName']} {bug['HomeScore']:>2}  {p.get('type') or '-'}", flush=True)
             if lts:

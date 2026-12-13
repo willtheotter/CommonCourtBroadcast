@@ -37,6 +37,7 @@ import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import pacing  # noqa: E402
 sys.dont_write_bytecode = True
 import camera_cue  # noqa: E402
 import daytona16 as d  # noqa: E402
@@ -44,11 +45,11 @@ import verify_daytona16 as vd  # noqa: E402
 
 RC = "http://127.0.0.1:30010"
 LEVEL_PREFIX = os.environ.get("LEVEL_PREFIX", "/Game/Main.Main:PersistentLevel")
-SPEEDS = (1, 5, 20)
-LOWER_THIRD_SECONDS = 5.0
-CARD_AFTER_FLAG = 2.0     # real seconds: the first page change after the flag
+SPEEDS = pacing.SPEEDS
+LOWER_THIRD_SECONDS = pacing.LOWER_THIRD_SECONDS
+CARD_AFTER_FLAG = 4.0     # real seconds: the first page change after the flag
 FLIGHT_SECONDS = 3.0      # real seconds: the card comes in (0.8 s), the top four fly into it (1.4 s), the tower goes
-PAGE_SECONDS = 4.0        # real seconds
+PAGE_SECONDS = 9.0        # real seconds
 TRUTH = vd.TRUTH
 
 

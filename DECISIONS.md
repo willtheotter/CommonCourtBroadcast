@@ -144,3 +144,18 @@ One line each: the decision, then why.
 - Credits: each panel carries its data's credit in full. The Retrosheet notice needs four lines at 15 px; the panel allows four and fits fewer rows instead of cutting it.
 - The slots test now checks a full page in the rendered frame (bug, card, ticker, left panel, and with a lower third), and the left slot's hand-overs.
 
+
+## Before recording, 7: what the live runs found
+
+- The push-in peak checks failed on the left panel's rows that hadn't happened yet: their dim "—" drew no ink in the broadcast font. A pending row now shows only its dim label, with no value text (the read-back still says "—").
+- In the slower full run, one peak frame caught THE BLOCK's lower third flipping out: the held lower third's 7 s ran out before the background peak check had grabbed its frame. A held lower third now stays on air until its peak check ends (camera_cue.peak_pending), in every replay.
+- demo.sh ran 11:53 with the slates, the transforms and the end slate added. (A trim back to 11 minutes was started, then superseded by the slower pacing below, which lifts the time limit.)
+
+## Before recording, 8: slower pacing
+
+- Replays at 3x (2x and 3x added to every replay's --speed choices): 3x keeps the longest segments (Super Bowl LI, Ohtani) watchable while every play gets about three times as long as at 5x... at 2x those two would each run over six minutes.
+- A card stays on air at least 8 s before another replaces it (scripts/pacing.py, used by every replay that swaps cards). A swap asked for sooner is skipped and asked again at the next event; the last swap of a replay waits out the rest of the 8 s instead, so each replay still ends on its final card. Data updates inside a graphic (the score, the next pitch, the next shot) are not swaps: the graphic stays, its numbers update.
+- Lower thirds 9 s (were 5-6 s); key moments held 11 s (were 7 s); each segment's final state 10 s (was 6 s); leader tower pages 9 s (were 4 s); Game 7's quarter steps 6 s and its moments at least 4 s apart; Kobe's last 13 shots every 3 s (were 1.8 s), starting 9 s after the chart comes in; DATA DELAYED shown 5 s.
+- Each transform: the chart holds its first view 9 s, transforms, then holds the new view 9 s.
+- 2 s of empty frame after every CLEAR before the next title card; the end credits stay up about 11 s.
+- No time limit: demo.sh runs about 20 minutes.

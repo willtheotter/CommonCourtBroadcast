@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# The full video (about 10 minutes): Game 7, Kobe's 81, Rams-Chiefs, Super Bowl LI, World Series Game 1, Ohtani's NLCS Game 4, Daytona.
-# Segments, CLEAR and checks: scripts/demo_lib.sh. Replays at 5x, key moments held 7 s with a camera push-in,
+# The full video (about 20 minutes): Game 7, Kobe's 81, Rams-Chiefs, Super Bowl LI, World Series Game 1, Ohtani's NLCS Game 4, Daytona.
+# Segments, CLEAR and checks: scripts/demo_lib.sh. Replays at 3x, key moments held 11 s with a camera push-in,
 # each Classic opened by its section lower third with that date's ON THIS DAY crawl, CLEAR at the start,
 # between segments and at the end. Data and credits: docs/DEMO.md.
 #

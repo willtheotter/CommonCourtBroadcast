@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Football video: Rams 54, Chiefs 51, then Super Bowl LI (Brady).
-# Segments, CLEAR and checks: scripts/demo_lib.sh. Replays at 5x, key moments held 7 s with a camera push-in,
+# Segments, CLEAR and checks: scripts/demo_lib.sh. Replays at 3x, key moments held 11 s with a camera push-in,
 # each Classic opened by its section lower third with that date's ON THIS DAY crawl, CLEAR at the start,
 # between segments and at the end. Data and credits: docs/DEMO.md.
 #

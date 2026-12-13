@@ -4,7 +4,7 @@
 
 The panic button, and the first, between-segment and last step of every video:
 
-1. every graphic off air (TakeOut on all thirteen; an actor that isn't placed is skipped and named);
+1. every graphic off air (TakeOut on all fifteen; an actor that isn't placed is skipped and named);
 2. DATA DELAYED off on all of them;
 3. the camera back to Program (CC Camera Rig, [CAMERA.md](CAMERA.md)), at once, even mid-move;
 4. a frame through ProgramCamera ([FRAME.md](FRAME.md)) that must hold nothing: no graphic on air, nothing of an
@@ -14,7 +14,7 @@ The panic button, and the first, between-segment and last step of every video:
 scripts/clear_all.sh
 ```
 
-It prints `CLEAR: 13 graphics off air, DATA DELAYED off, camera on Program; frame empty (Saved/CCChecks/clear.png).`
+It prints `CLEAR: 15 graphics off air, DATA DELAYED off, camera on Program; frame empty (Saved/CCChecks/clear.png).`
 and exits 0, or names what was refused or what's still in the frame and exits 1. `scripts/clear_all.sh <name>`
 saves the frame under another name.
 

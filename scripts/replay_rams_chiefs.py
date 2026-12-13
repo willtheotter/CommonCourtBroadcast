@@ -30,6 +30,7 @@ import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import pacing  # noqa: E402
 sys.dont_write_bytecode = True
 import camera_cue  # noqa: E402
 import left_panel as lp  # noqa: E402
@@ -38,8 +39,8 @@ import verify_rams_chiefs as vr  # noqa: E402
 
 RC = "http://127.0.0.1:30010"
 LEVEL_PREFIX = os.environ.get("LEVEL_PREFIX", "/Game/Main.Main:PersistentLevel")
-SPEEDS = (1, 5, 20)
-LOWER_THIRD_SECONDS = 6.0
+SPEEDS = pacing.SPEEDS
+LOWER_THIRD_SECONDS = pacing.LOWER_THIRD_SECONDS
 TRUTH = vr.TRUTH
 KIND_TEXT = {"fumble return": "Fumble return TD", "interception return": "Interception return TD", "return": "Return TD"}
 
@@ -223,7 +224,7 @@ def describe(t, i, bug, lt):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--speed", type=int, default=20, choices=SPEEDS, help="game seconds per real second (default 20)")
+    ap.add_argument("--speed", type=int, default=20, choices=SPEEDS, help="game seconds per real second (default 20; the demo uses 3)")
     ap.add_argument("--qb", default="mahomes", choices=sorted(rc.PASSERS), help="whose passes the pass chart shows")
     ap.add_argument("--jump", action="store_true", help="start about a minute of game time before Goff to Everett")
     ap.add_argument("--hold", type=float, default=0.0, help="real seconds to pause on Goff to Everett (the go-ahead TD), its lower third up")
@@ -285,6 +286,7 @@ def main():
     call(panel_o, "UpdateLeftPanel", panel)
     call(panel_o, "TakeIn", {})
     card = None
+    dwell = pacing.Dwell()
 
     lts, ga, qscores = [], None, {"KC": [], "LA": []}
     lt_off_at = None
@@ -293,7 +295,7 @@ def main():
     g0 = ev[0][1]
     held = 0.0  # real seconds of --hold so far
     try:
-        for i, g, bug, duel, pas, lt, want_card in ev:
+        for n_ev, (i, g, bug, duel, pas, lt, want_card) in enumerate(ev):
             due = t0 + (g - g0) / args.speed + held
             while True:
                 now = time.monotonic()
@@ -319,9 +321,10 @@ def main():
             if lp.rams_state(t, i) != panel:
                 panel = lp.rams_state(t, i)
                 call(panel_o, "UpdateLeftPanel", panel)
-            if want_card != card:
+            if want_card != card and dwell.swap_ok(last=n_ev == len(ev) - 1):
                 call(pass_o if want_card == "pass" else duel_o, "TakeIn", {})
                 card = want_card
+                dwell.took()
             if lt:
                 call(lt_o, "UpdateLowerThird", lt)
                 call(lt_o, "TakeIn", {})

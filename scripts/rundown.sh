@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The operator's rundown: one key per item. Replays run at 5x with key moments held 7 s; Ctrl+C stops the item
+# The operator's rundown: one key per item. Replays run at 3x with key moments held 11 s; Ctrl+C stops the item
 # that's running (the graphics keep what they show) and returns here.
 #
 #   scripts/rundown.sh          # interactive: press a key
@@ -15,8 +15,8 @@
 #
 # Talks to 127.0.0.1:30010 only, through the scripts it runs.
 HERE="$(cd "$(dirname "$0")" && pwd)"
-SPEED=5
-HOLD=7
+SPEED=3
+HOLD=11
 py() { python3 -I "$HERE/$1" "${@:2}"; }
 
 run_key() {

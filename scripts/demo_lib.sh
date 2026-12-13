@@ -8,7 +8,7 @@
 #     data files (scripts/slates.py); Game 7, Super Bowl LI and the NLCS then have their replay's own opener lower
 #     third with its data credit;
 #   - crawls that Classic's ON THIS DAY news on the ticker (data/on_this_day.json, Wikipedia, CC BY-SA 4.0);
-#   - plays its replay at 5x with --camera: slow push-ins on the key moments, which hold 7 s (Kobe's 81: the
+#   - plays its replay at 3x with --camera: slow push-ins on the key moments, which hold 11 s (Kobe's 81: the
 #     camera orbits the court on the final line);
 #   - ends on a frame check of its final state (scripts/check_frame.sh), held 6 s.
 # After the last segment, an end slate lists every data credit in full (held 6 s).
@@ -22,9 +22,11 @@ set -euo pipefail
 HERE="${HERE:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
 . "$HERE/rc_lib.sh"
 
-REPLAY_SPEED=5   # replays at 5x
-HOLD=7           # seconds on each key moment
-END_HOLD=6       # seconds on each segment's final state
+REPLAY_SPEED=3   # replays at 3x (scripts/pacing.py: cards stay on 8 s or more, lower thirds 9 s)
+HOLD=11          # seconds on each key moment
+END_HOLD=10      # seconds on each segment's final state
+BREATHE=2        # seconds of empty frame after each CLEAR, before the next title card
+VIEW_HOLD=9      # seconds a chart holds a view before and after it transforms
 
 # call <object> <function> <json>: stops the demo if anything is refused.
 call() {
@@ -77,13 +79,13 @@ slate() {
   take "$SLATE" Out
   sleep 0.6
 }
-# end_slate: every data credit, in full, 6 s.
+# end_slate: every data credit, in full, about 11 s.
 end_slate() {
   cue "End slate: DATA CREDITS, every credit line in full"
   call "$SLATE" UpdateSlate "$(python3 -I "$HERE/slates.py" credits)"
   take "$SLATE" In
   checkpoint credits "$SLATE"
-  sleep 4.5
+  sleep 9
   take "$SLATE" Out
   sleep 0.6
 }
@@ -123,28 +125,28 @@ seg_kobe() {
   chart --payload-period 3
   kobe --period 3
   take "$BUG" In; take "$CHART" In; take "$TICK" In; take "$PANEL" In
-  local t=10 fga
+  local t=16 fga
   for fga in $(seq 34 46); do
     at "$t" "  Kobe shot $fga of 46"
     chart --payload-fga "$fga"
     kobe --fga "$fga"
-    t="$(python3 -I -c "print($t + 1.8)")"
+    t="$(python3 -I -c "print($t + 3)")"
   done
-  at 34 "  Final free throws: FG 28-46, 3PT 7-13, FT 18-20 (81 pts); the camera orbits the court"
+  at 58 "  Final free throws: FG 28-46, 3PT 7-13, FT 18-20 (81 pts); the camera orbits the court"
   chart --payload-period 4
   kobe --period 4
   call "$RIG" CameraMove '{"Preset": "OrbitCourt", "Focus": ""}'
   checkpoint kobe "$BUG" "$CHART" "$TICK" "$PANEL"   # waits for the orbit to end on the program frame
   cue "  DATA DELAYED on the ticker and the shot chart (both hold what they show)"
   delayed "$TICK" true; delayed "$CHART" true
-  sleep 2
+  sleep 5
   cue "  Data restored"
   delayed "$TICK" false; delayed "$CHART" false
-  sleep 1
+  sleep "$VIEW_HOLD"
   cue "  The same 46 shots by area: the markers glide to RIM, PAINT, MID-RANGE, CORNER 3, ABOVE THE BREAK 3"
   call "$CHART" Transform '{"View": "Zones"}'
   checkpoint kobe-zones "$BUG" "$CHART" "$TICK" "$PANEL"
-  sleep 2.5
+  sleep "$VIEW_HOLD"
 }
 
 seg_rams() {
@@ -156,13 +158,14 @@ seg_rams() {
   replay replay_rams_chiefs.py --jump --hold "$HOLD" --camera
   cue "HOLD: FINAL, the QB duel's final lines"
   checkpoint rams "$FBUG" "$DUEL" "$TICK" "$PANEL"
+  sleep "$END_HOLD"
   cue "  Mahomes' pass chart, then the same attempts as SHORT / MEDIUM / DEEP"
   take "$DUEL" Out
   take "$PASS" In
-  sleep 1.2
+  sleep "$VIEW_HOLD"
   call "$PASS" Transform '{"View": "Depth"}'
   checkpoint rams-depth "$FBUG" "$PASS" "$TICK" "$PANEL"
-  sleep 1.5
+  sleep "$VIEW_HOLD"
 }
 
 seg_brady() {
@@ -186,11 +189,11 @@ seg_ws() {
   replay replay_ws_g1.py --jump --hold "$HOLD" --camera
   cue "HOLD: the spray chart with the slam outlined, FINAL/10"
   checkpoint ws "$BBUG" "$SPRAY" "$TICK" "$PANEL"
-  sleep 1.5
+  sleep "$VIEW_HOLD"
   cue "  The same balls in play by hit type: each flies into its column, the counts count up"
   call "$SPRAY" Transform '{"View": "Totals"}'
   checkpoint ws-totals "$BBUG" "$SPRAY" "$TICK" "$PANEL"
-  sleep 1.5
+  sleep "$VIEW_HOLD"
 }
 
 seg_ohtani() {
@@ -256,12 +259,12 @@ run_demo() {
   while [ "$n" -gt 0 ]; do echo "  starting in $n"; sleep 1; n=$((n - 1)); done
   T0="$(now)"
   section "Start: CLEAR"
-  clear_all start
+  clear_all start; sleep "$BREATHE"
   local i=0
   for s in "$@"; do
     i=$((i + 1))
     "seg_$s"
-    cue "CLEAR"; clear_all "clear-$s"
+    cue "CLEAR"; clear_all "clear-$s"; sleep "$BREATHE"
   done
   section "End: credits, CLEAR"
   end_slate

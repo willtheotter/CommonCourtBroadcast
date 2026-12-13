@@ -15,7 +15,7 @@ left, 92-89 with 53 s left, 93-89 with 10.6 s left, and the final. So the bug sh
     the source gives no time, so the bug keeps 0:53), the free throw (10.6, 93-89), FINAL;
   - at FINAL the stat card (scoring by quarter and the final) and James' line on the lower third.
 
-The 4th-quarter moments are spaced by their game clock at --speed (at least 2.5 s apart); the bug's clock shows
+The 4th-quarter moments are spaced by their game clock at --speed (at least 4 s apart); the bug's clock shows
 the last time the source states and doesn't run in between. Lower thirds are on 5 s, or --hold seconds for THE
 BLOCK and THE SHOT, where the replay also pauses. At the end it reads the graphics back and checks the ground
 truth (scripts/verify_g7.py). Prints PASS or FAIL (exit 0 / 1). Talks to 127.0.0.1:30010 only, calling allowlisted
@@ -31,6 +31,7 @@ import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import pacing  # noqa: E402
 sys.dont_write_bytecode = True
 import g7  # noqa: E402
 import camera_cue  # noqa: E402
@@ -39,11 +40,11 @@ import left_panel as lp  # noqa: E402
 
 RC = "http://127.0.0.1:30010"
 LEVEL_PREFIX = os.environ.get("LEVEL_PREFIX", "/Game/Main.Main:PersistentLevel")
-SPEEDS = (1, 5, 20)
-OPENER_SECONDS = 5.0
-QUARTER_SECONDS = 3.0
-MIN_GAP = 2.5
-LOWER_THIRD_SECONDS = 5.0
+SPEEDS = pacing.SPEEDS
+OPENER_SECONDS = 9.0
+QUARTER_SECONDS = 6.0
+MIN_GAP = 4.0
+LOWER_THIRD_SECONDS = pacing.LOWER_THIRD_SECONDS
 HELD = ("THE BLOCK", "THE SHOT")
 
 
