@@ -38,4 +38,16 @@ public:
 	 */
 	UFUNCTION(BlueprintCallable, Category = "CC|Checks")
 	static TArray<FString> CheckProgramText(const FString& ExpectOnAir, const FString& FrameName);
+
+	/**
+	 * Motion check, on what the operator sees: reads the editor's level viewport (the one piloting ProgramCamera;
+	 * if none is, the first perspective viewport is set to pilot it) on Frames consecutive engine frames (1-30),
+	 * measures the text edges inside Region ("x,y,w,h" in program-canvas px, 1920x1080), and writes
+	 * Saved/CCChecks/<FrameName>-motion.txt (plus a PNG crop per frame) when done. Returns at once:
+	 *   "started|<viewport WxH>|<frame rect in the viewport>|<region in the viewport>" or "error|<why>".
+	 * Each frame's line in the file: "frame|i|<mean edge width px>|<edges per row>|<edges per column>|<contrast>|<edges>",
+	 * then "done". A smeared or doubled frame has wider edges, or more of them, than the same text at rest.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "CC|Checks")
+	static FString StartMotionCapture(const FString& FrameName, int32 Frames, const FString& Region);
 };

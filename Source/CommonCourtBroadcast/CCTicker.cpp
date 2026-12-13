@@ -612,7 +612,9 @@ void ACCTicker::LayoutCrawl()
 					Glyph->SetTextRenderColor(ToTextColor(GlyphColor(G.Kind)));
 					SlotKeys[Slot] = Key;
 				}
-				Glyph->SetRelativeLocation(ToLocal(Left, CentreY + TextVerticalOffset, LayerCrawl));
+				// Whole canvas pixels (1 px = 1 output pixel at 1080p): a letter never lands between pixels, so its
+				// edges don't shimmer softer and sharper as it crawls.
+				Glyph->SetRelativeLocation(ToLocal(FMath::RoundToFloat(Left), CentreY + TextVerticalOffset, LayerCrawl));
 				Glyph->SetRelativeRotation(FRotator::ZeroRotator);
 				Glyph->SetVerticalAlignment(EVRTA_TextCenter);
 				if (!Glyph->IsVisible())

@@ -132,6 +132,26 @@ Then `Config/DefaultGame.ini`'s Default Font points at it:
 Runtime again, every graphic's text is invisible and the log says
 `Font BarlowCondensed-SemiBold_Font uses Font Cache Type = Runtime`. Restart the editor once to be sure every graphic redraws with it.
 
+## E. Moving text stays sharp (no setup: project settings)
+
+UE5's default anti-aliasing (TSR) blends each frame with earlier ones. On thin, bright text moving over a dark
+plate (the ticker's crawl, rolling digits, cards swinging in) that history smears and doubles the letters, while
+static graphics look sharp. `Config/DefaultEngine.ini` therefore sets, for the editor viewport and any output:
+
+- `r.AntiAliasingMethod=1` (FXAA: works on each frame alone, no history),
+- `r.MotionBlurQuality=0` (no motion blur, whatever a camera's post process says; `r.DefaultFeature.MotionBlur=False` was already set).
+
+The crawl also places each letter on a whole canvas pixel. `scripts/test_motion.sh` checks it on what the operator
+sees: it reads the editor's level viewport on consecutive frames (`UCCFrameCheck::StartMotionCapture`; if no
+viewport pilots ProgramCamera, the first perspective viewport is set to, in game view), and compares the text edges
+of the crawl, rolling digits, a card swinging in and a lower third's light sweep with the same text at rest.
+Smeared text has wider edges, doubled text more of them. Under TSR the moving crawl had up to 1.31× the edges per
+row of the crawl at rest; with FXAA it measures the same as at rest. Allowlist row:
+
+| Class Path | Function Name |
+|---|---|
+| `/Script/CommonCourtBroadcast.CCFrameCheck` | `StartMotionCapture` |
+
 ## Save
 
 **File → Save All** (the level, `M_CC_Unlit` and `BarlowCondensed-SemiBold_Font`).

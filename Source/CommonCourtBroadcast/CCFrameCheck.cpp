@@ -14,6 +14,12 @@
 #include "Misc/Paths.h"
 #include "RenderingThread.h"
 #include "TextureResource.h"
+#include "Containers/Ticker.h"
+#include "Misc/FileHelper.h"
+#if WITH_EDITOR
+#include "Editor.h"
+#include "LevelEditorViewport.h"
+#endif
 
 DEFINE_LOG_CATEGORY_STATIC(LogCCFrameCheck, Log, All);
 
@@ -422,4 +428,242 @@ TArray<FString> UCCFrameCheck::CheckProgramText(const FString& ExpectOnAir, cons
 	Out.Insert(FString::Printf(TEXT("frame|%dx%d|%s|%d|%d"), Width, Height, *Png, Strings, Problems), 0);
 	UE_LOG(LogCCFrameCheck, Log, TEXT("CheckProgramText: %d strings, %d problem(s); frame saved to %s"), Strings, Problems, *Png);
 	return Out;
+}
+
+// ---------------------------------------------------------------------------
+// Motion check: consecutive frames of the editor's level viewport
+
+namespace CCMotion
+{
+	struct FState
+	{
+		bool bRunning = false;
+		int32 Want = 0;
+		int32 Skip = 0;          // frames to let pass first (the viewport was just set to pilot the camera)
+		int32 Got = 0;
+		FIntRect Rect;           // the region, in viewport px
+		FString Name;
+		TArray<FString> Lines;
+		FTSTicker::FDelegateHandle Ticker;
+	};
+	FState State;
+
+	/** Mean width (px) of the edges along one direction, and how many: a run of same-sign steps that together
+	 * change luminance by at least a quarter of the region's contrast is one edge. */
+	void Edges(const TArray<float>& L, int32 W, int32 H, bool bRows, float Contrast, double& WidthSum, int32& Count)
+	{
+		const int32 Lines = bRows ? H : W;
+		const int32 Len = bRows ? W : H;
+		const float Need = Contrast * 0.25f;
+		const float Step = FMath::Max(2.f, Contrast * 0.02f);
+		for (int32 Line = 0; Line < Lines; ++Line)
+		{
+			auto At = [&](int32 i) { return bRows ? L[Line * W + i] : L[i * W + Line]; };
+			int32 RunStart = -1, Sign = 0;
+			float RunFrom = 0.f;
+			for (int32 i = 1; i <= Len; ++i)
+			{
+				const float D = i < Len ? At(i) - At(i - 1) : 0.f;
+				const int32 S = D > Step ? 1 : (D < -Step ? -1 : 0);
+				if (S != Sign)
+				{
+					if (Sign != 0 && FMath::Abs(At(i - 1) - RunFrom) >= Need)
+					{
+						WidthSum += (i - 1) - RunStart;
+						++Count;
+					}
+					Sign = S;
+					RunStart = i - 1;
+					RunFrom = At(i - 1);
+				}
+			}
+		}
+	}
+
+#if WITH_EDITOR
+	FLevelEditorViewportClient* FindViewport(AActor* Camera, bool& bLocked)
+	{
+		bLocked = false;
+		if (!GEditor)
+		{
+			return nullptr;
+		}
+		FLevelEditorViewportClient* First = nullptr;
+		for (FLevelEditorViewportClient* VC : GEditor->GetLevelViewportClients())
+		{
+			if (!VC || !VC->Viewport || !VC->IsPerspective() || VC->Viewport->GetSizeXY().X <= 0)
+			{
+				continue;
+			}
+			if (VC->GetActiveActorLock().Get() == Camera)
+			{
+				// The program view: no grid or editor icons.
+				if (!VC->IsInGameView())
+				{
+					VC->SetGameView(true);
+				}
+				return VC;
+			}
+			First = First ? First : VC;
+		}
+		if (First && Camera)
+		{
+			First->SetActorLock(Camera);
+			First->bLockedCameraView = true;
+			First->UpdateViewForLockedActor();
+			First->SetGameView(true);
+			bLocked = true;
+		}
+		return First;
+	}
+#endif
+
+	bool Tick(float)
+	{
+#if WITH_EDITOR
+		FState& S = State;
+		if (S.Skip > 0)
+		{
+			--S.Skip;
+			return true;
+		}
+		UWorld* World = CCFrameCheck::EditorOrPlayWorld();
+		AActor* Camera = World ? CCFrameCheck::FindProgramCamera(World) : nullptr;
+		bool bLocked = false;
+		FLevelEditorViewportClient* VC = FindViewport(Camera, bLocked);
+		// The whole viewport, cropped here: a sub-rectangle read comes back from the wrong place on Metal.
+		TArray<FColor> Full, Pixels;
+		const FIntPoint Size = VC ? VC->Viewport->GetSizeXY() : FIntPoint::ZeroValue;
+		const bool bRead = VC && VC->Viewport->ReadPixels(Full, FReadSurfaceDataFlags()) && Full.Num() == Size.X * Size.Y &&
+			S.Rect.Max.X <= Size.X && S.Rect.Max.Y <= Size.Y;
+		if (bRead)
+		{
+			Pixels.Reserve(S.Rect.Area());
+			for (int32 Y = S.Rect.Min.Y; Y < S.Rect.Max.Y; ++Y)
+			{
+				Pixels.Append(&Full[Y * Size.X + S.Rect.Min.X], S.Rect.Width());
+			}
+		}
+		if (!bRead || Pixels.Num() != S.Rect.Area())
+		{
+			S.Lines.Add(TEXT("error|couldn't read the viewport"));
+			S.Got = S.Want;
+		}
+		else
+		{
+			const int32 W = S.Rect.Width(), H = S.Rect.Height();
+			TArray<float> L;
+			L.SetNumUninitialized(Pixels.Num());
+			TArray<float> Sorted;
+			for (int32 i = 0; i < Pixels.Num(); ++i)
+			{
+				Pixels[i].A = 255;
+				L[i] = CCFrameCheck::Luma(Pixels[i]);
+			}
+			Sorted = L;
+			Sorted.Sort();
+			const float Contrast = Sorted[FMath::Min(Sorted.Num() - 1, int32(Sorted.Num() * 0.99f))] - Sorted[int32(Sorted.Num() * 0.01f)];
+			double WidthSum = 0.0;
+			int32 RowEdges = 0, ColEdges = 0;
+			Edges(L, W, H, true, Contrast, WidthSum, RowEdges);
+			Edges(L, W, H, false, Contrast, WidthSum, ColEdges);
+			const int32 All = RowEdges + ColEdges;
+			S.Lines.Add(FString::Printf(TEXT("frame|%d|%.3f|%.3f|%.3f|%.1f|%d"), S.Got, All ? WidthSum / All : 0.0,
+				float(RowEdges) / FMath::Max(H, 1), float(ColEdges) / FMath::Max(W, 1), Contrast, All));
+			const FString Png = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("CCChecks") /
+				FString::Printf(TEXT("%s-motion-%02d.png"), *S.Name, S.Got));
+			FImageUtils::SaveImageByExtension(*Png, FImageView(Pixels.GetData(), W, H, EGammaSpace::sRGB));
+			++S.Got;
+		}
+		if (S.Got < S.Want)
+		{
+			return true;
+		}
+		S.Lines.Add(TEXT("done"));
+		const FString Txt = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("CCChecks") / (S.Name + TEXT("-motion.txt")));
+		FFileHelper::SaveStringArrayToFile(S.Lines, *Txt);
+		S.bRunning = false;
+		S.Ticker.Reset();
+		return false;
+#else
+		return false;
+#endif
+	}
+}
+
+FString UCCFrameCheck::StartMotionCapture(const FString& FrameName, int32 Frames, const FString& Region)
+{
+#if WITH_EDITOR
+	using namespace CCFrameCheck;
+	CCMotion::FState& S = CCMotion::State;
+	if (S.bRunning)
+	{
+		return TEXT("error|a motion capture is already running");
+	}
+	if (Frames < 1 || Frames > 30)
+	{
+		return TEXT("error|Frames must be 1-30");
+	}
+	TArray<FString> Parts;
+	Region.ParseIntoArray(Parts, TEXT(","));
+	if (Parts.Num() != 4)
+	{
+		return TEXT("error|Region must be x,y,w,h in canvas px");
+	}
+	const float RX = FCString::Atof(*Parts[0]), RY = FCString::Atof(*Parts[1]), RW = FCString::Atof(*Parts[2]), RH = FCString::Atof(*Parts[3]);
+	if (RW < 4.f || RH < 4.f || RX < 0.f || RY < 0.f || RX + RW > Width || RY + RH > Height)
+	{
+		return TEXT("error|Region must lie inside the 1920x1080 canvas");
+	}
+	UWorld* World = EditorOrPlayWorld();
+	ACameraActor* Camera = World ? FindProgramCamera(World) : nullptr;
+	if (!Camera)
+	{
+		return TEXT("error|no camera actor labelled ProgramCamera in the level (docs/FRAME.md C)");
+	}
+	bool bLocked = false;
+	FLevelEditorViewportClient* VC = CCMotion::FindViewport(Camera, bLocked);
+	if (!VC)
+	{
+		return TEXT("error|no perspective level viewport to read");
+	}
+	// The camera's 16:9 frame inside the viewport: letterboxed or pillarboxed to fit when the aspect is constrained.
+	const FIntPoint Size = VC->Viewport->GetSizeXY();
+	const float Aspect = float(Width) / Height;
+	FBox2D Frame(FVector2D(0, 0), FVector2D(Size.X, Size.Y));
+	if (Size.X > Size.Y * Aspect)
+	{
+		const float FW = Size.Y * Aspect;
+		Frame = FBox2D(FVector2D((Size.X - FW) * 0.5f, 0), FVector2D((Size.X + FW) * 0.5f, Size.Y));
+	}
+	else
+	{
+		const float FH = Size.X / Aspect;
+		Frame = FBox2D(FVector2D(0, (Size.Y - FH) * 0.5f), FVector2D(Size.X, (Size.Y + FH) * 0.5f));
+	}
+	const float Scale = Frame.GetSize().X / Width;
+	S.Rect = FIntRect(FMath::FloorToInt32(Frame.Min.X + RX * Scale), FMath::FloorToInt32(Frame.Min.Y + RY * Scale),
+		FMath::CeilToInt32(Frame.Min.X + (RX + RW) * Scale), FMath::CeilToInt32(Frame.Min.Y + (RY + RH) * Scale));
+	S.Rect.Clip(FIntRect(0, 0, Size.X, Size.Y));
+	S.Name = FrameName.IsEmpty() ? FString(TEXT("motion")) : FrameName;
+	for (TCHAR& Ch : S.Name)
+	{
+		Ch = FChar::IsAlnum(Ch) || Ch == TEXT('-') || Ch == TEXT('_') ? Ch : TEXT('_');
+	}
+	S.Want = Frames;
+	S.Skip = bLocked ? 10 : 2;
+	S.Got = 0;
+	S.Lines.Reset();
+	S.Lines.Add(FString::Printf(TEXT("viewport|%dx%d|%s|%s|scale %.3f%s"), Size.X, Size.Y, *RectText(Frame),
+		*FString::Printf(TEXT("%d,%d,%d,%d"), S.Rect.Min.X, S.Rect.Min.Y, S.Rect.Width(), S.Rect.Height()), Scale,
+		bLocked ? TEXT("|set to pilot ProgramCamera") : TEXT("")));
+	const FString Dir = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("CCChecks"));
+	IFileManager::Get().MakeDirectory(*Dir, true);
+	IFileManager::Get().Delete(*(Dir / (S.Name + TEXT("-motion.txt"))));
+	S.bRunning = true;
+	S.Ticker = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateStatic(&CCMotion::Tick));
+	return TEXT("started|") + S.Lines[0].RightChop(9);
+#else
+	return TEXT("error|the motion check reads the editor viewport; editor builds only");
+#endif
 }

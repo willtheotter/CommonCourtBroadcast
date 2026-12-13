@@ -7,5 +7,11 @@ public class CommonCourtBroadcast : ModuleRules
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "DeveloperSettings", "ImageCore", "RenderCore" });
+
+		// The motion check reads the editor's level viewport (what the operator actually sees).
+		if (Target.bBuildEditor)
+		{
+			PrivateDependencyModuleNames.AddRange(new string[] { "UnrealEd", "Slate", "SlateCore" });
+		}
 	}
 }
