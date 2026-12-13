@@ -4,12 +4,19 @@
     import camera_cue
     camera_cue.push("CCLowerThird_1")        # PushIn toward that on-air graphic: 4 s in, 2 s hold, 2 s back
 
+Every accepted push has its peak frame checked (scripts/check_frame.sh with CC_ANY_FRAME=1, in the background,
+PushSeconds + 0.5 s after the cue): every on-air graphic inside title safe, no overlaps, no stray ink. A failure is
+printed and written to Saved/CCChecks/peak-failed.txt (scripts/demo_lib.sh stops on it). CC_PEAK_CHECK=0 skips it.
+
 The camera is dressing, not data: a push the rig refuses (focus off air, no ProgramCamera) is printed and the
 replay carries on; a missing rig is printed once. Moves never stack: a push started mid-move restarts from the
 program frame. Talks to 127.0.0.1:30010 only, calling the allowlisted CCCameraRig CameraMove.
 """
 import json
 import os
+import subprocess
+import threading
+import time
 import urllib.error
 import urllib.request
 
@@ -17,6 +24,9 @@ RC = "http://127.0.0.1:30010"
 LEVEL_PREFIX = os.environ.get("LEVEL_PREFIX", "/Game/Main.Main:PersistentLevel")
 _rig = None
 _missing = False
+_peaks = 0
+HERE = os.path.dirname(os.path.abspath(__file__))
+FAILED = os.path.join(HERE, "..", "Saved", "CCChecks", "peak-failed.txt")
 
 
 def _put(route, body):
@@ -62,5 +72,36 @@ def move(preset, focus=""):
     return took
 
 
+def _read(prop):
+    code, body = _put("/remote/object/property", {"ObjectPath": _rig, "PropertyName": prop, "Access": "READ_ACCESS"})
+    return json.loads(body).get(prop) if code == 200 else None
+
+
+def _peak_check(name, wait):
+    time.sleep(wait)
+    r = subprocess.run(["bash", os.path.join(HERE, "check_frame.sh"), name, "any"], capture_output=True, text=True,
+                       env=dict(os.environ, CC_ANY_FRAME="1"))
+    fails = [l.strip() for l in r.stdout.splitlines() if "FAIL" in l]
+    if r.returncode == 0:
+        print(f"         camera: peak frame {name} OK (inside title safe, no overlaps)", flush=True)
+    else:
+        print(f"         camera: peak frame {name} FAILED: " + ("; ".join(fails) or r.stdout.strip()[-200:]), flush=True)
+        os.makedirs(os.path.dirname(FAILED), exist_ok=True)
+        with open(FAILED, "a") as f:
+            f.write(f"{name}: " + "; ".join(fails) + "\n")
+
+
 def push(focus=""):
-    return move("PushIn", focus.rsplit(".", 1)[-1] if focus else "")
+    global _peaks
+    took = move("PushIn", focus.rsplit(".", 1)[-1] if focus else "")
+    if took:
+        scale, anchor = _read("PushScale"), _read("PushAnchor")
+        if scale:
+            print(f"         camera: grows {100 * (scale - 1):.1f}% around {anchor}", flush=True)
+        if os.environ.get("CC_PEAK_CHECK", "1") != "0":
+            _peaks += 1
+            wait = float(_read("PushSeconds") or 4) + 0.5
+            name = f"peak-{os.getpid()}-{_peaks}"
+            # Not a daemon: the replay waits for its last peak check before it exits.
+            threading.Thread(target=_peak_check, args=(name, wait)).start()
+    return took

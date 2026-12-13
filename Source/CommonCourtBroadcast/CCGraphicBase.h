@@ -112,6 +112,10 @@ public:
 	/** Where the graphic's box (and anything drawn outside it, e.g. a REPLAY tag) lands on the program canvas, px. */
 	FBox2D GetCanvasRect() const;
 
+	/** Set by the CC Camera Rig while a move carries this graphic along with the camera (so it stays put on
+	 * screen); GetCanvasRect takes it off, so the rectangle is still the program one. Zero at rest. */
+	FVector RideOffset = FVector::ZeroVector;
+
 	/** Re-applies look, layout and text (Project Settings changes call this on every graphic). */
 	void RefreshGraphic();
 

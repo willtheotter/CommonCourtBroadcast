@@ -5,7 +5,7 @@ OK / FAIL / INFO, then END. Exits 1 if anything failed.
     rc_call "$CHECK" CheckProgramText '{...}' | sed '$d' | python3 -I scripts/frame_report.py
 
 Strings: every judged string must be drawn as letters (OK); SMALL ones aren't judged. Whole frame (the "@" lines):
-an off-air graphic with a visible part, a graphic drawing plates with no text on them, two graphics drawing in the same place, lit pixels outside every on-air
+an off-air graphic with a visible part, a graphic drawing plates with no text on them, two graphics drawing in the same place, an on-air graphic drawn outside title safe, lit pixels outside every on-air
 graphic, and the on-air set against ExpectOnAir all fail.
 
 CC_CLIP (environment): "Actor:x0:x1;..." frame columns where that graphic's text is fully visible. A string of
@@ -58,6 +58,13 @@ def main():
 
     on_air = [f for f in frame if f[0] == "@graphic"]
     print("INFO on air: " + (", ".join(f"{f[1]} ({f[2]})" for f in on_air) or "nothing"))
+    # Title safe (96 / 54 px at 1920x1080), on what is drawn: a push-in that grows a graphic past it fails.
+    w, h = (int(v) for v in head[1].split("x"))
+    sx, sy, slack = 96 * w / 1920, 54 * h / 1080, 2
+    for f in on_air:
+        x, y, gw, gh = (int(v) for v in f[2].split(","))
+        if x < sx - slack or y < sy - slack or x + gw > w - sx + slack or y + gh > h - sy + slack:
+            fail(f"{f[1]} is drawn outside title safe at {f[2]} (margins 96 / 54 px)")
     for f in frame:
         kind = f[0]
         if kind == "@expect":

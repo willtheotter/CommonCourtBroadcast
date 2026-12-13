@@ -17,6 +17,24 @@ namespace CCCameraRig
 		return T * T * (3.f - 2.f * T);
 	}
 
+	/** One axis of a push: the anchor A and the largest scale so [Lo, Hi] grown by S about A stays inside [Min, Max]. */
+	float MaxScale(float Lo, float Hi, float Min, float Max)
+	{
+		return Hi - Lo > 1.f ? FMath::Max(1.f, (Max - Min) / (Hi - Lo)) : 100.f;
+	}
+	float Anchor(float Lo, float Hi, float Min, float Max, float S)
+	{
+		const float Centre = (Lo + Hi) * 0.5f;
+		if (S <= 1.0001f)
+		{
+			return Centre;
+		}
+		// A + S(Lo - A) >= Min  and  A + S(Hi - A) <= Max.
+		const float From = (S * Hi - Max) / (S - 1.f);
+		const float To = (S * Lo - Min) / (S - 1.f);
+		return From <= To ? FMath::Clamp(Centre, From, To) : (From + To) * 0.5f;
+	}
+
 	bool NameMatches(const AActor* Actor, const FString& Name)
 	{
 #if WITH_EDITOR
@@ -42,6 +60,7 @@ void ACCCameraRig::BeginDestroy()
 		FTSTicker::RemoveTicker(Ticker);
 		Ticker.Reset();
 	}
+	ReleaseRiders();
 	Super::BeginDestroy();
 }
 
@@ -112,10 +131,12 @@ void ACCCameraRig::CameraMove(const FString& Preset, const FString& Focus)
 	}
 
 	FVector NewTarget = FVector::ZeroVector;
+	float NewTravel = PushAmount;
+	float NewScale = 1.f / (1.f - PushAmount);
 	const FString F = Focus.TrimStartAndEnd();
 	if (bPush)
 	{
-		// The focus point on the canvas plane: a named on-air graphic's centre, or the frame centre.
+		// The focus point on the canvas plane: a point on the named on-air graphic, or the frame centre.
 		FVector2D Centre(CCCanvas::Width * 0.5f, CCCanvas::Height * 0.5f);
 		if (!F.IsEmpty())
 		{
@@ -138,7 +159,44 @@ void ACCCameraRig::CameraMove(const FString& Preset, const FString& Focus)
 				UE_LOG(LogCCCamera, Warning, TEXT("%s: CameraMove refused: %s is not on air"), *GetName(), *F.Left(60));
 				return;
 			}
-			Centre = Graphic->GetCanvasRect().GetCenter();
+			// Its room: title safe, less a gap to every other on-air graphic beside it (they stay put on screen).
+			const FBox2D R = Graphic->GetCanvasRect();
+			constexpr float Gap = 8.f;
+			FVector2D RoomMin(FMath::Min(CCCanvas::SafeX, R.Min.X), FMath::Min(CCCanvas::SafeY, R.Min.Y));
+			FVector2D RoomMax(FMath::Max(CCCanvas::Width - CCCanvas::SafeX, R.Max.X), FMath::Max(CCCanvas::Height - CCCanvas::SafeY, R.Max.Y));
+			for (TActorIterator<ACCGraphicBase> It(GetWorld()); It; ++It)
+			{
+				if (*It == Graphic || !It->bOnAir)
+				{
+					continue;
+				}
+				const FBox2D O = It->GetCanvasRect();
+				// Apart on an axis: the larger clear distance decides which way it limits the growth.
+				const float Above = R.Min.Y - O.Max.Y, Below = O.Min.Y - R.Max.Y;
+				const float Left = R.Min.X - O.Max.X, Right = O.Min.X - R.Max.X;
+				const float ApartY = FMath::Max(Above, Below), ApartX = FMath::Max(Left, Right);
+				if (ApartY < -0.5f && ApartX < -0.5f)
+				{
+					continue; // overlapping already: nothing to keep clear of
+				}
+				if (ApartY >= ApartX)
+				{
+					if (Above >= Below) { RoomMin.Y = FMath::Max(RoomMin.Y, FMath::Min(O.Max.Y + Gap, R.Min.Y)); }
+					else { RoomMax.Y = FMath::Min(RoomMax.Y, FMath::Max(O.Min.Y - Gap, R.Max.Y)); }
+				}
+				else
+				{
+					if (Left >= Right) { RoomMin.X = FMath::Max(RoomMin.X, FMath::Min(O.Max.X + Gap, R.Min.X)); }
+					else { RoomMax.X = FMath::Min(RoomMax.X, FMath::Max(O.Min.X - Gap, R.Max.X)); }
+				}
+			}
+			NewScale = FMath::Min3(NewScale, CCCameraRig::MaxScale(R.Min.X, R.Max.X, RoomMin.X, RoomMax.X),
+				CCCameraRig::MaxScale(R.Min.Y, R.Max.Y, RoomMin.Y, RoomMax.Y));
+			// Parts sit a little in front of the canvas plane and come out a hair larger: keep half a percent back.
+			NewScale = FMath::Max(1.f, NewScale - 0.005f);
+			NewTravel = 1.f - 1.f / NewScale;
+			Centre = FVector2D(CCCameraRig::Anchor(R.Min.X, R.Max.X, RoomMin.X, RoomMax.X, NewScale),
+				CCCameraRig::Anchor(R.Min.Y, R.Max.Y, RoomMin.Y, RoomMax.Y, NewScale));
 		}
 		NewTarget = FVector(CCCanvas::OriginX - Centre.X, 100.f, CCCanvas::OriginZ - Centre.Y);
 	}
@@ -156,7 +214,28 @@ void ACCCameraRig::CameraMove(const FString& Preset, const FString& Focus)
 
 	// A move started mid-move begins from the program frame, so moves never stack.
 	Camera = Cam;
+	ReleaseRiders();
 	Cam->SetActorLocationAndRotation(ProgramLocation, ProgramRotation);
+
+	// Every graphic but the focus (or, for the orbit, the shot chart) rides with the camera.
+	const ACCGraphicBase* Still = nullptr;
+	for (TActorIterator<ACCGraphicBase> It(GetWorld()); It; ++It)
+	{
+		if (bPush ? (!F.IsEmpty() && CCCameraRig::NameMatches(*It, F)) : It->IsA<ACCShotChart>())
+		{
+			Still = *It;
+		}
+	}
+	for (TActorIterator<ACCGraphicBase> It(GetWorld()); It; ++It)
+	{
+		if (*It != Still && (bPush ? !F.IsEmpty() : true))
+		{
+			Riders.Add({ *It, It->GetActorLocation(), It->GetActorQuat() });
+		}
+	}
+	PushTravel = bPush ? NewTravel : 0.f;
+	PushScale = bPush ? 1.f / (1.f - NewTravel) : 1.f;
+	PushAnchor = bPush ? FString::Printf(TEXT("%.0f,%.0f"), CCCanvas::OriginX - NewTarget.X, CCCanvas::OriginZ - NewTarget.Z) : FString();
 	Move = bPush ? EMove::PushIn : EMove::Orbit;
 	Target = NewTarget;
 	Elapsed = 0.f;
@@ -168,6 +247,11 @@ void ACCCameraRig::CameraMove(const FString& Preset, const FString& Focus)
 		Ticker = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateUObject(this, &ACCCameraRig::OnTicker));
 	}
 	UE_LOG(LogCCCamera, Log, TEXT("%s: CameraMove %s%s"), *GetName(), *CurrentPreset, CurrentFocus.IsEmpty() ? TEXT("") : *(TEXT(" on ") + CurrentFocus));
+	if (bPush)
+	{
+		UE_LOG(LogCCCamera, Log, TEXT("%s: PushIn grows the focus %.1f%% around %s (%d graphics ride with the camera)"),
+			*GetName(), (PushScale - 1.f) * 100.f, *PushAnchor, Riders.Num());
+	}
 }
 
 bool ACCCameraRig::OnTicker(float DeltaSeconds)
@@ -207,7 +291,9 @@ bool ACCCameraRig::PlaceCamera()
 			Amount = 1.f - CCCameraRig::Ease((Elapsed - Out - PushHoldSeconds) / Back);
 		}
 		// Along the line to the focus point, rotation unchanged: the focus stays put on screen and grows.
-		Cam->SetActorLocationAndRotation(FMath::Lerp(ProgramLocation, Target, PushAmount * Amount), ProgramRotation);
+		const FVector Location = FMath::Lerp(ProgramLocation, Target, PushTravel * Amount);
+		Cam->SetActorLocationAndRotation(Location, ProgramRotation);
+		PlaceRiders(Location - ProgramLocation, FQuat::Identity, FVector::ZeroVector);
 		return true;
 	}
 	const float Total = FMath::Max(OrbitSeconds, 0.5f);
@@ -220,7 +306,36 @@ bool ACCCameraRig::PlaceCamera()
 	const FQuat Turn(FVector::UpVector, FMath::DegreesToRadians(Angle));
 	const FVector Location = Target + Turn.RotateVector(ProgramLocation - Target);
 	Cam->SetActorLocationAndRotation(Location, (Turn * ProgramRotation.Quaternion()).Rotator());
+	PlaceRiders(FVector::ZeroVector, Turn, Target);
 	return true;
+}
+
+void ACCCameraRig::PlaceRiders(const FVector& Delta, const FQuat& Turn, const FVector& Pivot)
+{
+	// Moved exactly as the camera is (translated, or turned about the pivot), so each stays put on screen.
+	for (const FRider& R : Riders)
+	{
+		if (ACCGraphicBase* G = R.Graphic.Get())
+		{
+			const FVector Location = Pivot + Turn.RotateVector(R.Location - Pivot) + Delta;
+			G->SetActorLocationAndRotation(Location, Turn * R.Rotation);
+			// GetCanvasRect still reports the program rectangle (the turn of the orbit is small; only the move counts).
+			G->RideOffset = Location - R.Location;
+		}
+	}
+}
+
+void ACCCameraRig::ReleaseRiders()
+{
+	for (const FRider& R : Riders)
+	{
+		if (ACCGraphicBase* G = R.Graphic.Get())
+		{
+			G->SetActorLocationAndRotation(R.Location, R.Rotation);
+			G->RideOffset = FVector::ZeroVector;
+		}
+	}
+	Riders.Reset();
 }
 
 void ACCCameraRig::Finish()
@@ -234,6 +349,7 @@ void ACCCameraRig::Finish()
 	{
 		Cam->SetActorLocationAndRotation(ProgramLocation, ProgramRotation);
 	}
+	ReleaseRiders();
 	Move = EMove::None;
 	Elapsed = 0.f;
 	CurrentPreset = TEXT("Program");

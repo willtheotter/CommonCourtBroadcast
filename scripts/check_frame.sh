@@ -5,10 +5,13 @@
 #   - any string is drawn as a block or not at all,
 #   - any part of an off-air graphic renders, or there are lit pixels outside every on-air graphic,
 #   - two graphics draw in the same place.
-# If a CC Camera Rig is mid-move, it waits (up to 15 s) for the camera to be back on the program frame first.
+# If a CC Camera Rig is mid-move, it waits (up to 15 s) for the camera to be back on the program frame first
+# (CC_ANY_FRAME=1: checks the frame as it is, e.g. at the peak of a push-in).
+#   - an on-air graphic is drawn outside title safe (96 / 54 px),
 #
 #   scripts/check_frame.sh <name> <expected on air...>     e.g. check_frame.sh kobe CCShotChart CCTicker
 #   scripts/check_frame.sh clear none                      an empty frame
+#   scripts/check_frame.sh peak any                        whatever is on air
 #
 # Expected: actor names (CCScoreBug_1) or classes (CCScoreBug). Prints the findings; exits 1 on any failure.
 set -euo pipefail
@@ -19,8 +22,10 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 name="$1"; shift
 names=("${@##*.}")   # object paths work too: /Game/Main.Main:PersistentLevel.CCScoreBug_1 -> CCScoreBug_1
 expect="$(IFS=,; echo "${names[*]}")"
+[ "$expect" != any ] || expect=""   # any: whatever is on air (the other checks still apply)
 # Frame checks judge the program frame only: if a camera move is under way (CC Camera Rig), wait for it to end.
-if rig="$(OBJECT_PATH= find_actor CCCameraRig 2>/dev/null)"; then
+# CC_ANY_FRAME=1 checks the frame as it is, mid-move (the peak of a push-in).
+if [ "${CC_ANY_FRAME:-}" != 1 ] && rig="$(OBJECT_PATH= find_actor CCCameraRig 2>/dev/null)"; then
   for _ in $(seq 1 60); do [ "$(read_prop "$rig" bOnProgramFrame)" = True ] && break; sleep 0.25; done
   if [ "$(read_prop "$rig" bOnProgramFrame)" != True ]; then
     echo "  CHECK $name: FAIL the camera is still moving after 15 s (CCCameraRig CurrentPreset $(read_prop "$rig" CurrentPreset))"

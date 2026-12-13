@@ -100,3 +100,9 @@ One line each: the decision, then why.
 ## Before recording, 1: the empty lower third
 
 - Not reproduced in the ProgramCamera render (frame checks at that hold were clean, and the log shows each lower third taken out and finished); what was seen matches a take-out caught partway (the text goes first, then the plate, then the bar) on a viewport that wasn't redrawing. Fixes: the frame check now fails any graphic that draws plates with no text on them (@emptyplate), on air or mid-transition, and the motion capture sets the viewport it pilots to realtime. The lower third already refuses an empty headline.
+
+## Before recording, 2: push-ins inside title safe
+
+- A whole-frame camera push can't keep everything inside title safe: the bug sits on the top margin and the ticker on the bottom one, so any zoom pushes one of them out (the football bug at Everett's TD). Every graphic but the focus now rides with the camera (moved by the camera's own offset, so it stays exactly put on screen, as a broadcast's screen-locked layer would); only the focus grows. Its growth point and amount are chosen so it stays inside title safe and 8 px clear of every other on-air graphic (bug: grows from the 96,54 corner; lower third: from the left margin), less 0.5% for parts drawn in front of the canvas plane. The orbit does the same (the others turn with the camera).
+- GetCanvasRect takes the ride offset off, so slot and overlap checks during a move still use the program rectangles.
+- The frame report now fails any on-air graphic drawn outside title safe (2 px slack). Every push's peak frame is checked in the replays (camera_cue.py) and in test_camera.sh (bug, lower third with bug and ticker, orbit).

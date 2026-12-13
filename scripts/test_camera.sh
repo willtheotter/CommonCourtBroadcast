@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Steps the CC Camera Rig through its moves via Remote Control (127.0.0.1 only), reading values back and checking
 # the editor log; captures a frame mid-move (to look at) and checks the frame once the camera is back. Ends PASS or
-# FAILED. Uses Game 7 (data/classics/nba_finals_2016_g7.json) on the score bug and Kobe's 81 on the shot chart.
+# FAILED. The peak of each move is judged too (every on-air graphic inside title safe). Uses Game 7 (data/classics/nba_finals_2016_g7.json) on the score bug and Kobe's 81 on the shot chart.
 #
 #   scripts/test_camera.sh
 #
@@ -21,9 +21,8 @@ echo "Camera rig: $RIG"
 FC=/Script/CommonCourtBroadcast.Default__CCFrameCheck
 
 move() { check_call "$RIG" CameraMove "$(json 'dict(Preset=a[0], Focus=a[1])' "$1" "${2:-}")"; }
-# A frame to look at, mid-move: rendered and saved, not judged (the checks judge the program frame only).
-look() { rc_call "$FC" CheckProgramText "$(json 'dict(ExpectOnAir="", FrameName=a[0])' "$1")" >/dev/null 2>&1 || true
-         ok "frame Saved/CCChecks/$1.png"; }
+# The peak of a move, judged as it is: every on-air graphic inside title safe, no overlaps, no stray ink.
+peak() { CC_ANY_FRAME=1 bash "$HERE/check_frame.sh" "$1" any || bad "peak frame $1"; }
 at_rest() { expect "$RIG" CurrentPreset Program; expect "$RIG" bOnProgramFrame True; }
 cleanup() { rc_call "$RIG" CameraMove '{"Preset":"Program","Focus":""}' >/dev/null 2>&1 || true
             rc_call "$BUG" SetDataDelayed '{"bDelayed": false}' >/dev/null 2>&1 || true; }
@@ -42,16 +41,35 @@ sleep 1.5
 echo "  program frame: $(read_prop "$RIG" ProgramLocation) / $(read_prop "$RIG" ProgramRotation)"
 bash "$HERE/check_frame.sh" camera-program CCScoreBug_1 || bad "program frame check"
 
-step "2/7 PushIn on the score bug: a slow push (4 s), a hold (2 s), back (2 s); the bug grows around its own centre"
+step "2/7 PushIn on the score bug: a slow push (4 s), a hold (2 s), back (2 s); the bug sits on the title-safe corner, so it grows from that corner (96,54) and stays inside"
 move PushIn CCScoreBug_1
 expect "$RIG" CurrentPreset PushIn
 expect "$RIG" CurrentFocus CCScoreBug_1
 expect "$RIG" bOnProgramFrame False
+expect "$RIG" PushAnchor "96,54"
 sleep 4.5
-look camera-push
+peak camera-push
 sleep 4
 at_rest
 bash "$HERE/check_frame.sh" camera-push-back CCScoreBug_1 || bad "frame after the push"
+
+step "2b PushIn on the lower third with the bug and ticker on air: the others ride with the camera (stay put on screen); the lower third grows, clear of the ticker"
+TICK="$(find_actor CCTicker)"; LOWER="$(find_actor CCLowerThird)"
+check_call "$TICK" UpdateCrawl "$(python3 -I "$HERE/on_this_day.py" 06-19)"
+check_call "$LOWER" UpdateLowerThird '{"Headline":"LEBRON JAMES","Subtitle":"THE BLOCK · 1:50, 4TH QUARTER","Tag":"REPLAY","AccentColor":""}'
+check_call "$TICK" TakeIn '{}'
+check_call "$LOWER" TakeIn '{}'
+sleep 1.5
+bug_rect="$(read_prop "$BUG" CanvasRect)"
+move PushIn CCLowerThird_1
+sleep 4.5
+peak camera-push-lower
+expect "$BUG" CanvasRect "$bug_rect"
+sleep 4
+at_rest
+check_call "$LOWER" TakeOut '{}'
+check_call "$TICK" TakeOut '{}'
+sleep 1.5
 
 step "3/7 Program mid-move: straight back at once"
 move PushIn CCScoreBug_1
@@ -77,7 +95,7 @@ sleep 2.5
 move OrbitCourt
 expect "$RIG" CurrentPreset OrbitCourt
 sleep 3.8
-look camera-orbit
+peak camera-orbit
 sleep 5
 at_rest
 bash "$HERE/check_frame.sh" camera-orbit-back CCShotChart || bad "frame after the orbit"

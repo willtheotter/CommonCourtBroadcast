@@ -14,7 +14,10 @@ class ACameraActor;
  * Presets (CameraMove):
  *  - PushIn: a slow push toward Focus (an on-air graphic's name or label; empty = frame centre) over
  *    PushSeconds, a hold of PushHoldSeconds, then back over ReturnSeconds. The camera travels along the line
- *    to the focus point, so the focus graphic stays where it is on screen and grows around its own centre.
+ *    to a point on the focus graphic, so that point stays where it is on screen and the graphic grows around it.
+ *    Every other graphic rides with the camera and stays exactly where it is on screen. The point and the
+ *    amount are chosen so the grown graphic stays inside title safe and clear of every other on-air graphic:
+ *    a graphic at the top margin grows downward, one that already fills its room is pushed less (or not at all).
  *  - OrbitCourt: a slow orbit around the shot chart's court (OrbitDegrees out and back over OrbitSeconds),
  *    the camera turning with it so the court stays put on screen while the flat graphics turn a little.
  *  - Program: straight back to the program frame, at once.
@@ -45,7 +48,7 @@ public:
 	UFUNCTION(CallInEditor, Category = "CameraRig")
 	void TryOrbitCourt();
 
-	/** Fraction of the way to the focus point the push travels (0.07 makes the focus graphic about 7.5% larger). */
+	/** Most of the way to the focus point a push travels (0.07 makes the focus graphic about 7.5% larger). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "CameraRig", meta = (ClampMin = "0", ClampMax = "0.25"))
 	float PushAmount = 0.07f;
 
@@ -73,6 +76,13 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "CameraRig|State")
 	FString CurrentFocus;
 
+	/** Read-back: how much the focus graphic grows at the peak of the current (or last) push, e.g. 1.075, and the
+	 * canvas point it grows around, "x,y" px. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "CameraRig|State")
+	float PushScale = 1.f;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "CameraRig|State")
+	FString PushAnchor;
+
 	/** True when ProgramCamera is at rest on the program frame: the only time frame checks are meaningful. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "CameraRig|State")
 	bool bOnProgramFrame = true;
@@ -96,6 +106,19 @@ private:
 	bool PlaceCamera();
 	bool OnTicker(float DeltaSeconds);
 	void Finish();
+	/** Graphics carried with the camera: put each at its rest place plus Delta (zero puts them back). */
+	void PlaceRiders(const FVector& Delta, const FQuat& Turn, const FVector& Pivot);
+	void ReleaseRiders();
+
+	struct FRider
+	{
+		TWeakObjectPtr<class ACCGraphicBase> Graphic;
+		FVector Location;
+		FQuat Rotation;
+	};
+	TArray<FRider> Riders;
+	/** The fraction of the way to Target this push travels (PushAmount, or less to stay inside title safe). */
+	float PushTravel = 0.f;
 
 	enum class EMove : uint8 { None, PushIn, Orbit };
 	EMove Move = EMove::None;

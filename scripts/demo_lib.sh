@@ -73,12 +73,14 @@ section_lower() {
 # cues; a failed check stops the demo.
 replay() {
   local script="$1"; shift
-  local out rc=0
+  local out rc=0 peaks="$HERE/../Saved/CCChecks/peak-failed.txt"
+  rm -f "$peaks"
   out="$(python3 -I "$HERE/$script" --speed "$REPLAY_SPEED" "$@" 2>&1)" || rc=$?
   grep -E "camera:" <<<"$out" | sed 's/^ */        /' || true
   sed -n '/Ground truth/,$p' <<<"$out" | sed 's/^/        /'
   [ "$rc" -eq 0 ] || { echo "  $script failed (exit $rc):"; tail -5 <<<"$out" | sed 's/^/    /'; exit 1; }
   if grep -qE "camera: .*(refused|failed)|no CC Camera Rig" <<<"$out"; then echo "  A camera cue didn't land (above); stopping."; exit 1; fi
+  if [ -s "$peaks" ]; then echo "  A push-in's peak frame failed (above, Saved/CCChecks/peak-*.png); stopping."; exit 1; fi
 }
 
 # ---------- segments ----------

@@ -250,7 +250,7 @@ FBox2D ACCGraphicBase::GetCanvasRect() const
 	FBox2D Rect(ForceInit);
 	for (const FVector2D Corner : { Bounds.Min, FVector2D(Bounds.Max.X, Bounds.Min.Y), Bounds.Max, FVector2D(Bounds.Min.X, Bounds.Max.Y) })
 	{
-		const FVector World = Xf.TransformPosition(ToLocal(Corner.X, Corner.Y, 0));
+		const FVector World = Xf.TransformPosition(ToLocal(Corner.X, Corner.Y, 0)) - RideOffset;
 		Rect += FVector2D(CCCanvas::OriginX - World.X, CCCanvas::OriginZ - World.Z);
 	}
 	return Rect;

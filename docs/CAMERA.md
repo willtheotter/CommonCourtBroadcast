@@ -7,8 +7,8 @@ nothing and takes no slot.
 
 | Preset | What it does | Default timing |
 |---|---|---|
-| `PushIn` | A slow push toward `Focus` (an **on-air** graphic's name or label, e.g. `CCScoreBug_1`; empty = frame centre). The camera travels along the line to the focus point without turning, so the focus graphic stays where it is on screen and grows around its own centre (by about 7.5%); the rest of the frame drifts outward a little. Then a hold, then back. | 4 s in, 2 s hold, 2 s back |
-| `OrbitCourt` | A slow orbit around the shot chart's court (it must be on air): out 8° about the court's vertical axis and back, the camera turning with it, so the court stays put and its 3D shows while the flat graphics turn a little and stay readable. | 8 s out and back |
+| `PushIn` | A slow push toward `Focus` (an **on-air** graphic's name or label, e.g. `CCScoreBug_1`; empty = frame centre). The camera travels along the line to a point on the focus graphic without turning, so that point stays where it is on screen and the graphic grows around it (by up to about 7.5%). **Every other graphic rides with the camera** and stays exactly where it is on screen. The point and the amount keep the grown graphic **inside title safe** and 8 px clear of every other on-air graphic: the score bug on the title-safe corner grows from that corner (96,54); a lower third on the left margin grows right and evenly up and down; a graphic with no room is pushed less, or not at all. Read back as `PushScale` (e.g. 1.070) and `PushAnchor` (`"x,y"`). Then a hold, then back. | 4 s in, 2 s hold, 2 s back |
+| `OrbitCourt` | A slow orbit around the shot chart's court (it must be on air): out 8° about the court's vertical axis and back, the camera turning with it, so the court stays put and its 3D shows; every other graphic turns with the camera and stays put on screen. | 8 s out and back |
 | `Program` | Straight back to the program frame, at once (also ends a move early). | at once |
 
 - **The program frame** is wherever ProgramCamera stands when a move starts from rest (read back as
@@ -55,8 +55,13 @@ scripts/test_camera.sh
 ```
 
 Seven steps, with Unreal **in front** (a background editor runs slow and the moves take longer). It reads values
-back, checks the editor log, judges the frame after each move, and prints `PASS` or `FAILED: n check(s)`. Frames
-mid-move are saved to look at: `Saved/CCChecks/camera-push.png`, `camera-orbit.png`.
+back, checks the editor log, judges the frame after each move and at the **peak** of each move (`CC_ANY_FRAME=1 scripts/check_frame.sh <name> any`:
+every on-air graphic drawn inside title safe, no overlaps, no stray ink), and prints `PASS` or `FAILED: n check(s)`.
+Peak frames: `Saved/CCChecks/camera-push.png`, `camera-push-lower.png`, `camera-orbit.png`.
+
+In the replays (`--camera`), `scripts/camera_cue.py` checks every push's peak frame the same way, in the background
+(PushSeconds + 0.5 s after the cue), prints `camera: peak frame … OK` or `FAILED`, and writes failures to
+`Saved/CCChecks/peak-failed.txt`; `scripts/demo_lib.sh` stops on one. `CC_PEAK_CHECK=0` skips it.
 
 ### What you should see
 
