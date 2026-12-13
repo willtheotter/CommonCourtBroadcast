@@ -34,6 +34,7 @@ sys.dont_write_bytecode = True
 import rams_chiefs as rc  # noqa: E402
 import replay_rams_chiefs as rrc  # noqa: E402  (Remote Control helpers: put, find_actor, call, read)
 import camera_cue  # noqa: E402
+import left_panel as lp  # noqa: E402
 import sb51  # noqa: E402
 import verify_sb51 as vs  # noqa: E402
 
@@ -194,14 +195,17 @@ def main():
         sys.exit(1 if fails or problems else 0)
 
     call, read = rrc.call, rrc.read
-    bug_o, duel_o, pass_o, lt_o, card_o = (rrc.find_actor(c) for c in ("CCFootballBug", "CCQBDuel", "CCPassChart", "CCLowerThird", "CCStatCard"))
-    for o in (bug_o, duel_o, pass_o, lt_o, card_o):
+    bug_o, duel_o, pass_o, lt_o, card_o, panel_o = (rrc.find_actor(c) for c in ("CCFootballBug", "CCQBDuel", "CCPassChart", "CCLowerThird", "CCStatCard", "CCLeftPanel"))
+    for o in (bug_o, duel_o, pass_o, lt_o, card_o, panel_o):
         call(o, "SetDataDelayed", {"bDelayed": False})
     first = ev[0][0]
     call(bug_o, "UpdateFootballBug", ev[0][2])
     call(duel_o, "UpdateQBDuel", sb51.duel_state(t, upto=first - 1))
     call(pass_o, "UpdatePassChart", sb51.pass_state(t, upto=first - 1))
     call(bug_o, "TakeIn", {})
+    panel = lp.sb51_state(t, first - 1)   # the comeback from 28-3, a row for each New England score
+    call(panel_o, "UpdateLeftPanel", panel)
+    call(panel_o, "TakeIn", {})
     got = {"full": start == 0}
     queue = []          # lower thirds waiting: (state, key)
     lt_until = 0.0      # the one on air stays until then
@@ -251,6 +255,9 @@ def main():
             if pas:
                 call(pass_o, "UpdatePassChart", pas)
             call(bug_o, "UpdateFootballBug", bug)
+            if lp.sb51_state(t, i) != panel:
+                panel = lp.sb51_state(t, i)
+                call(panel_o, "UpdateLeftPanel", panel)
             if want_card != card:
                 call(pass_o if want_card == "pass" else duel_o, "TakeIn", {})
                 card = want_card

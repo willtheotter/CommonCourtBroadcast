@@ -17,7 +17,7 @@ name="${1:-clear}"
 rc_up || exit 1
 
 GRAPHICS=(CCScoreBug CCTicker CCLowerThird CCStatCard CCShotChart CCFootballBug CCQBDuel CCPassChart
-          CCBaseballBug CCPitchSequence CCSprayChart CCLeaderTower CCPhotoFinish CCSlate)
+          CCBaseballBug CCPitchSequence CCSprayChart CCLeaderTower CCPhotoFinish CCSlate CCLeftPanel)
 failed=0
 call() {
   local out; out="$(rc_call "$1" "$2" "$3" 2>&1)" || true

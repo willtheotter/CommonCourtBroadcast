@@ -31,7 +31,7 @@ of both materials with an opacity parameter.
 
 ## Slots
 
-The screen has six slots (the web app's four plus `tower` and `slate`) and one graphic per slot is on air:
+The screen has six slots (the web app's four plus `left` and `slate`) and one graphic per slot is on air:
 
 | Slot | Graphics |
 |---|---|
@@ -39,7 +39,7 @@ The screen has six slots (the web app's four plus `tower` and `slate`) and one g
 | `lower-third` | lower third |
 | `card` | stat card, shot chart |
 | `ticker` | ticker |
-| `tower` | leader tower (racing) |
+| `left` | leader tower (racing) or the left panel (every other Classic: key moments, points by quarter, touchdowns, the comeback, the line score, Ohtani by inning; [scripts/left_panel.py](../scripts/left_panel.py)), at 96,256, 400x530: under the bug, ending at y 786, above the lower third (800) and the ticker |
 | `slate` | slate: a full-frame title card before each Classic and the end card with every data credit (1728x972, the whole title-safe area, so TakeIn is refused while anything else is on air) |
 
 - **TakeIn takes the slot's other graphic out first**, and logs it:
@@ -124,6 +124,17 @@ returns measurements; it takes no paths or text from the caller.
 2. Find **Custom Allowed Remote Function Calls** and press **+** once per new row.
 3. For each row: **Class Path** = the class from the table (pick e.g. *CCScoreBug* in the class picker), **Function Name** = tick it and type the name, **Allow Child Classes** = unticked.
 4. Check **Allow Any Remote Function Call** is still unticked. Settings save on their own.
+
+## Left panel
+
+One graphic for each Classic's running story (CC Left Panel, `UpdateLeftPanel(Kicker, Title, Rows, Latest, Tag,
+Credit)`): up to 8 rows of `label|value|note|bar`; a row with no value yet is drawn dim with "—" (filling in as it
+happens); the newest row gets an accent bar; the data's credit is drawn in full on up to four 15 px lines (the
+Retrosheet notice takes four, which leaves room for 7 rows). Refused: empty title or credit, no rows or more than
+fit, a row without a label, a bar outside 0-1, Latest out of range, a credit that would need cutting. The replays
+update it as the game goes (scripts/left_panel.py builds each state from the data file; `check` verifies the finals).
+Allowlist rows: `UpdateLeftPanel`, `SetDataDelayed`, `TakeIn`, `TakeOut` on `CCLeftPanel`. Test:
+`scripts/test_leftpanel.sh` (four on air per Classic, plus a lower third; the shared slot; refusals).
 
 ## Transforms: two views of the same data
 

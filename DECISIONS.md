@@ -135,3 +135,12 @@ One line each: the decision, then why.
 - Each opener holds 2 s, the end card 4.5 s plus a frame check of each.
 - The slate was placed in level Main by scripts/place_actors.py (editor Python: spawns the missing class at its canvas spot, yaw -90, saves the level).
 
+## Before recording, 5: four graphics per page
+
+- One reusable left panel (CC Left Panel), not one graphic per Classic: rows of label, value, note and an optional bar cover every story asked for. It shares the left slot with the leader tower (ECCSlot::Tower, now named "left" on screen and in the docs; the enum keeps its name so saved levels load), so Daytona keeps the tower there and the two can never be on air together.
+- Placement 96,256, 400x530: the tower's spot. It ends at y 786, so the lower third (from 800) never collides with it and no swap is needed; every lower-third moment was frame-checked with the panel on air.
+- What each shows, all counted from the data file (scripts/left_panel.py; `check` ties each final to the data): Game 7 key moments THE BLOCK / THE SHOT / THE STOP / FINAL with the score at each (quoted facts; empty until reached); Kobe's 81 points by quarter (14, 12, 27, 28; each checked against the timeline's end-of-quarter totals) with a bar building to 81; Rams-Chiefs touchdowns, the latest seven (14 in all), scorer from the score change, so the two defensive touchdowns read RETURN; Super Bowl LI from ATL 28-3 through each New England score to 34-28 in OT; World Series Game 1 the line score by inning; Ohtani his strikeouts and home runs by inning (10 K, 3 HR).
+- Kobe's segment had no bug: it now has a score bug from the timeline's own team scores and clock at each of his shots (TOR at LAL, 122-104 final), so it has four on air like the rest.
+- Credits: each panel carries its data's credit in full. The Retrosheet notice needs four lines at 15 px; the panel allows four and fits fewer rows instead of cutting it.
+- The slots test now checks a full page in the rendered frame (bug, card, ticker, left panel, and with a lower third), and the left slot's hand-overs.
+

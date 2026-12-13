@@ -18,6 +18,7 @@ ORIGIN_X, ORIGIN_Z, PLANE_Y = 496.0, 147.0, 100.0
 # class name, actor label, canvas rectangle (x, y, w, h) of the graphic's box (its centre goes on the canvas).
 PLACE = [
     ("CCSlate", "CCSlate", (96, 54, 1728, 972)),
+    ("CCLeftPanel", "CCLeftPanel", (96, 256, 400, 530)),
 ]
 
 

@@ -49,7 +49,7 @@ enum class ECCSlot : uint8
 	LowerThird,
 	Card,
 	Ticker,
-	/** Racing leaderboard tower down the left side. */
+	/** The left side under the bug ("left" slot): the racing leader tower or the left panel, one at a time. */
 	Tower,
 	/** Full-frame slate (title card, credits): alone on air. */
 	Slate,

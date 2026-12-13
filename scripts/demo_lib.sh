@@ -34,6 +34,9 @@ call() {
 lower()  { call "$LOWER" UpdateLowerThird "$(json 'dict(zip(["Headline","Subtitle","Tag","AccentColor"], a))' "$@")"; }
 otd()    { call "$TICK" UpdateCrawl "$(python3 -I "$HERE/on_this_day.py" "$1")"; }
 chart()  { call "$CHART" UpdateShotChart "$(python3 -I "$HERE/replay_shotchart.py" "$@")"; }
+# kobe <left_panel.py kobe args>: the left panel (points by quarter) and the score bug at that point of Kobe's 81
+kobe()   { call "$PANEL" UpdateLeftPanel "$(python3 -I "$HERE/left_panel.py" kobe "$@")"
+           call "$BUG" UpdateScoreBug "$(python3 -I "$HERE/left_panel.py" kobe "$@" --bug)"; }
 delayed() { call "$1" SetDataDelayed "{\"bDelayed\": $2}"; }
 # take <object> In|Out: a refused TakeIn (overlap, facing away) answers HTTP 200, so read what it did.
 take() {
@@ -108,7 +111,7 @@ seg_g7() {
   cue "Replay: opener lower third (Wikipedia credit), the bug through the quarters, then the 4th; push-ins and ${HOLD} s on THE BLOCK and THE SHOT; FINAL with the stat card"
   replay replay_g7.py --hold "$HOLD" --camera
   cue "HOLD: FINAL 93-89 and the stat card"
-  checkpoint g7 "$BUG" "$CARD" "$TICK"
+  checkpoint g7 "$BUG" "$CARD" "$TICK" "$PANEL"
   sleep "$END_HOLD"
 }
 
@@ -118,17 +121,20 @@ seg_kobe() {
   otd 01-22
   at 7 "Shot chart on: end of the 3rd (FG 21-33), REPLAY; ticker on: ON THIS DAY · JAN. 22, 2006"
   chart --payload-period 3
-  take "$CHART" In; take "$TICK" In
+  kobe --period 3
+  take "$BUG" In; take "$CHART" In; take "$TICK" In; take "$PANEL" In
   local t=10 fga
   for fga in $(seq 34 46); do
     at "$t" "  Kobe shot $fga of 46"
     chart --payload-fga "$fga"
+    kobe --fga "$fga"
     t="$(python3 -I -c "print($t + 1.8)")"
   done
   at 34 "  Final free throws: FG 28-46, 3PT 7-13, FT 18-20 (81 pts); the camera orbits the court"
   chart --payload-period 4
+  kobe --period 4
   call "$RIG" CameraMove '{"Preset": "OrbitCourt", "Focus": ""}'
-  checkpoint kobe "$CHART" "$TICK"   # waits for the orbit to end on the program frame
+  checkpoint kobe "$BUG" "$CHART" "$TICK" "$PANEL"   # waits for the orbit to end on the program frame
   cue "  DATA DELAYED on the ticker and the shot chart (both hold what they show)"
   delayed "$TICK" true; delayed "$CHART" true
   sleep 2
@@ -137,7 +143,7 @@ seg_kobe() {
   sleep 1
   cue "  The same 46 shots by area: the markers glide to RIM, PAINT, MID-RANGE, CORNER 3, ABOVE THE BREAK 3"
   call "$CHART" Transform '{"View": "Zones"}'
-  checkpoint kobe-zones "$CHART" "$TICK"
+  checkpoint kobe-zones "$BUG" "$CHART" "$TICK" "$PANEL"
   sleep 2.5
 }
 
@@ -149,13 +155,13 @@ seg_rams() {
   cue "Replay: football bug, QB duel / pass chart, TD lower thirds; push-in and ${HOLD} s on Everett's 40-yd TD"
   replay replay_rams_chiefs.py --jump --hold "$HOLD" --camera
   cue "HOLD: FINAL, the QB duel's final lines"
-  checkpoint rams "$FBUG" "$DUEL" "$TICK"
+  checkpoint rams "$FBUG" "$DUEL" "$TICK" "$PANEL"
   cue "  Mahomes' pass chart, then the same attempts as SHORT / MEDIUM / DEEP"
   take "$DUEL" Out
   take "$PASS" In
   sleep 1.2
   call "$PASS" Transform '{"View": "Depth"}'
-  checkpoint rams-depth "$FBUG" "$PASS" "$TICK"
+  checkpoint rams-depth "$FBUG" "$PASS" "$TICK" "$PANEL"
   sleep 1.5
 }
 
@@ -167,7 +173,7 @@ seg_brady() {
   cue "Replay: opener lower third (nflverse credit), football bug, Brady's pass chart / QB line card; push-ins and ${HOLD} s on the tying 2-pt catch and the OT touchdown; FINAL/OT, White's line, 31 STRAIGHT POINTS, FIRST SUPER BOWL DECIDED IN OT"
   replay replay_sb51.py --jump --hold "$HOLD" --camera
   cue "HOLD: FINAL/OT 34-28 and James White's line"
-  checkpoint brady "$FBUG" "$CARD" "$TICK"
+  checkpoint brady "$FBUG" "$CARD" "$TICK" "$PANEL"
   sleep "$END_HOLD"
 }
 
@@ -179,11 +185,11 @@ seg_ws() {
   cue "Replay: baseball bug, pitch card; push-in and ${HOLD} s on Freeman's slam (FINAL/10), then the spray chart"
   replay replay_ws_g1.py --jump --hold "$HOLD" --camera
   cue "HOLD: the spray chart with the slam outlined, FINAL/10"
-  checkpoint ws "$BBUG" "$SPRAY" "$TICK"
+  checkpoint ws "$BBUG" "$SPRAY" "$TICK" "$PANEL"
   sleep 1.5
   cue "  The same balls in play by hit type: each flies into its column, the counts count up"
   call "$SPRAY" Transform '{"View": "Totals"}'
-  checkpoint ws-totals "$BBUG" "$SPRAY" "$TICK"
+  checkpoint ws-totals "$BBUG" "$SPRAY" "$TICK" "$PANEL"
   sleep 1.5
 }
 
@@ -195,7 +201,7 @@ seg_ohtani() {
   cue "Replay: opener lower third (Retrosheet), baseball bug, pitch card, his spray chart; push-ins and ${HOLD} s on each home run, the 10th strikeout and his exit; FINAL, the two-way line, SWEEP 4-0 · NLCS MVP, FIRST PITCHER WITH 3 HR, 10 K"
   replay replay_nlcs_g4.py --highlights --hold "$HOLD" --camera
   cue "HOLD: FINAL 5-1 and his two-way line"
-  checkpoint ohtani "$BBUG" "$CARD" "$TICK"
+  checkpoint ohtani "$BBUG" "$CARD" "$TICK" "$PANEL"
   sleep "$END_HOLD"
 }
 
@@ -216,7 +222,7 @@ seg_daytona() {
 dry_run_for() {
   case "$1" in
     g7) python3 -I "$HERE/replay_g7.py" --dry-run ;;
-    kobe) python3 -I "$HERE/replay_shotchart.py" --dry-run ;;
+    kobe) python3 -I "$HERE/replay_shotchart.py" --dry-run && python3 -I "$HERE/left_panel.py" check ;;
     rams) python3 -I "$HERE/replay_rams_chiefs.py" --dry-run --jump ;;
     brady) python3 -I "$HERE/replay_sb51.py" --dry-run --jump ;;
     ws) python3 -I "$HERE/replay_ws_g1.py" --dry-run --jump ;;
@@ -240,6 +246,7 @@ run_demo() {
   DUEL="$(find_actor CCQBDuel)"; PASS="$(find_actor CCPassChart)"; BBUG="$(find_actor CCBaseballBug)"
   PITCH="$(find_actor CCPitchSequence)"; SPRAY="$(find_actor CCSprayChart)"; TOWER="$(find_actor CCLeaderTower)"
   PHOTO="$(find_actor CCPhotoFinish)"; RIG="$(find_actor CCCameraRig)"; SLATE="$(find_actor CCSlate)"
+  PANEL="$(find_actor CCLeftPanel)"
   local g away=""
   for g in "$BUG" "$TICK" "$LOWER" "$CARD" "$CHART" "$FBUG" "$DUEL" "$PASS" "$BBUG" "$PITCH" "$SPRAY" "$TOWER" "$PHOTO" "$SLATE"; do
     [ "$(read_prop "$g" bFacesCamera)" = True ] || away="$away ${g##*.}"

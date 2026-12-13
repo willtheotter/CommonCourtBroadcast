@@ -32,6 +32,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 import camera_cue  # noqa: E402
+import left_panel as lp  # noqa: E402
 import rams_chiefs as rc  # noqa: E402
 import verify_rams_chiefs as vr  # noqa: E402
 
@@ -271,8 +272,8 @@ def main():
         fails = report(truth_checks(got))
         sys.exit(1 if fails or problems else 0)
 
-    bug_o, duel_o, pass_o, lt_o = (find_actor(c) for c in ("CCFootballBug", "CCQBDuel", "CCPassChart", "CCLowerThird"))
-    for o in (bug_o, duel_o, pass_o, lt_o):
+    bug_o, duel_o, pass_o, lt_o, panel_o = (find_actor(c) for c in ("CCFootballBug", "CCQBDuel", "CCPassChart", "CCLowerThird", "CCLeftPanel"))
+    for o in (bug_o, duel_o, pass_o, lt_o, panel_o):
         call(o, "SetDataDelayed", {"bDelayed": False})
     call(lt_o, "TakeOut", {})
     first = ev[0][0]
@@ -280,6 +281,9 @@ def main():
     call(duel_o, "UpdateQBDuel", rc.duel_state(t, upto=first - 1))
     call(pass_o, "UpdatePassChart", rc.pass_state(t, args.qb, upto=first - 1))
     call(bug_o, "TakeIn", {})
+    panel = lp.rams_state(t, first - 1)   # the touchdowns so far, one row added as each is scored
+    call(panel_o, "UpdateLeftPanel", panel)
+    call(panel_o, "TakeIn", {})
     card = None
 
     lts, ga, qscores = [], None, {"KC": [], "LA": []}
@@ -312,6 +316,9 @@ def main():
             if bug != last_bug:
                 call(bug_o, "UpdateFootballBug", bug)
                 last_bug = bug
+            if lp.rams_state(t, i) != panel:
+                panel = lp.rams_state(t, i)
+                call(panel_o, "UpdateLeftPanel", panel)
             if want_card != card:
                 call(pass_o if want_card == "pass" else duel_o, "TakeIn", {})
                 card = want_card

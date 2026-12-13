@@ -35,6 +35,7 @@ sys.dont_write_bytecode = True
 import g7  # noqa: E402
 import camera_cue  # noqa: E402
 import verify_g7 as vg  # noqa: E402
+import left_panel as lp  # noqa: E402
 
 RC = "http://127.0.0.1:30010"
 LEVEL_PREFIX = os.environ.get("LEVEL_PREFIX", "/Game/Main.Main:PersistentLevel")
@@ -173,12 +174,13 @@ def main():
         sys.exit(1 if report(truth_checks(t, got)) else 0)
 
     bug_o = find_actor("CCScoreBug_1") if put("/remote/object/describe", {"ObjectPath": f"{LEVEL_PREFIX}.CCScoreBug_1"})[0] == 200 else find_actor("CCScoreBug")
-    lt_o, card_o = find_actor("CCLowerThird"), find_actor("CCStatCard")
-    for o in (bug_o, lt_o, card_o):
+    lt_o, card_o, panel_o = find_actor("CCLowerThird"), find_actor("CCStatCard"), find_actor("CCLeftPanel")
+    for o in (bug_o, lt_o, card_o, panel_o):
         call(o, "SetDataDelayed", {"bDelayed": False})
     call(lt_o, "TakeOut", {})
     call(card_o, "TakeOut", {})
     call(card_o, "UpdateStatCard", g7.card(t))   # loaded off air, taken in at FINAL
+    call(panel_o, "UpdateLeftPanel", lp.g7_state(t, ms[0][1]))   # key moments, in with the bug, filling in
 
     got = {"lts": {}, "bug_at": {}, "card": None}
     lt_off_at = None
@@ -203,6 +205,7 @@ def main():
                 call(bug_o, "UpdateScoreBug", b)
                 if not bug_in:
                     call(bug_o, "TakeIn", {})
+                    call(panel_o, "TakeIn", {})
                     bug_in = True
             if c:
                 call(card_o, "TakeIn", {})
@@ -214,6 +217,8 @@ def main():
                 got["lts"][lt["Headline"]] = (read(lt_o, "ShownHeadline"), read(lt_o, "ShownSubtitle"))
                 if args.camera and name in HELD:
                     camera_cue.push(lt_o)
+            if name in ("THE BLOCK", "THE SHOT", "THE STOP", "final"):
+                call(panel_o, "UpdateLeftPanel", lp.g7_state(t, name))
             got["bug_at"][name] = (read(bug_o, "AwayScoreValue"), read(bug_o, "HomeScoreValue"), read(bug_o, "ClockValue")) if bug_in else None
             print(f"  {time.monotonic() - t0:5.1f}s  {name}", flush=True)
         if lt_off_at:

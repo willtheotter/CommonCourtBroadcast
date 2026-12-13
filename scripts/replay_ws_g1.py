@@ -37,6 +37,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 import camera_cue  # noqa: E402
+import left_panel as lp  # noqa: E402
 import verify_ws_g1 as vw  # noqa: E402
 import ws_g1 as w  # noqa: E402
 
@@ -96,6 +97,7 @@ def moments(t, start):
             mids = [m for m in group[:-1] if len(plays[m]["pitches"]) == k]
             if k == n:
                 states["bug"] = w.bug_after(t, i)
+                states["panel"] = lp.ws_state(t, i)
                 what += f"  -> {states['pitch']['Result']}"
                 if plays[i]["scored"]:
                     states["lt"] = lower_third(t, i)
@@ -304,14 +306,16 @@ def main():
         fails = report(truth_checks(t, got))
         sys.exit(1 if fails or problems else 0)
 
-    bug_o, pc_o, sp_o, lt_o = (find_actor(c) for c in ("CCBaseballBug", "CCPitchSequence", "CCSprayChart", "CCLowerThird"))
-    for o in (bug_o, pc_o, sp_o, lt_o):
+    bug_o, pc_o, sp_o, lt_o, panel_o = (find_actor(c) for c in ("CCBaseballBug", "CCPitchSequence", "CCSprayChart", "CCLowerThird", "CCLeftPanel"))
+    for o in (bug_o, pc_o, sp_o, lt_o, panel_o):
         call(o, "SetDataDelayed", {"bDelayed": False})
     call(lt_o, "TakeOut", {})
     call(sp_o, "UpdateSprayChart", spray0)
     call(bug_o, "UpdateBaseballBug", ms[0][2]["bug"])
     call(pc_o, "UpdatePitchSequence", ms[0][2]["pitch"])
     call(bug_o, "TakeIn", {})
+    call(panel_o, "UpdateLeftPanel", lp.ws_state(t, start - 1))   # the line score, updated after each plate appearance
+    call(panel_o, "TakeIn", {})
     card = None
 
     lts, runs, slam_lt, slam_bug, trailed = [], [], None, "", None
@@ -338,6 +342,8 @@ def main():
                 call(pc_o, "UpdatePitchSequence", st["pitch"])
             if "spray" in st:
                 call(sp_o, "UpdateSprayChart", st["spray"])
+            if "panel" in st:
+                call(panel_o, "UpdateLeftPanel", st["panel"])
             if "bug" in st:
                 before = (read(bug_o, "ShownHomeRuns"), read(bug_o, "ShownAwayRuns"))
                 call(bug_o, "UpdateBaseballBug", st["bug"])

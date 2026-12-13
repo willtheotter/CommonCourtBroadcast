@@ -35,6 +35,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 import camera_cue  # noqa: E402
+import left_panel as lp  # noqa: E402
 import nlcs_g4 as n  # noqa: E402
 import replay_ws_g1 as rw  # noqa: E402  (Remote Control helpers: find_actor, call, read, report)
 import verify_nlcs_g4 as vn  # noqa: E402
@@ -96,6 +97,7 @@ def moments(t, mode):
             what = f"{side}  {who}  pitch {k}: {plays[i]['pitches'][k - 1]['code']}"
             if k == nps:
                 st["bug"] = w.bug_after(t, i)
+                st["panel"] = lp.ohtani_state(t, i)
                 what += f"  -> {w.result_text(plays[i])}"
                 if plays[i]["scored"]:
                     st["lt"], key = n.run_lower(t, i), ("hr" if plays[i]["batter"] == OHTANI and plays[i]["kind"] == "HR" else "run")
@@ -212,13 +214,15 @@ def main():
         sys.exit(1 if fails or problems else 0)
 
     call, read = rw.call, rw.read
-    bug_o, pc_o, sp_o, lt_o, card_o = (rw.find_actor(c) for c in ("CCBaseballBug", "CCPitchSequence", "CCSprayChart", "CCLowerThird", "CCStatCard"))
-    for o in (bug_o, pc_o, sp_o, lt_o, card_o):
+    bug_o, pc_o, sp_o, lt_o, card_o, panel_o = (rw.find_actor(c) for c in ("CCBaseballBug", "CCPitchSequence", "CCSprayChart", "CCLowerThird", "CCStatCard", "CCLeftPanel"))
+    for o in (bug_o, pc_o, sp_o, lt_o, card_o, panel_o):
         call(o, "SetDataDelayed", {"bDelayed": False})
     first_i = chosen(t, mode)[0]
     call(sp_o, "UpdateSprayChart", n.spray_state(t, upto=w.pa_events(t, first_i)[0] - 1))
     call(bug_o, "UpdateBaseballBug", ms[0][2]["bug"])
     call(bug_o, "TakeIn", {})
+    call(panel_o, "UpdateLeftPanel", lp.ohtani_state(t, w.pa_events(t, first_i)[0] - 1))   # his HR and K by inning
+    call(panel_o, "TakeIn", {})
     got = {"hr_lts": [], "pc_ks": 0}
     lt_off_at = None
     card_on = None
@@ -254,6 +258,8 @@ def main():
                 call(sp_o, "UpdateSprayChart", st["spray"])
             if "bug" in st:
                 call(bug_o, "UpdateBaseballBug", st["bug"])
+            if "panel" in st:
+                call(panel_o, "UpdateLeftPanel", st["panel"])
             if want_card in ("pitch", "spray") and want_card != card_on:
                 call(pc_o if want_card == "pitch" else sp_o, "TakeIn", {})
                 card_on = want_card

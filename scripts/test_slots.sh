@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Checks the screen slots across every placed graphic, via Remote Control (127.0.0.1 only):
 # one graphic per slot (TAKE takes the other one out, and logs it), no two on-air graphics overlapping,
-# every graphic inside title safe, and each one where the docs place it. Ends PASS or FAILED.
+# every graphic inside title safe, and each one where the docs place it; then a full page: bug, card, ticker and
+# the left panel on air together (and a lower third with them), frame-checked. Ends PASS or FAILED.
 #
 #   scripts/test_slots.sh
 #
@@ -24,7 +25,9 @@ GRAPHICS=(
   "CCBaseballBug|bug|96,54,760,110"
   "CCSprayChart|card|1224,86,600,804"
   "CCPitchSequence|card|1184,156,640,564"
-  "CCLeaderTower|tower|96,256,400,530"
+  "CCLeaderTower|left|96,256,400,530"
+  "CCLeftPanel|left|96,256,400,530"
+  "CCSlate|slate|96,54,1728,972"
   "CCPhotoFinish|card|1184,156,640,564"
   "CCPassChart|card|1224,86,600,804"
   "CCQBDuel|card|1184,156,640,564"
@@ -52,7 +55,7 @@ step "2/5 Where each graphic sits (canvas px), title safe (96 / 54), facing the 
 for g in "${GRAPHICS[@]}"; do
   IFS='|' read -r cls slot rect <<<"$g"
   [ -n "$(obj $cls)" ] || continue
-  expect "$(obj $cls)" Slot "$(python3 -I -c 'import sys; print({"bug":"Bug","lower-third":"Lower Third","card":"Card","ticker":"Ticker","tower":"Tower"}[sys.argv[1]])' "$slot")"
+  expect "$(obj $cls)" Slot "$(python3 -I -c 'import sys; print({"bug":"Bug","lower-third":"Lower Third","card":"Card","ticker":"Ticker","left":"Tower","slate":"Slate"}[sys.argv[1]])' "$slot")"
   expect "$(obj $cls)" CanvasRect "$rect"
   expect "$(obj $cls)" bInTitleSafe True
   expect "$(obj $cls)" bFacesCamera True
@@ -82,17 +85,18 @@ step "3/5 Card slot: each card in turn takes the one before it out (stat card, s
 rotate card CCStatCard CCShotChart CCPassChart CCQBDuel CCSprayChart CCPitchSequence CCPhotoFinish CCStatCard
 step "   Bug slot: score bug, football bug, baseball bug, score bug: each takes the one before it out"
 rotate bug CCScoreBug CCFootballBug CCBaseballBug CCScoreBug
-step "   Tower slot: TAKE twice in a row stays on air, then out"
-rotate tower CCLeaderTower
+step "   Left slot: leader tower, left panel, leader tower: each takes the one before it out"
+rotate left CCLeaderTower CCLeftPanel CCLeaderTower
 
-step "4/5 One graphic in every slot on air together: none refused, none overlapping"
-for cls in CCScoreBug CCLowerThird CCStatCard CCTicker CCLeaderTower; do
+step "4/5 A full page: bug, card, ticker, left panel and a lower third on air together: none refused, none overlapping"
+check_call "$(obj CCLeftPanel)" UpdateLeftPanel "$(python3 -I "$HERE/left_panel.py" g7 --moment final)"
+for cls in CCScoreBug CCLowerThird CCStatCard CCTicker CCLeftPanel; do
   [ -n "$(obj $cls)" ] || continue
   check_call "$(obj $cls)" TakeIn '{}'
 done
 sleep 1.2
 rects=()
-for cls in CCScoreBug CCLowerThird CCStatCard CCTicker CCLeaderTower; do
+for cls in CCScoreBug CCLowerThird CCStatCard CCTicker CCLeftPanel; do
   [ -n "$(obj $cls)" ] || continue
   expect "$(obj $cls)" bOnAir True
   expect "$(obj $cls)" LastTakeIn "on air"
@@ -107,6 +111,11 @@ bad = [f"{a} and {b}" for a, b in itertools.combinations(r, 2)
        if r[a][0] < r[b][2] and r[b][0] < r[a][2] and r[a][1] < r[b][3] and r[b][1] < r[a][3]]
 print("; ".join(bad) or f"{len(r)} on air, no overlaps")
 sys.exit(1 if bad else 0)' "${rects[@]}")"; then ok "$out"; else bad "overlapping: $out"; fi
+# The rendered frame: all five drawn, inside title safe, no overlaps, nothing too small, no empty plate.
+bash "$HERE/check_frame.sh" slots-page CCScoreBug CCLowerThird CCStatCard CCTicker CCLeftPanel || bad "the full page frame"
+check_call "$(obj CCLowerThird)" TakeOut '{}'
+sleep 1.2
+bash "$HERE/check_frame.sh" slots-four CCScoreBug CCStatCard CCTicker CCLeftPanel || bad "the four-graphic frame"
 
 step "5/5 CLEAR everything"
 for cls in "${PLACED[@]}"; do check_call "$(obj $cls)" TakeOut '{}'; done
@@ -126,6 +135,7 @@ log_takes() {
 }
 log_takes card CCStatCard CCShotChart CCPassChart CCQBDuel CCSprayChart CCPitchSequence CCPhotoFinish CCStatCard
 log_takes bug CCScoreBug CCFootballBug CCBaseballBug CCScoreBug
+log_takes left CCLeaderTower CCLeftPanel CCLeaderTower
 if log_since 'LogCCGraphics: .*TakeIn refused' | grep -q .; then bad "a TakeIn was refused (see the log above)"; else ok "no TakeIn refused"; fi
 if log_since 'LogCCGraphics: .*outside title safe' | grep -q .; then bad "a graphic is outside title safe"; else ok "nothing outside title safe"; fi
 
