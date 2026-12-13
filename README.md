@@ -22,6 +22,12 @@ Each graphic is created entirely in code, and a single HTTP call updates all its
 - [docs/PHOTOFINISH.md](docs/PHOTOFINISH.md): the photo finish card (the winning margin exactly as written, top 4, laps led).
 - [docs/SPRAYCHART.md](docs/SPRAYCHART.md): balls in play on a generic field by result, filtered by batter, refused unless they add up.
 - [docs/PITCHSEQUENCE.md](docs/PITCHSEQUENCE.md): one at-bat pitch by pitch (shape + letter, count after each), no location or speed.
+- [docs/SUPER_BOWL_51.md](docs/SUPER_BOWL_51.md): the Classic Super Bowl LI replay (Brady, down 28–3, the first overtime Super Bowl), with a ground-truth check.
+- [docs/NLCS_G4.md](docs/NLCS_G4.md): the Classic 2025 NLCS Game 4 replay (Ohtani: 3 HR, 10 K), pitch by pitch or highlights, with a ground-truth check.
+- [docs/CAMERA.md](docs/CAMERA.md): the CC Camera Rig: slow push-ins and a court orbit on ProgramCamera, always back on the program frame.
+- [docs/RUNDOWN.md](docs/RUNDOWN.md): CLEAR (`scripts/clear_all.sh`) and the operator's rundown.
+- [docs/DEMO.md](docs/DEMO.md): the five demo videos, their segments and data credits.
+- [CHEATSHEET.md](CHEATSHEET.md): every operator command on one page.
 
 ## Architecture
 
@@ -217,54 +223,96 @@ ticker's crawl overlap (frame saved to
 
 ## Demo
 
-Start a screen recording of the viewport, then:
+Five videos, one per sport plus the full run ([docs/DEMO.md](docs/DEMO.md)). Start a screen recording of the
+viewport, keep the editor in front, then:
 
 ```bash
 scripts/demo.sh
 ```
 
-After a 3-second countdown (`COUNTDOWN=0` to skip), in about 6 minutes. It starts and ends with everything
-cleared (off air, DATA DELAYED off) and clears between classics; each classic opens with a section lower third
-(REPLAY); replays run at 5x; the key moments hold 7 s. A frame check runs at every **checkpoint** below
-(`scripts/check_frame.sh`: exactly the expected graphics on air, every string drawn as letters, nothing of an
-off-air graphic, no overlaps, no stray ink; frame saved to `Saved/CCChecks/demo-<name>.png`) and stops the demo on
-a failure. Times are from a live run; replay times vary by a second or two.
+Each Classic opens with a section lower third, crawls that date's ON THIS DAY news, and replays at 5x. Key
+moments are held 7 s with a slow camera push-in. CLEAR (`scripts/clear_all.sh`) runs at the start, between
+Classics and at the end, each time with an empty-frame check. Every segment ends on a **checkpoint**, a frame
+check of its final state (`scripts/check_frame.sh`, saved to `Saved/CCChecks/demo-<name>.png`). The run stops at
+the first refused call, failed ground-truth check, refused camera cue or failed checkpoint. `COUNTDOWN=0` skips
+the 3-second countdown.
+
+The timelines below come from live runs (2026-12-12, editor in front); rows marked "then" happen inside a replay, in that order. Replay times vary by a second or two.
+
+### `scripts/demo_basketball.sh` (2:08)
 
 | Time | On screen |
 |---|---|
-| 0 s | Clear all. **Checkpoint** `start`: empty frame |
-| 2 s | Ticker on: **ON THIS DAY · JUNE 19, 2016**, that day's news crawling ([ON_THIS_DAY.md](docs/ON_THIS_DAY.md)); it stays on through the classic. 2016 NBA Finals Game 7 at 5x ([G7.md](docs/G7.md)): lower third **NBA FINALS GAME 7** / "CLASSIC · JUN 19, 2016 · FACTS: WIKIPEDIA, CC BY-SA 4.0", REPLAY |
-| 8–14 s | Score bug: END 1ST 23–22, HALF 42–49, END 3RD 75–76 (CLE–GSW) |
-| 17 s | 4TH 1:56, tied 89–89 |
-| 19–26 s | **Hold**: bug 1:50; **THE BLOCK** / "LEBRON JAMES ON ANDRE IGUODALA · 1:50 · TIED 89–89" |
-| 38–45 s | **Hold**: bug CLE 92, 0:53; **THE SHOT** / "KYRIE IRVING THREE OVER STEPHEN CURRY · 0:53 · CLE 92–89" |
-| 48 s | **THE STOP** / "LOVE FORCES A CURRY MISS · NO GSW BASKET IN FINAL 4:39" |
-| 53 s | Bug CLE 93, 10.6 |
-| 56 s | FINAL 93–89; stat card (by quarter and the final, CAVALIERS 4–3, WARRIORS 3–4); **LEBRON JAMES** / "27 PTS · 11 REB · 11 AST · CLE WINS THE SERIES 4–3"; the ground-truth check |
-| 61–70 s | **Hold** on FINAL and the card. **Checkpoint** `g7` (bug, card, ticker) |
-| 70 s | Clear all. **Checkpoint** `clear-g7` |
-| 74 s | Section lower third: **KOBE BRYANT · 81 POINTS** / "CLASSIC · LAKERS 122, RAPTORS 104 · JAN 22, 2006", REPLAY |
-| 81 s | Shot chart on: Kobe's 81 at the end of the 3rd (FG 21-33), REPLAY; ticker on: **ON THIS DAY · JAN. 22, 2006** (2 items) |
-| 83–105 s | Kobe's last 13 shots pop in, one every 1.8 s |
-| 107–115 s | **Hold** on the final line: FG 28-46, 3PT 7-13, FT 18-20 (81 pts). **Checkpoint** `kobe` (chart, ticker) |
-| 116–120 s | DATA DELAYED on the ticker and the chart (both hold what they show), then restored |
-| 123 s | Clear all. **Checkpoint** `clear-basketball` |
-| 127 s | Section lower third: **RAMS 54, CHIEFS 51** / "CLASSIC · NOV 19, 2018 · LOS ANGELES MEMORIAL COLISEUM", REPLAY |
-| 133 s | Ticker on: **ON THIS DAY · NOV. 19, 2018**. Rams–Chiefs from Q4 2:55 at 5x: football bug, QB duel or pass chart, Conley's TD lower third, then a 7 s **hold** on Goff to Everett, 40-yd TD (lower third up), then FINAL |
-| 176–185 s | **Hold** on FINAL and the QB duel's final lines. **Checkpoint** `football` (bug, QB duel, ticker) |
-| 185 s | Clear all. **Checkpoint** `clear-football` |
-| 189 s | Section lower third: **WORLD SERIES GAME 1** / "CLASSIC · YANKEES AT DODGERS · OCT 25, 2024", REPLAY |
-| 196 s | Ticker on: **ON THIS DAY · OCT. 25, 2024**. 2024 World Series Game 1 from the bottom of the 10th at 5x: baseball bug pitch by pitch, the pitch card (Smith, Lux, Edman, Ohtani, the intentional walk to Betts), then Freeman's first pitch: a 7 s **hold** on the pitch card (HOME RUN · 4 RUNS SCORE), FINAL/10 LAD 6 NYY 3 and the "WALK-OFF GRAND SLAM" lower third, then the spray chart with the slam outlined |
-| 300–309 s | **Hold** on the spray chart and FINAL/10. **Checkpoint** `baseball` (bug, spray chart, ticker) |
-| 309 s | Clear all. **Checkpoint** `clear-baseball` |
-| 313 s | Section lower third: **2016 DAYTONA 500** / "CLASSIC · FEB 21, 2016 · DAYTONA INTERNATIONAL SPEEDWAY", REPLAY |
-| 320 s | Ticker on: **ON THIS DAY · FEB. 21, 2016**. The last lap at 5x: the leader tower (laps led, Kenseth then Hamlin outlined), "Denny Hamlin / TAKES THE LEAD · LAP 200" lower third, then the official finish on the tower (LEADER, +0.010), the photo finish card (**0.010 SECONDS**) and the tower paging through all 40 |
-| 361–366 s | **Hold** on the photo finish card. **Checkpoint** `racing` (tower, photo finish, ticker) |
-| 366–371 s | Clear all. **Checkpoint** `end`: empty frame. Done (6 min 11 s) |
+| 0:00 | CLEAR; **checkpoint** `start`: empty frame |
+| 0:04 | Ticker on: **ON THIS DAY · JUNE 19, 2016**. Game 7 at 5x: opener lower third (Wikipedia credit), the bug through the quarters, then the 4th |
+| then | **THE BLOCK** and **THE SHOT**, each with a camera push-in toward its lower third, held 7 s |
+| 1:04 | FINAL 93–89 with the stat card; **checkpoint** `g7` (bug, card, ticker), held 6 s |
+| 1:12 | CLEAR (empty frame) |
+| 1:16 | **KOBE BRYANT · 81 POINTS** section lower third |
+| 1:23 | Shot chart at the end of the 3rd (FG 21-33); ticker: **ON THIS DAY · JAN. 22, 2006**; his last 13 shots, one every 1.8 s |
+| 1:50 | Final line, FG 28-46, 3PT 7-13, FT 18-20 (81 pts); the camera **orbits the court**; **checkpoint** `kobe` |
+| 1:59–2:02 | DATA DELAYED on the ticker and the chart, then restored |
+| 2:04 | CLEAR; **checkpoint** `end`; done at 2:08 |
 
-Before anything goes on air it checks the ON THIS DAY data, runs the Game 7, Kobe, Rams–Chiefs, World Series and Daytona dry runs and checks every
-graphic faces the camera; it stops at the first refused call or TakeIn, failed ground-truth check or failed
-checkpoint.
+### `scripts/demo_football.sh` (3:33)
+
+| Time | On screen |
+|---|---|
+| 0:00 | CLEAR (empty frame) |
+| 0:04 | **RAMS 54, CHIEFS 51** section lower third; ticker: **ON THIS DAY · NOV. 19, 2018** |
+| 0:11 | From Q4 2:55 at 5x: football bug, QB duel / pass chart, touchdown lower thirds; Goff to Everett, 40-yd TD, with a **push-in**, held 7 s |
+| 0:53 | FINAL 54–51 and the QB duel; **checkpoint** `rams` |
+| 1:01 | CLEAR (empty frame) |
+| 1:05 | Ticker: **ON THIS DAY · FEB. 5, 2017**. Super Bowl LI from two minutes before the tying 2-pt catch: opener lower third **SUPER BOWL LI · FEB. 5, 2017** (nflverse credit), football bug, Brady's pass chart / the QB line card |
+| then | White's 1-yd TD, then **Danny Amendola** / "2-pt catch from Tom Brady · ties it 28–28 · 0:57 left", **push-in**, held 7 s |
+| then | Overtime: **James White** / "OT 2-yd TD run · NE 34, ATL 28", **push-in**, held 7 s |
+| then | FINAL/OT 34–28; James White's line on the stat card; **31 STRAIGHT POINTS**, **JAMES WHITE · 3 TD**, **FIRST SUPER BOWL DECIDED IN OT** (Wikipedia credit) |
+| 3:21 | **Checkpoint** `brady` (bug, stat card, ticker), held 6 s |
+| 3:29 | CLEAR; done at 3:33 |
+
+### `scripts/demo_baseball.sh` (4:30)
+
+| Time | On screen |
+|---|---|
+| 0:00 | CLEAR (empty frame) |
+| 0:04 | **WORLD SERIES GAME 1** section lower third; ticker: **ON THIS DAY · OCT. 25, 2024** |
+| 0:11 | Bottom of the 10th at 5x, pitch by pitch: baseball bug, pitch card; Freeman's first pitch: walk-off grand slam, **push-in** on the pitch card, held 7 s, FINAL/10, then the spray chart with the slam outlined |
+| 1:54 | **Checkpoint** `ws` (bug, spray chart, ticker) |
+| 2:02 | CLEAR (empty frame) |
+| 2:07 | Ticker: **ON THIS DAY · OCT. 17, 2025**. Ohtani highlights: opener lower third **2025 NLCS GAME 4 · OCT. 17, 2025** (Retrosheet) |
+| then | His three solo home runs (BOT 1, 4, 7), each pitch by pitch on the pitch card, then his spray chart; **STRIKEOUT NO. 10**; his exit, **6.0 IP, 2 H, 0 R, 3 BB, 10 K**: five **push-ins**, each held 7 s. Then FINAL 5–1, his two-way line on the stat card, **SWEEP 4–0 · OHTANI NLCS MVP** and **FIRST PITCHER WITH 3 HR, 10 K** (Wikipedia credit) |
+| 4:18 | **Checkpoint** `ohtani` (bug, stat card, ticker) |
+| 4:26 | CLEAR; done at 4:30 |
+
+### `scripts/demo_racing.sh` (1:04)
+
+| Time | On screen |
+|---|---|
+| 0:00 | CLEAR (empty frame) |
+| 0:04 | **2016 DAYTONA 500** section lower third; ticker: **ON THIS DAY · FEB. 21, 2016** |
+| 0:11 | The last lap at 5x: leader tower (laps led), "Denny Hamlin / TAKES THE LEAD · LAP 200", the official finish on the tower, the photo finish card (**0.010 SECONDS**) with a **push-in**, the tower paging through all 40 |
+| 0:52 | **Checkpoint** `daytona` (tower, photo finish, ticker), held 6 s |
+| 1:00 | CLEAR; done at 1:04 |
+
+### `scripts/demo.sh` (about 11:10)
+
+All seven in order, with the same segments, CLEAR between them. From the full live run:
+
+| Time | Segment |
+|---|---|
+| 0:00 | CLEAR |
+| 0:04 | Game 7 (FINAL at 1:04) |
+| 1:16 | Kobe's 81 (final line and orbit at 1:50) |
+| 2:08 | Rams–Chiefs (FINAL at 2:57) |
+| 3:10 | Super Bowl LI (FINAL/OT at 5:25) |
+| 5:38 | World Series Game 1 (FINAL/10 at 7:28) |
+| 7:40 | Ohtani, NLCS Game 4 (FINAL at 9:58) |
+| 10:12 | Daytona 500 (about 1:00, as in `demo_racing.sh`) |
+| ~11:10 | CLEAR; done |
+
+In that run, all six segments through Ohtani passed every ground-truth check, camera cue and checkpoint. Then
+the editor was quit from outside the run, and the CLEAR after Ohtani couldn't reach it. Daytona passed the same
+checks in `demo_racing.sh`. A clean end-to-end rerun is listed in NEEDS_WILL.md.
 
 ## Data
 
@@ -315,6 +363,22 @@ checkpoint.
   changes, cautions and the 0.010 s margin; it has **no running order by lap, no gaps behind second, no reason a
   car stopped**, so there is no lap chart and none of those are shown. (Lap-by-lap data from Racing-Reference or
   NASCAR wasn't used: both refuse automated reads, so their terms couldn't be confirmed.)
+- **Super Bowl LI (2017):** `data/classics/super_bowl_51.json`, a processed timeline of this one game from
+  nflverse's 2016 play-by-play and roster (game `2016_21_NE_ATL`), built by `scripts/build_sb51.py` and checked
+  by `scripts/verify_sb51.py` against every ground-truth number (raw files not in the repo; SHA-256, URLs and
+  retrieval date in the JSON). Licence CC BY 4.0, credit as for Rams–Chiefs: **Play-by-play data: nflverse
+  (nflverse-data / nflfastR), CC BY 4.0**, on air on the opener lower third, the pass chart and the QB line card.
+  Changed as for Rams–Chiefs, plus: spikes kept as incomplete pass attempts (official stats count them, so
+  Ryan is 17/23). The "first Super Bowl decided in overtime" fact, which play-by-play can't show, is quoted from
+  Wikipedia's "Super Bowl LI" at revision 1391201419 (CC BY-SA 4.0), credited on its lower third.
+- **2025 NLCS Game 4:** `data/classics/nlcs_2025_g4.json`, from Retrosheet's 2025 post-season event file
+  (`2025NLCS.EVE`, game LAN202510170), built by `scripts/build_nlcs_g4.py` with the same parser and checks as the
+  World Series game, and checked by `scripts/verify_nlcs_g4.py`. Retrosheet's notice (above) is in full on the
+  pitch card and the spray chart. Innings pitched are settled from the data: **6.0** (18 outs; he faced two
+  batters in the 7th without an out). The four-game sweep, NLCS MVP and "first pitcher in history" with 10
+  strikeouts and three home runs aren't in one game's events: they're quoted from Wikipedia's "2025 National
+  League Championship Series" (revision 1388951658) and "Shohei Ohtani" (revision 1388975095), CC BY-SA 4.0,
+  credited on their lower thirds.
 - **No logos.** No league, team or network logos anywhere; names are plain text.
 
 ## Security choices
