@@ -81,6 +81,8 @@ def main():
             fail(f"off air but rendering: {f[1]}.{f[2]} at {f[3]}")
         elif kind == "@overlap":
             fail(f"{f[1]} and {f[2]} overlap at {f[3]}")
+        elif kind == "@handoff":
+            print(f"INFO {f[1]} is handing parts over to {f[2]} (a Transform), overlapping at {f[3]}: allowed")
         elif kind == "@emptyplate":
             fail(f"{f[1]} draws plates with no text on them at {f[2]} (an empty graphic)")
         elif kind == "@stray":

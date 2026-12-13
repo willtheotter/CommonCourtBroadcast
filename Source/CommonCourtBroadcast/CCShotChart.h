@@ -58,6 +58,17 @@ public:
 	UFUNCTION(BlueprintCallable, CallInEditor, Category = "ShotChart")
 	void UpdateShotChart(const FString& Player, const TArray<FString>& Shots, int32 Latest, const FString& FG, const FString& ThreePT, const FString& FT);
 
+	/**
+	 * Animates the chart between its two views of the same shots, over TransformSeconds (a morph, never a cut):
+	 *  - "Shots": every shot where the data puts it (the default).
+	 *  - "Zones": each marker glides to its area's spot on the court and shrinks away while a ring grows there and
+	 *    the area's made/attempted counts up: RIM (within 4 ft of the hoop), PAINT, MID-RANGE, LEFT / RIGHT
+	 *    CORNER 3 (below the break), ABOVE THE BREAK 3. The areas add up to the FG line.
+	 * Refused (logged, nothing changes) for any other view. New data keeps the current view.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "ShotChart")
+	void Transform(const FString& View);
+
 	/** Details-panel button: pushes the values in ShotChart|Data through UpdateShotChart. */
 	UFUNCTION(CallInEditor, Category = "ShotChart")
 	void ApplyDataFromDetails();
@@ -314,6 +325,26 @@ public:
 	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "ShotChart|On Screen")
 	TArray<FString> ShownStacks;
 
+	/** Read-back: "Shots" or "Zones" (where the last Transform is going), and the areas as "RIM 9/11". */
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "ShotChart|On Screen")
+	FString CurrentView = TEXT("Shots");
+
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "ShotChart|On Screen")
+	TArray<FString> ShownZones;
+
+	/** Read-back: 0 = Shots, 1 = Zones; in between while a Transform runs. */
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "ShotChart|On Screen")
+	float ViewAmount = 0.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Animation", meta = (ClampMin = "0.1", Units = "s"))
+	float TransformSeconds = 1.6f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Layout", meta = (ClampMin = "18"))
+	float ZoneTextSize = 26.f;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ShotChart|Components")
+	TArray<TObjectPtr<UTextRenderComponent>> ZoneLabels;
+
 	/** Seq of the last shot that popped in (0 = none yet). */
 	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "ShotChart|On Screen")
 	int32 LastPopSeq = 0;
@@ -349,6 +380,11 @@ private:
 	static void AddCross(UInstancedStaticMeshComponent* ISM, const FVector& Centre, float HalfSize, float Width, float Depth);
 
 	void RebuildCourtLines();
+	/** The area a shot counts in (index into Zones). */
+	int32 ZoneOf(const FCCShot& Shot) const;
+	struct FZone { FString Name; FVector2D Spot; int32 Made = 0; int32 Att = 0; };
+	TArray<FZone> Zones;
+	float ViewTarget = 0.f;
 	void RebuildMarkers(float MarkerAmount);
 	void PlaceTextStaged(UTextRenderComponent* Text, float X, float Y, float Size, float Amount, bool bVisible, EHorizTextAligment Align) const;
 

@@ -88,6 +88,12 @@ ACCShotChart::ACCShotChart()
 		Label->SetupAttachment(CourtPivot);
 		StackLabels.Add(Label);
 	}
+	for (int32 Index = 0; Index < 6; ++Index)
+	{
+		UTextRenderComponent* Label = MakeText(*FString::Printf(TEXT("Zone%d"), Index));
+		Label->SetupAttachment(CourtPivot);
+		ZoneLabels.Add(Label);
+	}
 
 	LegendDisc = MakeMesh(TEXT("LegendDisc"), CylinderMesh, Content);
 	LegendMiss = MakeISM(TEXT("LegendMiss"), Cube, Content);
@@ -382,7 +388,82 @@ void ACCShotChart::CommitLatestToShown()
 			ShownStacks.Add(FString::Printf(TEXT("%s,%s:%s"), *CCShotChart::FeetToString(Spot.X), *CCShotChart::FeetToString(Spot.Y), *Label));
 		}
 	}
+	// The areas, from the same shots: each counted once, so they add up to FG.
+	Zones.Reset();
+	// Spots down the middle (baseline at the top of the court on screen), corners at the corners.
+	Zones.Add({ TEXT("RIM"), FVector2D(25.f, 0.5f) });
+	Zones.Add({ TEXT("PAINT"), FVector2D(25.f, 11.f) });
+	Zones.Add({ TEXT("MID-RANGE"), FVector2D(25.f, 19.5f) });
+	Zones.Add({ TEXT("CORNER 3"), FVector2D(4.5f, 1.f) });
+	Zones.Add({ TEXT("CORNER 3"), FVector2D(45.5f, 1.f) });
+	Zones.Add({ TEXT("ABOVE THE BREAK 3"), FVector2D(25.f, 29.5f) });
+	for (const FCCShot& Shot : ShownShots)
+	{
+		FZone& Z = Zones[ZoneOf(Shot)];
+		Z.Made += Shot.bMade ? 1 : 0;
+		Z.Att += 1;
+	}
+	ShownZones.Reset();
+	for (int32 i = 0; i < Zones.Num(); ++i)
+	{
+		const FZone& Z = Zones[i];
+		ShownZones.Add(FString::Printf(TEXT("%s%s %d/%d"), i == 3 ? TEXT("LEFT ") : i == 4 ? TEXT("RIGHT ") : TEXT(""), *Z.Name, Z.Made, Z.Att));
+	}
 	bHasShown = true;
+}
+
+int32 ACCShotChart::ZoneOf(const FCCShot& Shot) const
+{
+	using namespace CCShotChart;
+	if (Shot.Value == 3)
+	{
+		const float CornerY = FMath::Sqrt(ThreeR * ThreeR - (HoopX - CornerX) * (HoopX - CornerX));
+		if (Shot.Y <= CornerY)
+		{
+			return Shot.X < HoopX ? 3 : 4;
+		}
+		return 5;
+	}
+	if (FVector2D::Distance(FVector2D(Shot.X, Shot.Y), FVector2D(HoopX, 0.f)) <= 4.f)
+	{
+		return 0;
+	}
+	if (Shot.X >= 17.f && Shot.X <= 33.f && Shot.Y <= FreeThrowY)
+	{
+		return 1;
+	}
+	return 2;
+}
+
+void ACCShotChart::Transform(const FString& View)
+{
+	const FString V = View.TrimStartAndEnd();
+	float Target;
+	if (V.Equals(TEXT("Shots"), ESearchCase::IgnoreCase))
+	{
+		Target = 0.f;
+		CurrentView = TEXT("Shots");
+	}
+	else if (V.Equals(TEXT("Zones"), ESearchCase::IgnoreCase))
+	{
+		Target = 1.f;
+		CurrentView = TEXT("Zones");
+	}
+	else
+	{
+		UE_LOG(LogCCShotChart, Warning, TEXT("Transform refused: unknown view '%s' (Shots, Zones); keeping the current view."), *View.Left(40));
+		return;
+	}
+	UE_LOG(LogCCShotChart, Log, TEXT("%s: Transform to %s"), *GetName(), *CurrentView);
+	ViewTarget = Target;
+	if (!IsShowing())
+	{
+		// Off air: no one sees it move, so it's simply there next time.
+		ViewAmount = Target;
+		ApplyLayout();
+		return;
+	}
+	StartAnimation();
 }
 
 void ACCShotChart::RefreshContent()
@@ -416,8 +497,13 @@ void ACCShotChart::RefreshContent()
 bool ACCShotChart::TickAnimation(float DeltaSeconds)
 {
 	PopElapsed += DeltaSeconds;
+	if (ViewAmount != ViewTarget)
+	{
+		const float Step = DeltaSeconds / FMath::Max(TransformSeconds, 0.1f);
+		ViewAmount = ViewTarget > ViewAmount ? FMath::Min(ViewTarget, ViewAmount + Step) : FMath::Max(ViewTarget, ViewAmount - Step);
+	}
 	ApplyLayout();
-	return PopElapsed < PulseSeconds;
+	return PopElapsed < PulseSeconds || ViewAmount != ViewTarget;
 }
 
 // ---------------------------------------------------------------------------
@@ -459,6 +545,11 @@ void ACCShotChart::ApplyLook()
 	for (UTextRenderComponent* Label : StackLabels)
 	{
 		ApplyTextStyle(Label, P.Text);
+	}
+	for (UTextRenderComponent* Label : ZoneLabels)
+	{
+		ApplyTextStyle(Label, P.Text);
+		Label->SetHorizSpacingAdjust(1.f);
 	}
 
 	PlayerText->SetHorizSpacingAdjust(1.5f);
@@ -598,37 +689,53 @@ void ACCShotChart::RebuildMarkers(float MarkerAmount)
 		Pop = T < 0.6f ? FMath::Lerp(0.f, 1.3f, T / 0.6f) : FMath::Lerp(1.3f, 1.f, (T - 0.6f) / 0.4f);
 	}
 
+	// Shots -> Zones: eased; each marker glides to its area's spot and shrinks away, the area's ring grows.
+	const float V = ViewAmount <= 0.f ? 0.f : ViewAmount >= 1.f ? 1.f : ViewAmount * ViewAmount * (3.f - 2.f * ViewAmount);
 	if (MarkerAmount > 0.f)
 	{
 		for (const FCCShot& Shot : ShownShots)
 		{
 			const bool bNewest = Shot.Seq == LastPopSeq;
-			const float Scale = MarkerAmount * (bNewest ? Pop : 1.f);
-			if (Scale <= 0.f)
+			const float Scale = MarkerAmount * (bNewest ? Pop : 1.f) * (1.f - V);
+			if (Scale <= 0.001f)
 			{
 				continue;
 			}
+			const FVector2D To = Zones.IsValidIndex(ZoneOf(Shot)) ? Zones[ZoneOf(Shot)].Spot : FVector2D(Shot.X, Shot.Y);
+			const FVector2D At = FMath::Lerp(FVector2D(Shot.X, Shot.Y), To, V);
 
 			if (Shot.bMade)
 			{
-				const FVector Centre = CourtToPivot(Shot.X, Shot.Y, Floor + MarkerHeight * 0.5f);
+				const FVector Centre = CourtToPivot(At.X, At.Y, Floor + MarkerHeight * 0.5f);
 				const FVector DiscScale(2.f * R * Scale / CCShotChart::CubeSize, 2.f * R * Scale / CCShotChart::CubeSize, FMath::Max(MarkerHeight, 0.1f) / CCShotChart::CubeSize);
 				MadeDiscs->AddInstance(FTransform(CCShotChart::CylinderFacingViewer(), Centre, DiscScale));
 			}
 			else
 			{
-				AddCross(MissBars, CourtToPivot(Shot.X, Shot.Y, Floor + MarkerHeight * 0.5f), R * Scale, MissStroke, FMath::Max(MarkerHeight, 0.1f));
+				AddCross(MissBars, CourtToPivot(At.X, At.Y, Floor + MarkerHeight * 0.5f), R * Scale, MissStroke, FMath::Max(MarkerHeight, 0.1f));
 			}
 
 			if (Shot.Value == 3)
 			{
-				AddRing(Shot.bMade ? MadeRings : MissRings, CourtToPivot(Shot.X, Shot.Y, Floor + 0.5f), (R + RingGap) * Scale, RingStroke, 1.f);
+				AddRing(Shot.bMade ? MadeRings : MissRings, CourtToPivot(At.X, At.Y, Floor + 0.5f), (R + RingGap) * Scale, RingStroke, 1.f);
+			}
+		}
+		// The areas: a ring sized by attempts grows at each area's spot.
+		if (V > 0.f)
+		{
+			for (const FZone& Z : Zones)
+			{
+				if (Z.Att > 0)
+				{
+					const float RZ = (R + 6.f * FMath::Sqrt(float(Z.Att))) * V * MarkerAmount;
+					AddRing(MadeRings, CourtToPivot(Z.Spot.X, Z.Spot.Y, Floor + 0.5f), RZ, RingStroke + 1.f, 1.f, 40);
+				}
 			}
 		}
 
 		// Expanding ring around the newest shot, thinning as it grows.
 		const FCCShot* Newest = ShownShots.FindByPredicate([this](const FCCShot& S) { return S.Seq == LastPopSeq; });
-		if (Newest && PulseSeconds > 0.f && PopElapsed < PulseSeconds)
+		if (Newest && V <= 0.f && PulseSeconds > 0.f && PopElapsed < PulseSeconds)
 		{
 			const float T = PopElapsed / PulseSeconds;
 			const float Ease = 1.f - FMath::Pow(1.f - T, 2.f);
@@ -652,7 +759,32 @@ void ACCShotChart::RebuildMarkers(float MarkerAmount)
 		Label->SetHorizontalAlignment(EHTA_Left);
 		Label->SetVerticalAlignment(EVRTA_TextCenter);
 		Label->SetRelativeScale3D(FVector(1.f, 1.f, FMath::Max(MarkerAmount, CCShotChart::MinScale)));
-		Label->SetVisibility(bUsed && MarkerAmount > 0.f && IsShowing());
+		// Spot counts belong to the Shots view: gone as soon as the markers start to move.
+		Label->SetVisibility(bUsed && MarkerAmount > 0.f && V <= 0.f && IsShowing());
+	}
+
+	// The areas' made/attempted, counting up with the morph (letters at full size throughout: they never shrink).
+	for (int32 Index = 0; Index < ZoneLabels.Num(); ++Index)
+	{
+		UTextRenderComponent* Label = ZoneLabels[Index];
+		const bool bUsed = Zones.IsValidIndex(Index) && Zones[Index].Att > 0;
+		if (bUsed)
+		{
+			const FZone& Z = Zones[Index];
+			const int32 M = FMath::RoundToInt(Z.Made * V), A = FMath::RoundToInt(Z.Att * V);
+			Label->SetText(FText::FromString(FString::Printf(TEXT("%s %d/%d"), *Z.Name, M, A)));
+			const float RZ = R + 6.f * FMath::Sqrt(float(Z.Att));
+			// Under its ring (further from the baseline); a corner's starts at its sideline.
+			const float Below = (RZ + 16.f) / (CourtWidthPx / CCShotChart::CourtWidthFt);
+			const float LX = Index == 3 ? 1.5f : Index == 4 ? 48.5f : Z.Spot.X;
+			Label->SetRelativeLocation(CourtToPivot(LX, Z.Spot.Y + Below, Floor + MarkerHeight + 1.f));
+		}
+		Label->SetRelativeRotation(FRotator::ZeroRotator);
+		Label->SetWorldSize(ZoneTextSize);
+		Label->SetHorizontalAlignment(Index == 3 ? EHTA_Left : Index == 4 ? EHTA_Right : EHTA_Center);
+		Label->SetVerticalAlignment(EVRTA_TextCenter);
+		Label->SetRelativeScale3D(FVector::OneVector);
+		Label->SetVisibility(bUsed && V > 0.f && MarkerAmount > 0.f && IsShowing());
 	}
 }
 
@@ -743,6 +875,23 @@ void ACCShotChart::ApplyLayout()
 	PlaceTextStaged(LegendMadeText, Pad + 26.f, LegendY, LegendTextSize, TextAmt, true, EHTA_Left);
 	PlaceTextStaged(LegendMissText, Pad + 146.f, LegendY, LegendTextSize, TextAmt, true, EHTA_Left);
 	PlaceTextStaged(LegendThreeText, Pad + 280.f, LegendY, LegendTextSize, TextAmt, true, EHTA_Left);
+	// Zones view: one key, for the areas' rings (switched at the morph's halfway point).
+	const bool bZoneKey = ViewAmount >= 0.5f;
+	LegendMadeText->SetText(FText::FromString(TEXT("Made")));
+	LegendThreeText->SetText(FText::FromString(bZoneKey ? TEXT("Area: made/attempted (ring grows with attempts)") : TEXT("3-pt attempt")));
+	if (bZoneKey)
+	{
+		LegendDisc->SetVisibility(false);
+		LegendMadeText->SetVisibility(false);
+		LegendMissText->SetVisibility(false);
+		LegendMiss->ClearInstances();
+		LegendRing->ClearInstances();
+		if (TextAmt > 0.f)
+		{
+			AddRing(LegendRing, ToLocal(Pad + 12.f, LegendY, LayerText), 11.f * TextAmt, 2.f, 1.f);
+		}
+		PlaceTextStaged(LegendThreeText, Pad + 32.f, LegendY, LegendTextSize, TextAmt, true, EHTA_Left);
+	}
 
 	// Stats: FG and 3PT, a divider, then FT with its note.
 	const float LabelY = LegendY + 32.f;

@@ -429,9 +429,17 @@ void ACCPhotoFinish::ApplyLayout()
 		PlaceLabel(GapTexts[i], W - Pad - 110.f, Y, 24.f, EHTA_Right);
 		LedTexts[i]->SetWorldSize(18.f);
 		PlaceLabel(LedTexts[i], W - Pad, Y, 18.f, EHTA_Right);
-		if (bShow && bRow && i == 0)
+		if (bShow && bRow && i == 0 && !bRowsHeld)
 		{
 			AddFrame(Pad - 10.f, Y - RowStep * 0.5f + 2.f, W - 2.f * Pad + 20.f, RowStep - 4.f, 2.f);
+		}
+		if (bRowsHeld)
+		{
+			for (USceneComponent* C : { (USceneComponent*)PosTexts[i].Get(), (USceneComponent*)CarPlates[i].Get(), (USceneComponent*)CarTexts[i].Get(),
+				(USceneComponent*)DriverTexts[i].Get(), (USceneComponent*)GapTexts[i].Get(), (USceneComponent*)LedTexts[i].Get() })
+			{
+				C->SetVisibility(false);
+			}
 		}
 	}
 
@@ -456,4 +464,13 @@ void ACCPhotoFinish::ApplyLayout()
 	ReplayText->SetWorldSize(22.f);
 	FitTextWidth(ReplayText, TagWidth - 30.f);
 	PlaceLabel(ReplayText, TagX + TagWidth * 0.5f, TagY + ReplayTagHeight * 0.5f, 22.f, EHTA_Center);
+}
+
+void ACCPhotoFinish::SetRowsHeld(bool bHeld)
+{
+	if (bRowsHeld != bHeld)
+	{
+		bRowsHeld = bHeld;
+		ApplyLayout();
+	}
 }

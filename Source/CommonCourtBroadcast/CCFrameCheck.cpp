@@ -331,6 +331,7 @@ TArray<FString> UCCFrameCheck::CheckProgramText(const FString& ExpectOnAir, cons
 		FString Name;
 		FBox2D Rect;
 		bool bOnAir;
+		const ACCGraphicBase* Graphic;
 	};
 	TArray<FDrawn> Drawn;
 	TArray<FBox2D> OnAirRects;
@@ -382,7 +383,7 @@ TArray<FString> UCCFrameCheck::CheckProgramText(const FString& ExpectOnAir, cons
 		}
 		if (Covered.bIsValid)
 		{
-			Drawn.Add({ Graphic->GetName(), Covered, Graphic->bOnAir });
+			Drawn.Add({ Graphic->GetName(), Covered, Graphic->bOnAir, Graphic });
 			if (Graphic->bOnAir)
 			{
 				OnAirRects.Add(Covered);
@@ -408,7 +409,13 @@ TArray<FString> UCCFrameCheck::CheckProgramText(const FString& ExpectOnAir, cons
 			const FBox2D& B = Drawn[j].Rect;
 			const FBox2D Both(FVector2D(FMath::Max(A.Min.X, B.Min.X), FMath::Max(A.Min.Y, B.Min.Y)),
 				FVector2D(FMath::Min(A.Max.X, B.Max.X), FMath::Min(A.Max.Y, B.Max.Y)));
-			if (Both.Max.X - Both.Min.X > OverlapSlack && Both.Max.Y - Both.Min.Y > OverlapSlack)
+			if (Both.Max.X - Both.Min.X > OverlapSlack && Both.Max.Y - Both.Min.Y > OverlapSlack
+				&& (Drawn[i].Graphic->IsHandingOffTo(Drawn[j].Graphic) || Drawn[j].Graphic->IsHandingOffTo(Drawn[i].Graphic)))
+			{
+				// Parts of one flying into the other (a Transform): reported, not a problem.
+				Out.Add(FString::Printf(TEXT("@handoff|%s|%s|%s"), *Drawn[i].Name, *Drawn[j].Name, *RectText(Both)));
+			}
+			else if (Both.Max.X - Both.Min.X > OverlapSlack && Both.Max.Y - Both.Min.Y > OverlapSlack)
 			{
 				++Problems;
 				Out.Add(FString::Printf(TEXT("@overlap|%s|%s|%s"), *Drawn[i].Name, *Drawn[j].Name, *RectText(Both)));

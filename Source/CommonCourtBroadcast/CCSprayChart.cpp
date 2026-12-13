@@ -69,6 +69,10 @@ ACCSprayChart::ACCSprayChart()
 	}
 	for (int32 i = 0; i < 5; ++i)
 	{
+		TypeTexts.Add(MakeText(*FString::Printf(TEXT("TypeTotal%d"), i)));
+	}
+	for (int32 i = 0; i < 5; ++i)
+	{
 		LegendTexts.Add(MakeText(*FString::Printf(TEXT("LegendText%d"), i)));
 	}
 	TitleText = MakeText(TEXT("Title"));
@@ -304,6 +308,7 @@ void ACCSprayChart::ApplyLook()
 	ApplyShapeColor(OutMarks, MIDs[MidOpen], P.TextDim);
 	ApplyShapeColor(Frames, MIDs[MidFrame], P.Accent);
 	for (UStaticMeshComponent* C : BallChips) { ApplyShapeColor(C, MIDs[MidChip], P.PanelDeep); }
+	for (UTextRenderComponent* T : TypeTexts) { ApplyTextStyle(T, P.Text); T->SetHorizSpacingAdjust(1.f); }
 	ApplyShapeColor(ReplayPlate, MIDs[MidReplay], P.PanelDeep);
 
 	for (UTextRenderComponent* T : BallLabels) { ApplyTextStyle(T, P.Text); }
@@ -398,6 +403,47 @@ void ACCSprayChart::AddFrame(float X, float Y, float W, float H, float Width) co
 	AddSegment(Frames, L, B, L, T, Width);
 }
 
+int32 ACCSprayChart::TypeIndex(const FString& Result)
+{
+	return Result == TEXT("1B") ? 0 : Result == TEXT("2B") ? 1 : Result == TEXT("3B") ? 2 : Result == TEXT("HR") ? 3 : 4;
+}
+
+void ACCSprayChart::Transform(const FString& View)
+{
+	const FString V = View.TrimStartAndEnd();
+	if (V.Equals(TEXT("Balls"), ESearchCase::IgnoreCase))
+	{
+		ViewTarget = 0.f;
+		CurrentView = TEXT("Balls");
+	}
+	else if (V.Equals(TEXT("Totals"), ESearchCase::IgnoreCase))
+	{
+		ViewTarget = 1.f;
+		CurrentView = TEXT("Totals");
+	}
+	else
+	{
+		UE_LOG(LogCCSprayChart, Warning, TEXT("Transform refused: unknown view '%s' (Balls, Totals); keeping the current view."), *View.Left(40));
+		return;
+	}
+	UE_LOG(LogCCSprayChart, Log, TEXT("%s: Transform to %s"), *GetName(), *CurrentView);
+	if (!IsShowing())
+	{
+		ViewAmount = ViewTarget;
+		ApplyLayout();
+		return;
+	}
+	StartAnimation();
+}
+
+bool ACCSprayChart::TickAnimation(float DeltaSeconds)
+{
+	const float StepT = DeltaSeconds / FMath::Max(TransformSeconds, 0.1f);
+	ViewAmount = ViewTarget > ViewAmount ? FMath::Min(ViewTarget, ViewAmount + StepT) : FMath::Max(ViewTarget, ViewAmount - StepT);
+	ApplyLayout();
+	return ViewAmount != ViewTarget;
+}
+
 int32 ACCSprayChart::AddMarker(const FString& Result, float CX, float CY) const
 {
 	const float S = MarkerSize;
@@ -485,6 +531,30 @@ void ACCSprayChart::ApplyLayout()
 	}
 	PlaceLabel(ScaleText, HomePlate.X, ScaleY, 18.f, EHTA_Center);
 
+	// Balls -> Totals (Transform): each ball flies to its type's column, four wide, stacked up from the base line;
+	// V is the eased amount (0 field, 1 columns).
+	const float V = ViewAmount <= 0.f ? 0.f : ViewAmount >= 1.f ? 1.f : ViewAmount * ViewAmount * (3.f - 2.f * ViewAmount);
+	const float Step = MarkerSize + 4.f;
+	const float ColumnW = 4.f * Step;
+	const float ColumnGap = (W - 2.f * Pad - 5.f * ColumnW) / 4.f;
+	const float BaseY = HomePlate.Y - 26.f;
+	int32 TypeTotal[5] = {};
+	for (const FCCBattedBall& B : ShownBalls)
+	{
+		TypeTotal[TypeIndex(B.Result)] += B.bHasLocation ? 1 : 0;
+	}
+	static const TCHAR* TypeNames[] = { TEXT("1B"), TEXT("2B"), TEXT("3B"), TEXT("HR"), TEXT("OUT") };
+	ShownTypeTotals.Reset();
+	for (int32 t = 0; t < 5; ++t)
+	{
+		ShownTypeTotals.Add(FString::Printf(TEXT("%s %d"), TypeNames[t], TypeTotal[t]));
+		const float CX = Pad + t * (ColumnW + ColumnGap) + ColumnW * 0.5f;
+		TypeTexts[t]->SetText(FText::FromString(FString::Printf(TEXT("%s %d"), TypeNames[t], FMath::RoundToInt(TypeTotal[t] * V))));
+		PlaceLabel(TypeTexts[t], CX, BaseY + 18.f, 22.f, EHTA_Center);
+		TypeTexts[t]->SetVisibility(bShow && V > 0.f);
+	}
+	int32 TypeK[5] = {};
+
 	// Balls: at their spot; balls sharing a spot are spread round it so each one is seen.
 	int32 Drawn[5] = {};
 	int32 LabelIndex = 0;
@@ -509,6 +579,12 @@ void ACCSprayChart::ApplyLayout()
 			const float Radius = MarkerSize * 1.15f * (1 + Ring);
 			Spot += FVector2D(Radius * FMath::Cos(Theta), Radius * FMath::Sin(Theta));
 		}
+		{
+			const int32 t = TypeIndex(B.Result);
+			const int32 k = TypeK[t]++;
+			const FVector2D InColumn(Pad + t * (ColumnW + ColumnGap) + Step * ((k % 4) + 0.5f), BaseY - Step * ((k / 4) + 0.5f));
+			Spot = FMath::Lerp(Spot, InColumn, V);
+		}
 		Spots.Add(Spot);
 		if (bShow)
 		{
@@ -523,7 +599,8 @@ void ACCSprayChart::ApplyLayout()
 		{
 			++Drawn[B.Result == TEXT("1B") ? 0 : B.Result == TEXT("2B") ? 1 : B.Result == TEXT("3B") ? 2 : B.Result == TEXT("HR") ? 3 : 4];
 		}
-		const bool bLetter = B.IsHit() || B.Result == TEXT("FC") || B.Result == TEXT("E");
+		// Letters belong to the field view: gone once the balls start to fly.
+		const bool bLetter = V <= 0.f && (B.IsHit() || B.Result == TEXT("FC") || B.Result == TEXT("E"));
 		if (bLetter)
 		{
 			if (Wanted.Num() < MaxLabels)

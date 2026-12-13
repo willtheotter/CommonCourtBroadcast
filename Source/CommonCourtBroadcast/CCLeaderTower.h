@@ -59,6 +59,29 @@ public:
 	void UpdateLeaderTower(const FString& Mode, const FString& Title, int32 Lap, int32 Laps, const TArray<FString>& Rows, int32 Page,
 		int32 LeadChanges, const FString& Highlight, const FString& Tag, const FString& Credit);
 
+	/**
+	 * "Finish": the tower's top rows fly into the photo finish card (the level's CC Photo Finish). The card comes
+	 * in with its rows held back (if it isn't on air yet); once its panel is in, each top row's number, car plate
+	 * and driver glide across and grow to the card's size, the card's rows take over where they land, and the tower
+	 * goes out. Refused (logged, nothing changes) unless the tower is on air with the card's rows in the same order
+	 * (position and car) as the tower's first rows, i.e. the same finish.
+	 * "Rows": back to the plain tower view (off air: the next take-in shows every row).
+	 */
+	UFUNCTION(BlueprintCallable, Category = "LeaderTower")
+	void Transform(const FString& View);
+
+	/** Read-back: "Rows", "Finish" (flying) or "Flown" (landed; the tower goes out). 0-1 across the flight. */
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "LeaderTower|On Screen")
+	FString CurrentView = TEXT("Rows");
+
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "LeaderTower|On Screen")
+	float ViewAmount = 0.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "LeaderTower|Animation", meta = (ClampMin = "0.1", Units = "s"))
+	float TransformSeconds = 1.4f;
+
+	virtual bool IsHandingOffTo(const ACCGraphicBase* Other) const override;
+
 	// ---------- Components ----------
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "LeaderTower|Components")
@@ -184,8 +207,15 @@ protected:
 	virtual void ApplyLook() override;
 	virtual void ApplyLayout() override;
 	virtual void RefreshContent() override;
+	virtual bool TickAnimation(float DeltaSeconds) override;
 
 private:
+	TWeakObjectPtr<class ACCPhotoFinish> FinishCard;
+	int32 FlyRows = 0;
+	float FlyElapsed = 0.f;
+	float FlyDelay = 0.f;
+	bool bRowsFlown = false;
+
 	struct FRow
 	{
 		int32 Pos = 0;

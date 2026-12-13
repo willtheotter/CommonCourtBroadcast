@@ -114,3 +114,15 @@ One line each: the decision, then why.
 - Reflow, not cuts: legends spaced wider (pass chart), footers moved up a few px (spray chart, pitch card) so two 15 px credit lines fit; the Retrosheet notice still appears in full on two lines.
 - Spray chart ball labels at 18 px sit on a dark chip so they read over the markers they land on.
 - The graphic tests mostly don't run the frame check, so a new test, test_textsize.sh, shows each Classic's graphics with real data (and DATA DELAYED) and checks every frame: all pass with 0 strings too small (were up to 23).
+
+## Before recording, 6: transforming charts
+
+- Each second view is computed in the actor from the rows it already shows (no new data, nothing sent twice), and its read-back is checked to add up to the first view (areas = FG, bands = zones, columns = balls plotted).
+- Shot chart areas: RIM within 4 ft of the hoop; PAINT the rest of the lane (16 ft wide, to the free-throw line); a 3 is a corner 3 when it's below where the corner lines meet the arc (the 3-point value in the data decides 2 or 3, never the spot). Each area's ring grows with the square root of attempts so a 14-shot area doesn't swamp the court.
+- Pass chart: SHORT takes in behind the line and 0-9 (the usual short / intermediate / deep split at 10 and 20 air yards); the line of scrimmage closes up as the two merge.
+- Tower → photo finish is one call on the tower: the card comes in with its rows held, the tower's rows fly to the card's row spots (taken from the card's own placed rows, so they land exactly), then the card's rows take over and the tower goes out. Refused unless the card's rows are the tower's first rows in the same order, so the flight can never carry a different finish.
+- Text in a transform never shrinks below the minimum: the tower's rows grow (19 to 24 px); markers shrink, but their counts are drawn at full size from the start and count up.
+- Where in the videos: Kobe's chart turns to areas after the orbit (DATA DELAYED beat 1 s shorter); Rams' hold swaps the duel for Mahomes' pass chart and folds it into SHORT / MEDIUM / DEEP; the World Series spray chart turns to totals in its hold; at Daytona the tower pages through all 40, then its top four fly into the photo finish card (instead of the card coming in beside the paging tower). Segment lengths stay within a second or two of before.
+- The motion check compares each transform with frames at rest; the tower flight's rest frames have the tower and the card both on air, the same rows as mid-flight (with only the tower, the extra card rows counted as doubling).
+- The motion check reads the editor's viewport: it needs the editor window full size (it opened at 901x858 after a rebuild, and the capture showed an unlit scene); it was maximized before the run.
+

@@ -116,10 +116,14 @@ seg_kobe() {
   checkpoint kobe "$CHART" "$TICK"   # waits for the orbit to end on the program frame
   cue "  DATA DELAYED on the ticker and the shot chart (both hold what they show)"
   delayed "$TICK" true; delayed "$CHART" true
-  sleep 3
+  sleep 2
   cue "  Data restored"
   delayed "$TICK" false; delayed "$CHART" false
-  sleep 2
+  sleep 1
+  cue "  The same 46 shots by area: the markers glide to RIM, PAINT, MID-RANGE, CORNER 3, ABOVE THE BREAK 3"
+  call "$CHART" Transform '{"View": "Zones"}'
+  checkpoint kobe-zones "$CHART" "$TICK"
+  sleep 2.5
 }
 
 seg_rams() {
@@ -131,7 +135,13 @@ seg_rams() {
   replay replay_rams_chiefs.py --jump --hold "$HOLD" --camera
   cue "HOLD: FINAL, the QB duel's final lines"
   checkpoint rams "$FBUG" "$DUEL" "$TICK"
-  sleep "$END_HOLD"
+  cue "  Mahomes' pass chart, then the same attempts as SHORT / MEDIUM / DEEP"
+  take "$DUEL" Out
+  take "$PASS" In
+  sleep 1.2
+  call "$PASS" Transform '{"View": "Depth"}'
+  checkpoint rams-depth "$FBUG" "$PASS" "$TICK"
+  sleep 1.5
 }
 
 seg_brady() {
@@ -154,7 +164,11 @@ seg_ws() {
   replay replay_ws_g1.py --jump --hold "$HOLD" --camera
   cue "HOLD: the spray chart with the slam outlined, FINAL/10"
   checkpoint ws "$BBUG" "$SPRAY" "$TICK"
-  sleep "$END_HOLD"
+  sleep 1.5
+  cue "  The same balls in play by hit type: each flies into its column, the counts count up"
+  call "$SPRAY" Transform '{"View": "Totals"}'
+  checkpoint ws-totals "$BBUG" "$SPRAY" "$TICK"
+  sleep 1.5
 }
 
 seg_ohtani() {
@@ -173,10 +187,10 @@ seg_daytona() {
   section_lower "2016 DAYTONA 500" "CLASSIC · FEB 21, 2016 · DAYTONA INTERNATIONAL SPEEDWAY"
   cue "Ticker on: ON THIS DAY · FEB. 21, 2016"
   otd 02-21; take "$TICK" In
-  cue "Replay: leader tower, lead-change lower third, the flag, the photo finish card (0.010 s) with a push-in, tower pages"
+  cue "Replay: leader tower, lead-change lower third, the flag, tower pages, then the top four fly into the photo finish card (0.010 s) with a push-in"
   replay replay_daytona16.py --jump --camera
   cue "HOLD: the photo finish card, 0.010 SECONDS"
-  checkpoint daytona "$TOWER" "$PHOTO" "$TICK"
+  checkpoint daytona "$PHOTO" "$TICK"
   sleep "$END_HOLD"
 }
 

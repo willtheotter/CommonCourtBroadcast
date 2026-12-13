@@ -1,6 +1,8 @@
 #include "CCLeaderTower.h"
 
 #include "CCGraphicsSettings.h"
+#include "CCPhotoFinish.h"
+#include "EngineUtils.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
@@ -313,6 +315,13 @@ void ACCLeaderTower::UpdateLeaderTower(const FString& Mode, const FString& Title
 
 void ACCLeaderTower::CommitLatestToShown()
 {
+	// New rows: whatever flew out before is back.
+	bRowsFlown = false;
+	if (CurrentView != TEXT("Finish"))
+	{
+		CurrentView = TEXT("Rows");
+		ViewAmount = 0.f;
+	}
 	ShownMode = ModeValue;
 	ShownTitle = LatestTitle;
 	ShownLap = LapValue;
@@ -485,9 +494,18 @@ void ACCLeaderTower::ApplyLayout()
 			ShownRows[i].Split(TEXT("|"), nullptr, &RowCar);
 			RowCar.Split(TEXT("|"), &RowCar, nullptr);
 		}
-		if (bShow && bRow && !ShownHighlight.IsEmpty() && RowCar == ShownHighlight)
+		if (bShow && bRow && !ShownHighlight.IsEmpty() && RowCar == ShownHighlight && !((bRowsFlown || CurrentView == TEXT("Finish")) && i < FlyRows))
 		{
 			AddFrame(6.f, Y - RowStep * 0.5f + 1.f, W - 12.f, RowStep - 2.f, 2.f);
+		}
+		// Rows that have flown into the photo finish card are the card's now.
+		if (bRowsFlown && i < FlyRows)
+		{
+			for (USceneComponent* C : { (USceneComponent*)PosTexts[i].Get(), (USceneComponent*)CarPlates[i].Get(), (USceneComponent*)CarTexts[i].Get(),
+				(USceneComponent*)DriverTexts[i].Get(), (USceneComponent*)IntervalTexts[i].Get() })
+			{
+				C->SetVisibility(false);
+			}
 		}
 	}
 	PlaceLabel(EmptyText, Pad, FirstRowY, 18.f, EHTA_Left);
@@ -499,4 +517,142 @@ void ACCLeaderTower::ApplyLayout()
 	CreditText->SetWorldSize(15.f);
 	FitTextWidth(CreditText, W - 2.f * Pad);
 	PlaceLabel(CreditText, Pad, CreditY, 15.f, EHTA_Left);
+}
+
+void ACCLeaderTower::Transform(const FString& View)
+{
+	const FString V = View.TrimStartAndEnd();
+	if (V.Equals(TEXT("Rows"), ESearchCase::IgnoreCase))
+	{
+		if (CurrentView == TEXT("Finish"))
+		{
+			UE_LOG(LogCCLeaderTower, Warning, TEXT("Transform refused: the rows are flying into the photo finish; wait for them to land."));
+			return;
+		}
+		UE_LOG(LogCCLeaderTower, Log, TEXT("%s: Transform to Rows"), *GetName());
+		CurrentView = TEXT("Rows");
+		ViewAmount = 0.f;
+		bRowsFlown = false;
+		ApplyLayout();
+		return;
+	}
+	if (!V.Equals(TEXT("Finish"), ESearchCase::IgnoreCase))
+	{
+		UE_LOG(LogCCLeaderTower, Warning, TEXT("Transform refused: unknown view '%s' (Rows, Finish); keeping the current view."), *View.Left(40));
+		return;
+	}
+	if (!IsShowing() || CurrentView != TEXT("Rows"))
+	{
+		UE_LOG(LogCCLeaderTower, Warning, TEXT("Transform refused: Finish needs the tower on air showing its rows."));
+		return;
+	}
+	ACCPhotoFinish* Card = nullptr;
+	if (TActorIterator<ACCPhotoFinish> It(GetWorld()); It)
+	{
+		Card = *It;
+	}
+	if (!Card || Card->ShownRows.Num() == 0)
+	{
+		UE_LOG(LogCCLeaderTower, Warning, TEXT("Transform refused: no photo finish card with rows in the level."));
+		return;
+	}
+	// Same finish: the card's rows are the tower's first rows (position and car), so nothing changes in flight.
+	const int32 N = FMath::Min(Card->ShownRows.Num(), FMath::Min(ShownRows.Num(), ACCPhotoFinish::MaxRows));
+	if (N < Card->ShownRows.Num())
+	{
+		UE_LOG(LogCCLeaderTower, Warning, TEXT("Transform refused: the tower shows %d rows; the card has %d."), ShownRows.Num(), Card->ShownRows.Num());
+		return;
+	}
+	for (int32 i = 0; i < N; ++i)
+	{
+		TArray<FString> A, B;
+		ShownRows[i].ParseIntoArray(A, TEXT("|"), false);
+		Card->ShownRows[i].ParseIntoArray(B, TEXT("|"), false);
+		if (A.Num() < 2 || B.Num() < 2 || A[0] != B[0] || A[1] != B[1])
+		{
+			UE_LOG(LogCCLeaderTower, Warning, TEXT("Transform refused: row %d is %s on the tower and %s on the card (page 1 of the final order goes into the card)."),
+				i + 1, *ShownRows[i].Left(40), *Card->ShownRows[i].Left(40));
+			return;
+		}
+	}
+	Card->SetRowsHeld(true);
+	const bool bWasShowing = Card->bOnAir;
+	if (!bWasShowing)
+	{
+		Card->TakeIn();
+		if (!Card->bOnAir)
+		{
+			Card->SetRowsHeld(false);
+			UE_LOG(LogCCLeaderTower, Warning, TEXT("Transform refused: the photo finish card couldn't come in (see its log)."));
+			return;
+		}
+	}
+	UE_LOG(LogCCLeaderTower, Log, TEXT("%s: Transform to Finish: %d rows fly into %s"), *GetName(), N, *Card->GetName());
+	FinishCard = Card;
+	FlyRows = N;
+	FlyElapsed = 0.f;
+	FlyDelay = bWasShowing ? 0.f : Card->TransitionSeconds;
+	CurrentView = TEXT("Finish");
+	ViewAmount = 0.f;
+	StartAnimation();
+}
+
+bool ACCLeaderTower::TickAnimation(float DeltaSeconds)
+{
+	if (CurrentView != TEXT("Finish"))
+	{
+		return false;
+	}
+	ACCPhotoFinish* Card = FinishCard.Get();
+	if (!Card)
+	{
+		CurrentView = TEXT("Rows");
+		ViewAmount = 0.f;
+		ApplyLayout();
+		return false;
+	}
+	FlyElapsed += DeltaSeconds;
+	const float T = FMath::Clamp((FlyElapsed - FlyDelay) / FMath::Max(TransformSeconds, 0.1f), 0.f, 1.f);
+	ViewAmount = T;
+	ApplyLayout();
+	if (T >= 1.f)
+	{
+		// Landed: the card's own rows take over where the flown ones are, and the tower goes out without them.
+		Card->SetRowsHeld(false);
+		bRowsFlown = true;
+		CurrentView = TEXT("Flown");
+		ApplyLayout();
+		TakeOut();
+		return false;
+	}
+	// Eased, with each row leaving a little after the one above it.
+	for (int32 i = 0; i < FlyRows; ++i)
+	{
+		const float Ti = FMath::Clamp((T - 0.08f * i) / (1.f - 0.08f * (FlyRows - 1)), 0.f, 1.f);
+		const float E = Ti * Ti * (3.f - 2.f * Ti);
+		auto Fly = [E](USceneComponent* From, const USceneComponent* To)
+		{
+			From->SetWorldLocation(FMath::Lerp(From->GetComponentLocation(), To->GetComponentLocation(), E));
+			From->SetWorldScale3D(FMath::Lerp(From->GetComponentScale(), To->GetComponentScale(), E));
+		};
+		Fly(PosTexts[i], Card->PosTexts[i]);
+		Fly(CarPlates[i], Card->CarPlates[i]);
+		Fly(CarTexts[i], Card->CarTexts[i]);
+		Fly(DriverTexts[i], Card->DriverTexts[i]);
+		// Text grows from the tower's size to the card's (never below the tower's: no shrinking mid-flight).
+		PosTexts[i]->SetWorldSize(FMath::Lerp(PosTexts[i]->WorldSize, Card->PosTexts[i]->WorldSize, E));
+		CarTexts[i]->SetWorldSize(FMath::Lerp(CarTexts[i]->WorldSize, Card->CarTexts[i]->WorldSize, E));
+		DriverTexts[i]->SetWorldSize(FMath::Lerp(DriverTexts[i]->WorldSize, Card->DriverTexts[i]->WorldSize, E));
+		// The interval belongs to the tower: it goes as the row leaves.
+		if (E > 0.f)
+		{
+			IntervalTexts[i]->SetVisibility(false);
+		}
+	}
+	return true;
+}
+
+bool ACCLeaderTower::IsHandingOffTo(const ACCGraphicBase* Other) const
+{
+	return Other && CurrentView == TEXT("Finish") && FinishCard.Get() == Other;
 }

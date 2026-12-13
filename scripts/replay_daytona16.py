@@ -46,7 +46,8 @@ RC = "http://127.0.0.1:30010"
 LEVEL_PREFIX = os.environ.get("LEVEL_PREFIX", "/Game/Main.Main:PersistentLevel")
 SPEEDS = (1, 5, 20)
 LOWER_THIRD_SECONDS = 5.0
-CARD_AFTER_FLAG = 2.0     # real seconds
+CARD_AFTER_FLAG = 2.0     # real seconds: the first page change after the flag
+FLIGHT_SECONDS = 3.0      # real seconds: the card comes in (0.8 s), the top four fly into it (1.4 s), the tower goes
 PAGE_SECONDS = 4.0        # real seconds
 TRUTH = vd.TRUTH
 
@@ -213,7 +214,7 @@ def main():
     pf = d.finish(t)
     full = start == 1
     pace = lap_seconds(t)
-    real = ms[-1][0] / args.speed + pace / args.speed + CARD_AFTER_FLAG + PAGE_SECONDS * 4
+    real = ms[-1][0] / args.speed + pace / args.speed + CARD_AFTER_FLAG + PAGE_SECONDS * 3 + FLIGHT_SECONDS
     print(f"{t['race']}, {t['date']}, {t['track']}: laps {start}-{t['distance_laps']}, {args.speed}x "
           f"(nominal {pace:.1f} s a lap), about {real / 60:.1f} min" + (" (dry run)" if args.dry_run else ""))
 
@@ -280,15 +281,23 @@ def main():
         print(f"{(ms[-1][0] + pace) / 60:6.1f}'  FLAG: the official finish on the tower", flush=True)
         got.update(final_kicker=read(tower_o, "ShownKicker"), final_top4=read_list(tower_o, "ShownRows")[:4],
                    final_lead_changes=int(read(tower_o, "ShownLeadChanges")))
-        wait_until(flag + CARD_AFTER_FLAG)
-        call(pf_o, "TakeIn", {})
-        print("         photo finish card in", flush=True)
-        if args.camera:
-            camera_cue.push(pf_o)
+        # The tower pages through all 40 and back to page 1, then its top four fly into the photo finish card
+        # (LeaderTower.Transform("Finish"): the card comes in, the rows land in it, the tower goes out).
+        nxt = flag + CARD_AFTER_FLAG
         for p in (1, 2, 3, 0):
-            wait_until(time.monotonic() + PAGE_SECONDS)
+            wait_until(nxt)
             call(tower_o, "UpdateLeaderTower", final_pages[p])
             print(f"         tower page {p + 1}", flush=True)
+            nxt = time.monotonic() + PAGE_SECONDS
+        call(tower_o, "Transform", {"View": "Finish"})
+        print("         the top four fly into the photo finish card; the tower goes out", flush=True)
+        wait_until(time.monotonic() + FLIGHT_SECONDS)
+        if read(tower_o, "CurrentView") != "Flown":
+            print("         the flight was refused (see the editor log); the card comes in on its own", flush=True)
+            call(tower_o, "TakeOut", {})
+            call(pf_o, "TakeIn", {})
+        if args.camera:
+            camera_cue.push(pf_o)
         if lt_off_at:
             wait_until(lt_off_at)
     except KeyboardInterrupt:

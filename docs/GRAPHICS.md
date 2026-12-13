@@ -124,6 +124,26 @@ returns measurements; it takes no paths or text from the caller.
 3. For each row: **Class Path** = the class from the table (pick e.g. *CCScoreBug* in the class picker), **Function Name** = tick it and type the name, **Allow Child Classes** = unticked.
 4. Check **Allow Any Remote Function Call** is still unticked. Settings save on their own.
 
+## Transforms: two views of the same data
+
+Four graphics animate between two views of the data they already show (a morph, never a cut); the second view is
+computed from the same rows as the first, so its numbers add up to it. Call `Transform` with the view's name; an
+unknown name is refused (logged, nothing changes). Off air the view changes at once; CLEAR puts every chart back to
+its first view.
+
+| Graphic | Views | What moves |
+|---|---|---|
+| Shot chart | `Shots` ↔ `Zones` | each marker glides to its area's spot and shrinks away while a ring grows there and the area's made/attempted counts up: RIM (within 4 ft), PAINT, MID-RANGE, LEFT / RIGHT CORNER 3, ABOVE THE BREAK 3 (add up to FG); the legend switches to the area key halfway |
+| Pass chart | `Grid` ↔ `Depth` | each air-yards band's zones widen into one: SHORT (behind and 0-9), MEDIUM (10-19), DEEP (20+); markers move into the band's rows; the middle numbers count from the zone's to the band's (add up to the zones) |
+| Spray chart | `Balls` ↔ `Totals` | every ball flies off the field into its hit type's column (1B, 2B, 3B, HR, OUT), four wide; each column's count counts up |
+| Leader tower | `Rows` → `Finish` | the photo finish card comes in with its rows held back, the tower's top rows (number, plate, driver) glide across and grow into the card's rows, the card takes over and the tower goes out; refused unless the card's rows are the tower's first rows (position and car) |
+
+Read-backs: `CurrentView`, `ViewAmount` (0-1), and `ShownZones` / `ShownDepth` / `ShownTypeTotals`. Allowlist rows
+(all `bAllowChildClasses=False`): `Transform` on `CCShotChart`, `CCPassChart`, `CCSprayChart`, `CCLeaderTower`.
+The frame check reports the tower's rows inside the card mid-flight as a hand-off (`@handoff`), not an overlap.
+Tests: `scripts/test_transform.sh` (sums, frames mid-way and at the end, refusals) and steps 5-8 of
+`scripts/test_motion.sh` (no smearing or doubling during each transform; text size mid-transform).
+
 ## Setting the default look once (optional)
 
 The score bug already has its Font and Shape Material set on the actor. To set them once for every

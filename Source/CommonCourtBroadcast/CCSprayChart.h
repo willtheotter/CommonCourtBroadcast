@@ -68,6 +68,33 @@ public:
 	void UpdateSprayChart(const FString& Team, const FString& Batter, const TArray<FString>& Balls, int32 Latest,
 		int32 BIP, int32 Singles, int32 Doubles, int32 Triples, int32 HomeRuns, const FString& Credit);
 
+	/**
+	 * Animates the chart between its two views of the same balls, over TransformSeconds (a morph, never a cut):
+	 *  - "Balls": each ball in play where it landed (the default).
+	 *  - "Totals": every ball flies off the field into its hit type's column (1B, 2B, 3B, HR, OUT), stacked four
+	 *    wide, and each column's count counts up under it. The columns add up to the balls plotted.
+	 * Refused (logged, nothing changes) for any other view. New data keeps the current view.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "SprayChart")
+	void Transform(const FString& View);
+
+	/** Read-back: "Balls" or "Totals" (where the last Transform is going); 0-1 between them. */
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "SprayChart|On Screen")
+	FString CurrentView = TEXT("Balls");
+
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "SprayChart|On Screen")
+	float ViewAmount = 0.f;
+
+	/** The columns: "1B 9", "2B 3", "3B 0", "HR 2", "OUT 21" (balls with a location). */
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "SprayChart|On Screen")
+	TArray<FString> ShownTypeTotals;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "SprayChart|Animation", meta = (ClampMin = "0.1", Units = "s"))
+	float TransformSeconds = 1.6f;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "SprayChart|Components")
+	TArray<TObjectPtr<UTextRenderComponent>> TypeTexts;
+
 	// ---------- Components ----------
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "SprayChart|Components")
@@ -249,8 +276,11 @@ protected:
 	virtual void ApplyLook() override;
 	virtual void ApplyLayout() override;
 	virtual void RefreshContent() override;
+	virtual bool TickAnimation(float DeltaSeconds) override;
 
 private:
+	float ViewTarget = 0.f;
+	static int32 TypeIndex(const FString& Result);
 	UInstancedStaticMeshComponent* MakeISM(const TCHAR* Name, UStaticMesh* Mesh);
 	void PlaceLabel(UTextRenderComponent* Text, float X, float Y, float Size, EHorizTextAligment Align) const;
 	void AddSquare(UInstancedStaticMeshComponent* ISM, float CX, float CY, float Side, float AngleDeg) const;

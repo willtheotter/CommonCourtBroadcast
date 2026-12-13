@@ -358,6 +358,48 @@ void ACCPassChart::ApplyLook()
 	ReplayText->SetHorizSpacingAdjust(3.f);
 }
 
+const TCHAR* ACCPassChart::BandLabelText(int32 Band)
+{
+	static const TCHAR* BandLabels[] = { TEXT("BEHIND"), TEXT("0-9"), TEXT("10-19"), TEXT("20+") };
+	return BandLabels[FMath::Clamp(Band, 0, NumBands - 1)];
+}
+
+void ACCPassChart::Transform(const FString& View)
+{
+	const FString V = View.TrimStartAndEnd();
+	if (V.Equals(TEXT("Grid"), ESearchCase::IgnoreCase))
+	{
+		ViewTarget = 0.f;
+		CurrentView = TEXT("Grid");
+	}
+	else if (V.Equals(TEXT("Depth"), ESearchCase::IgnoreCase))
+	{
+		ViewTarget = 1.f;
+		CurrentView = TEXT("Depth");
+	}
+	else
+	{
+		UE_LOG(LogCCPassChart, Warning, TEXT("Transform refused: unknown view '%s' (Grid, Depth); keeping the current view."), *View.Left(40));
+		return;
+	}
+	UE_LOG(LogCCPassChart, Log, TEXT("%s: Transform to %s"), *GetName(), *CurrentView);
+	if (!IsShowing())
+	{
+		ViewAmount = ViewTarget;
+		ApplyLayout();
+		return;
+	}
+	StartAnimation();
+}
+
+bool ACCPassChart::TickAnimation(float DeltaSeconds)
+{
+	const float Step = DeltaSeconds / FMath::Max(TransformSeconds, 0.1f);
+	ViewAmount = ViewTarget > ViewAmount ? FMath::Min(ViewTarget, ViewAmount + Step) : FMath::Max(ViewTarget, ViewAmount - Step);
+	ApplyLayout();
+	return ViewAmount != ViewTarget;
+}
+
 void ACCPassChart::RefreshContent()
 {
 	PasserText->SetText(FText::FromString(ShownPasser.ToUpper()));
@@ -490,21 +532,105 @@ void ACCPassChart::ApplyLayout()
 	int32 Drawn[4] = {}; // C, I, T, X
 	int32 NotDrawn = 0;
 
+	// Grid -> Depth (Transform): the zones of each air-yards band merge into one band, SHORT (behind the line and
+	// 0-9), MEDIUM (10-19), DEEP (20+); boxes widen, markers move into the band's rows, the middle numbers count
+	// from the zone's to the band's. V is the eased amount (0 grid, 1 depth).
+	const float V = ViewAmount <= 0.f ? 0.f : ViewAmount >= 1.f ? 1.f : ViewAmount * ViewAmount * (3.f - 2.f * ViewAmount);
+	auto RowTopOf = [&](int32 Band) { return Band == 0 ? BehindRowTop : FirstRowTop + (NumBands - 1 - Band) * RowHeight; };
+	auto GroupOf = [](int32 Band) { return Band <= 1 ? 0 : Band - 1; };   // 0 short, 1 medium, 2 deep
+	const float FullW = W - Pad - GridX0 - ZoneGap;
+	FBox2D GroupRect[3];
+	GroupRect[0] = FBox2D(FVector2D(GridX0 + ZoneGap * 0.5f, RowTopOf(1)), FVector2D(GridX0 + ZoneGap * 0.5f + FullW, BehindRowTop + RowHeight - ZoneGap));
+	GroupRect[1] = FBox2D(FVector2D(GridX0 + ZoneGap * 0.5f, RowTopOf(2)), FVector2D(GridX0 + ZoneGap * 0.5f + FullW, RowTopOf(2) + RowHeight - ZoneGap));
+	GroupRect[2] = FBox2D(FVector2D(GridX0 + ZoneGap * 0.5f, RowTopOf(3)), FVector2D(GridX0 + ZoneGap * 0.5f + FullW, RowTopOf(3) + RowHeight - ZoneGap));
+
+	// The zones' numbers (from ShownZones, as on screen) and each band's sums.
+	int32 ZC[NumZones] = {}, ZA[NumZones] = {}, ZY[NumZones] = {};
+	for (int32 Row = 0; Row < ShownZones.Num() && Row < NumZones; ++Row)
+	{
+		TArray<FString> Parts;
+		ShownZones[Row].ParseIntoArray(Parts, TEXT("|"), false);
+		const int32 Band = NumBands - 1 - Row / NumDirections;
+		const int32 Z = Band * NumDirections + Row % NumDirections;
+		FString C, A;
+		if (Parts.Num() == 4 && Parts[2].Split(TEXT("/"), &C, &A))
+		{
+			ZC[Z] = FCString::Atoi(*C);
+			ZA[Z] = FCString::Atoi(*A);
+			ZY[Z] = FCString::Atoi(*Parts[3]);
+		}
+	}
+	int32 GC[3] = {}, GA[3] = {}, GY[3] = {};
+	for (int32 Z = 0; Z < NumZones; ++Z)
+	{
+		const int32 G = GroupOf(Z / NumDirections);
+		GC[G] += ZC[Z];
+		GA[G] += ZA[Z];
+		GY[G] += ZY[Z];
+	}
+	static const TCHAR* GroupNames[] = { TEXT("SHORT"), TEXT("MEDIUM"), TEXT("DEEP") };
+	ShownDepth.Reset();
+	for (int32 G = 2; G >= 0; --G)
+	{
+		ShownDepth.Add(FString::Printf(TEXT("%s|%d/%d|%d"), GroupNames[G], GC[G], GA[G], GY[G]));
+	}
+
+	// Where each attempt's marker sits in the band view: rows of DepthPerRow across the band, in order.
+	constexpr int32 DepthPerRow = 24;
+	TMap<int32, int32> DepthSlot; // seq -> index within its band
+	{
+		int32 Next[3] = {};
+		for (const FCCPassAttempt& A : ShownAttempts)
+		{
+			if (A.bHasLocation)
+			{
+				DepthSlot.Add(A.Seq, Next[GroupOf(A.Band)]++);
+			}
+		}
+	}
+
 	for (int32 Band = 0; Band < NumBands; ++Band)
 	{
-		const float RowTop = Band == 0 ? BehindRowTop : FirstRowTop + (NumBands - 1 - Band) * RowHeight;
-		PlaceLabel(BandTexts[Band], Pad, RowTop + RowHeight * 0.5f - ZoneGap * 0.5f, 18.f, EHTA_Left);
+		const float RowTop = RowTopOf(Band);
+		const int32 G = GroupOf(Band);
+		const FBox2D& GR = GroupRect[G];
+		// Band labels: the grid's air yards until halfway, then the band's name (the merged rows have one).
+		const float BandY = FMath::Lerp(RowTop + RowHeight * 0.5f - ZoneGap * 0.5f, GR.GetCenter().Y, V);
+		BandTexts[Band]->SetText(FText::FromString(V < 0.5f ? FString(BandLabelText(Band)) : (Band == 0 ? FString() : FString(GroupNames[G]))));
+		PlaceLabel(BandTexts[Band], Pad, BandY, 18.f, EHTA_Left);
 		for (int32 Dir = 0; Dir < NumDirections; ++Dir)
 		{
 			const int32 Z = Band * NumDirections + Dir;
-			const float X = GridX0 + ColW * Dir + ZoneGap * 0.5f;
-			const float Y = RowTop;
-			const float ZW = ColW - ZoneGap;
-			const float ZH = RowHeight - ZoneGap;
-			const float CX = X + ZW * 0.5f;
+			const float GX = GridX0 + ColW * Dir + ZoneGap * 0.5f;
+			const float GW = ColW - ZoneGap;
+			const float GH = RowHeight - ZoneGap;
+			const float X = FMath::Lerp(GX, GR.Min.X, V);
+			const float Y = FMath::Lerp(RowTop, GR.Min.Y, V);
+			const float ZW = FMath::Lerp(GW, GR.GetSize().X, V);
+			const float ZH = FMath::Lerp(GH, GR.GetSize().Y, V);
+			const float CX = GX + GW * 0.5f;
 			PlaceBox(ZoneBoxes[Z], X, Y, ZW, ZH, LayerBlocks);
-			PlaceLabel(ZoneCountTexts[Z], CX, Y + 28.f, 30.f, EHTA_Center);
-			PlaceLabel(ZoneYardsTexts[Z], CX, Y + 56.f, 18.f, EHTA_Center);
+
+			// Numbers: the middle zone of a band's top row counts to the band's; the others slide in and go.
+			const bool bLead = Dir == 1 && Band != 0;
+			const FVector2D LeadAt(GR.GetCenter().X, GR.Min.Y + 28.f);
+			const FVector2D From(CX, RowTop + 28.f);
+			const FVector2D CountAt = FMath::Lerp(From, LeadAt, V);
+			{
+				const float L = bLead ? V : 0.f;
+				const int32 C = FMath::RoundToInt(FMath::Lerp(float(ZC[Z]), float(GC[G]), L));
+				const int32 A = FMath::RoundToInt(FMath::Lerp(float(ZA[Z]), float(GA[G]), L));
+				const int32 Yd = FMath::RoundToInt(FMath::Lerp(float(ZY[Z]), float(GY[G]), L));
+				ZoneCountTexts[Z]->SetText(FText::FromString(A > 0 ? FString::Printf(TEXT("%d/%d"), C, A) : FString(TEXT("-"))));
+				ZoneYardsTexts[Z]->SetText(FText::FromString(A > 0 ? FString::Printf(TEXT("%d YDS"), Yd) : FString()));
+			}
+			PlaceLabel(ZoneCountTexts[Z], CountAt.X, CountAt.Y, 30.f, EHTA_Center);
+			PlaceLabel(ZoneYardsTexts[Z], CountAt.X, CountAt.Y + 28.f, 18.f, EHTA_Center);
+			if (!bLead && V >= 0.5f)
+			{
+				ZoneCountTexts[Z]->SetVisibility(false);
+				ZoneYardsTexts[Z]->SetVisibility(false);
+			}
 
 			// Counted whether or not the chart is showing, so the read-backs work off air too.
 			int32 N = 0;
@@ -524,23 +650,39 @@ void ACCPassChart::ApplyLayout()
 				const int32 Row = N / MarkersPerRow;
 				const int32 Col = N % MarkersPerRow;
 				const float Left = CX - (MarkersPerRow - 1) * MarkerStep * 0.5f;
+				const FVector2D GridAt(Left + Col * MarkerStep, RowTop + 77.f + Row * MarkerStep);
+				const int32 K = DepthSlot.FindRef(A.Seq);
+				const FVector2D DepthAt(GR.GetCenter().X - (DepthPerRow - 1) * MarkerStep * 0.5f + (K % DepthPerRow) * MarkerStep,
+					GR.Min.Y + 77.f + (K / DepthPerRow) * MarkerStep);
+				const FVector2D At = FMath::Lerp(GridAt, DepthAt, V);
 				if (bShow)
 				{
-					AddMarker(A.Result, Left + Col * MarkerStep, Y + 77.f + Row * MarkerStep);
+					AddMarker(A.Result, At.X, At.Y);
 				}
 				++Drawn[A.Result == 'C' ? 0 : A.Result == 'I' ? 1 : A.Result == 'T' ? 2 : 3];
 				++N;
 			}
-			if (bShow && bLatestHere && ShownLatestSeq != 0)
+			if (bShow && bLatestHere && ShownLatestSeq != 0 && V <= 0.f)
 			{
 				AddFrame(X, Y, ZW, ZH, 3.f);
 			}
 		}
 	}
+	for (int32 Dir = 0; Dir < NumDirections; ++Dir)
+	{
+		if (V >= 0.5f)
+		{
+			DirectionTexts[Dir]->SetVisibility(false);
+		}
+	}
 
-	// Line of scrimmage, between 0-9 and behind.
-	PlaceBox(ScrimmageLine, GridX0, ScrimmageY - 1.5f, W - Pad - GridX0, 3.f, LayerMarks);
+	// Line of scrimmage, between 0-9 and behind: it closes up as SHORT takes in both.
+	PlaceBox(ScrimmageLine, GridX0, ScrimmageY - 1.5f, (W - Pad - GridX0) * (1.f - V), 3.f, LayerMarks);
 	PlaceLabel(ScrimmageText, Pad, ScrimmageY, 18.f, EHTA_Left);
+	if (V >= 0.5f)
+	{
+		ScrimmageText->SetVisibility(false);
+	}
 
 	// Legend: the same shapes as on the field.
 	static const float LegendX[] = { 0.f, 130.f, 290.f, 360.f };

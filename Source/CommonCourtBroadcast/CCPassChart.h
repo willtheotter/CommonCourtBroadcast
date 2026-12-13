@@ -71,6 +71,30 @@ public:
 	void UpdatePassChart(const FString& Passer, const FString& Team, const TArray<FString>& Attempts, int32 Latest,
 		const FString& CmpAtt, int32 Yards, int32 TD, int32 INT, const FString& Credit);
 
+	/**
+	 * Animates the chart between its two views of the same attempts, over TransformSeconds (a morph, never a cut):
+	 *  - "Grid": the 12 zones by air yards and direction (the default).
+	 *  - "Depth": SHORT (behind the line and 0-9), MEDIUM (10-19), DEEP (20+): each band's zones widen into one,
+	 *    the markers move into the band's rows and the middle numbers count from the zone's to the band's.
+	 * Refused (logged, nothing changes) for any other view. New data keeps the current view.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "PassChart")
+	void Transform(const FString& View);
+
+	/** Read-back: "Grid" or "Depth" (where the last Transform is going); 0-1 between them. */
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "PassChart|On Screen")
+	FString CurrentView = TEXT("Grid");
+
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "PassChart|On Screen")
+	float ViewAmount = 0.f;
+
+	/** The bands, deep to short: "DEEP|cmp/att|yards". They add up to the zones (and the totals less no-location). */
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "PassChart|On Screen")
+	TArray<FString> ShownDepth;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "PassChart|Animation", meta = (ClampMin = "0.1", Units = "s"))
+	float TransformSeconds = 1.6f;
+
 	// ---------- Components ----------
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "PassChart|Components")
@@ -239,8 +263,11 @@ protected:
 	virtual void ApplyLook() override;
 	virtual void ApplyLayout() override;
 	virtual void RefreshContent() override;
+	virtual bool TickAnimation(float DeltaSeconds) override;
 
 private:
+	static const TCHAR* BandLabelText(int32 Band);
+	float ViewTarget = 0.f;
 	UInstancedStaticMeshComponent* MakeISM(const TCHAR* Name);
 	void PlaceLabel(UTextRenderComponent* Text, float X, float Y, float Size, EHorizTextAligment Align) const;
 	void AddSquare(UInstancedStaticMeshComponent* ISM, float CX, float CY, float Side, float AngleDeg) const;

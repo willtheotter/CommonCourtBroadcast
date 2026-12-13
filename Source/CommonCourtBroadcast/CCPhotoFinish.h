@@ -167,6 +167,10 @@ public:
 	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "PhotoFinish|On Screen")
 	FString ShownCredit;
 
+	/** While true the rows (number, plate, driver, gap, laps led) aren't drawn: the leader tower is flying them in. */
+	void SetRowsHeld(bool bHeld);
+	bool AreRowsHeld() const { return bRowsHeld; }
+
 protected:
 	virtual FVector2D GetGraphicSize() const override { return FVector2D(CardWidth, CardHeight); }
 	virtual FBox2D GetLayoutBounds() const override;
@@ -184,6 +188,7 @@ private:
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UMaterialInstanceDynamic>> MIDs;
 
+	bool bRowsHeld = false;
 	FString LatestTitle, LatestStat, LatestNote, LatestTag, LatestCredit;
 	TArray<FString> LatestRows;
 };

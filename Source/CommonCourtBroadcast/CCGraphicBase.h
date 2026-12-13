@@ -283,6 +283,12 @@ public:
 	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "Graphic|Slot")
 	FString LastTakeIn;
 
+	/**
+	 * True while this graphic is handing parts of itself over to Other on screen (the leader tower's rows flying
+	 * into the photo finish card): the frame check reports their overlap as a hand-off, not a collision.
+	 */
+	virtual bool IsHandingOffTo(const ACCGraphicBase* Other) const { return false; }
+
 protected:
 	// ---------- Subclass hooks ----------
 
