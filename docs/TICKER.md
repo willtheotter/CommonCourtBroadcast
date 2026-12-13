@@ -30,13 +30,14 @@ after the web app's `ticker` template. Driven over Remote Control on `127.0.0.1:
 
 | Function | Parameters | Rules |
 |---|---|---|
-| `UpdateTicker` | `Label` (string), `Items` (array of `"LEAGUE\|away\|home\|status"`, e.g. `"NBA\|HBR 58\|SMT 61\|3RD 6:44"`; status may be empty) | One atomic update, items in the order given. **Refused** (logged, nothing changes) if `Label` is empty or no item is usable. An item that isn't four parts, has an empty league or team, or is over 40 characters is **dropped with a warning**: scores are never cut. Past 40 items the rest are dropped with a warning. `Label` over 10 characters is trimmed with a warning. |
+| `UpdateTicker` | `Label` (string), `Items` (array of `"LEAGUE\|away\|home\|status"`, e.g. `"NBA\|HBR 58\|SMT 61\|3RD 6:44"`; status may be empty) | One atomic update, items in the order given. **Refused** (logged, nothing changes) if `Label` is empty or no item is usable. An item that isn't four parts, has an empty league or team, or is over 40 characters is **dropped with a warning**: scores are never cut. Past 40 items the rest are dropped with a warning. `Label` over 10 characters is trimmed with a warning. Switches a crawl back to scores. |
+| `UpdateCrawl` | `Label` (string, e.g. `ON THIS DAY · JUNE 19, 2016`), `Items` (array of `"TAG\|text"`, e.g. `"SPORTS\|DUSTIN JOHNSON WINS THE U.S. OPEN, HIS FIRST MAJOR"`), `Credit` (string) | Crawl mode: the tag in the accent colour, the text in the text colour, the credit line (dimmed) after the last item. **Refused** if `Label` or `Credit` is empty, `Credit` is over 90 characters (a credit is never cut), or no item is usable. An item that isn't `TAG\|text`, has a tag over 10 characters or over 90 characters of text is **dropped with a warning** (never cut). Past 6 items the rest are dropped with a warning. `Label` over 28 characters is trimmed with a warning. Held while DATA DELAYED, like scores. |
 | `SetDataDelayed` | `bDelayed` | `true`: caption under the label, statuses dim, updates stored. `false`: the latest update appears. |
 | `TakeIn` / `TakeOut` | none | TAKE / CLEAR, animated. Updates sent off air are kept (PREVIEW). |
 
-Read-only properties for checks: `ShownLabel`, `ShownItems`, `LoopWidth`, `CrawlOffset`, `LabelBlockWidth`,
+Read-only properties for checks: `ShownLabel`, `ShownItems`, `bShownCrawl`, `ShownCredit`, `LoopWidth`, `CrawlOffset`, `LabelBlockWidth`,
 `VisibleGlyphs`, `CrawlMinX` / `CrawlMaxX` (the drawn letters' extent, px from the ticker's left),
-`GlyphsDropped` (should stay 0), the latest received `LabelValue` / `ItemsValue`, `bOnAir`, `bDataDelayed`.
+`GlyphsDropped` (should stay 0), the latest received `LabelValue` / `ItemsValue` / `bCrawlValue` / `CreditValue`, `bOnAir`, `bDataDelayed`.
 
 ```bash
 scripts/rc_ticker.sh update SCORES "NBA|HBR 58|SMT 61|3RD 6:44" "NFL|RDG 17|BAY 13|3RD 7:02" "MLS|EPT 1|LKS 1|HALF"
@@ -61,6 +62,7 @@ scripts/rc_ticker.sh take out
 | Class Path | Function Name |
 |---|---|
 | `/Script/CommonCourtBroadcast.CCTicker` | `UpdateTicker` |
+| `/Script/CommonCourtBroadcast.CCTicker` | `UpdateCrawl` |
 | `/Script/CommonCourtBroadcast.CCTicker` | `SetDataDelayed` |
 | `/Script/CommonCourtBroadcast.CCTicker` | `TakeIn` |
 | `/Script/CommonCourtBroadcast.CCTicker` | `TakeOut` |
@@ -92,6 +94,27 @@ rate, and since each frame's step is capped at 0.1 s (as on the web) the crawl s
 | 9 | **DATA DELAYED** under SCORES, statuses dimmer; scores stay | `UpdateTicker received while data is delayed…` |
 | 10 | Caption goes; **FINAL/OT**, FINAL, FINAL appear; crawl in place | `SetDataDelayed(false)` |
 | 11 | Slides down out, then up; crawl moving again | TakeOut … off air, TakeIn … on air |
+
+### Crawl mode test
+
+```bash
+scripts/test_crawl.sh
+```
+
+Nine steps, 3 s apart; every item and credit is made-up TEST TEXT (the real items are in
+`data/on_this_day.json`, see [ON_THIS_DAY.md](ON_THIS_DAY.md)). Keep Unreal in front.
+
+| Step | Viewport | Output Log (`LogCCTicker`) |
+|---|---|---|
+| 1 | Ticker out, then up with an **ON THIS DAY · TEST DATE** block: WORLD (amber) TEST TEXT: FIRST ITEM │ SCIENCE … │ SPORTS … │ TEST TEXT: CREDIT LINE (dim), crawling | TakeOut / TakeIn / on air |
+| 2 | Label **ON THIS DAY · TEST DATE 1234** (the 32-character test label trimmed to 28) | Warning: `Label "ON THIS DAY · TEST DATE 12345678" is 32 characters; trimmed to "ON THIS DAY · TEST DATE 1234" (MaxCrawlLabelLength = 28).` |
+| 3 | Back to the test label; same three items | Warnings: `Crawl item 1 … is not TAG\|text`, `item 3 … has a 13-character tag, over 10`, `item 5 … is not TAG\|text`, `item 6 … has 91 characters of text, over 90` |
+| 4 | Six items (TAG1–TAG6) | Warning: `2 more crawl item(s) sent than fit; only the first 6 crawl.` |
+| 5 | Nothing changes | `UpdateCrawl refused: Label is empty`, `… Credit is empty`, `… Credit is 91 characters, over 90`, `… none of the 2 item(s) is usable` |
+| 6 | Three long items fill the window; edges clean; then the three short ones; a frame check runs | none |
+| 7 | **DATA DELAYED** under the label; the items stay, then the two HELD items appear | `UpdateCrawl received while data is delayed…` |
+| 8 | Back to **SCORES** with two finals, no credit | none |
+| 9 | Ticker out | TakeOut / off air |
 
 ## Known limits
 

@@ -22,6 +22,7 @@ namespace CCTicker
 	constexpr uint8 KindLeague = 0;
 	constexpr uint8 KindTeam = 1;
 	constexpr uint8 KindStatus = 2;
+	constexpr uint8 KindCrawlText = 3;
 
 	// Letter spacing, px, as the web (league 2, status 1, label 3, delayed caption 1.5).
 	constexpr float LeagueSpacing = 2.f;
@@ -111,6 +112,116 @@ TArray<TArray<FString>> ACCTicker::ParseItems(const TArray<FString>& In, bool bL
 	return Out;
 }
 
+TArray<TArray<FString>> ACCTicker::ParseCrawlItems(const TArray<FString>& In, bool bLog) const
+{
+	TArray<TArray<FString>> Out;
+	int32 Extra = 0;
+	for (int32 Index = 0; Index < In.Num(); ++Index)
+	{
+		const FString Item = In[Index].TrimStartAndEnd();
+		auto Drop = [&](const FString& Why)
+		{
+			if (bLog)
+			{
+				UE_LOG(LogCCTicker, Warning, TEXT("Crawl item %d \"%s\" %s; dropped (crawl text is never cut)."), Index + 1, *Item, *Why);
+			}
+		};
+
+		int32 Bar;
+		if (!Item.FindChar(TEXT('|'), Bar))
+		{
+			Drop(TEXT("is not TAG|text"));
+			continue;
+		}
+		const FString Tag = Item.Left(Bar).TrimStartAndEnd();
+		const FString Text = Item.Mid(Bar + 1).TrimStartAndEnd();
+		if (Tag.IsEmpty() || Text.IsEmpty() || Text.Contains(TEXT("|")))
+		{
+			Drop(TEXT("is not TAG|text"));
+			continue;
+		}
+		if (Tag.Len() > MaxCrawlTagLength)
+		{
+			Drop(FString::Printf(TEXT("has a %d-character tag, over %d"), Tag.Len(), MaxCrawlTagLength));
+			continue;
+		}
+		if (Text.Len() > MaxCrawlTextLength)
+		{
+			Drop(FString::Printf(TEXT("has %d characters of text, over %d"), Text.Len(), MaxCrawlTextLength));
+			continue;
+		}
+		if (Out.Num() == MaxCrawlItems)
+		{
+			++Extra;
+			continue;
+		}
+		Out.Add({Tag, Text});
+	}
+	if (bLog && Extra > 0)
+	{
+		UE_LOG(LogCCTicker, Warning, TEXT("%d more crawl item(s) sent than fit; only the first %d crawl."), Extra, MaxCrawlItems);
+	}
+	return Out;
+}
+
+void ACCTicker::SetLabelValue(const FString& CleanLabel, int32 MaxLen, const TCHAR* LimitName)
+{
+	FString Trimmed;
+	if (TrimToLength(CleanLabel, MaxLen, Trimmed))
+	{
+		Trimmed.TrimEndInline();
+		UE_LOG(LogCCTicker, Warning, TEXT("Label \"%s\" is %d characters; trimmed to \"%s\" (%s = %d)."),
+			*CleanLabel, CleanLabel.Len(), *Trimmed, LimitName, FMath::Max(1, MaxLen));
+	}
+	LabelValue = Trimmed;
+}
+
+void ACCTicker::CommitOrHold(const TCHAR* Function)
+{
+	if (bDataDelayed)
+	{
+		UE_LOG(LogCCTicker, Log, TEXT("%s received while data is delayed: holding the shown values until SetDataDelayed(false)."), Function);
+	}
+	else
+	{
+		CommitLatestToShown();
+	}
+	RefreshContent();
+}
+
+void ACCTicker::UpdateCrawl(const FString& Label, const TArray<FString>& Items, const FString& Credit)
+{
+	const FString CleanLabel = Label.TrimStartAndEnd();
+	const FString CleanCredit = Credit.TrimStartAndEnd();
+	if (CleanLabel.IsEmpty() || CleanCredit.IsEmpty())
+	{
+		UE_LOG(LogCCTicker, Warning, TEXT("UpdateCrawl refused: %s is empty; keeping the current values."), CleanLabel.IsEmpty() ? TEXT("Label") : TEXT("Credit"));
+		return;
+	}
+	if (CleanCredit.Len() > MaxCreditLength)
+	{
+		UE_LOG(LogCCTicker, Warning, TEXT("UpdateCrawl refused: Credit is %d characters, over %d (a credit is never cut); keeping the current values."),
+			CleanCredit.Len(), MaxCreditLength);
+		return;
+	}
+	const TArray<TArray<FString>> Parsed = ParseCrawlItems(Items, /*bLog*/ true);
+	if (Parsed.IsEmpty())
+	{
+		UE_LOG(LogCCTicker, Warning, TEXT("UpdateCrawl refused: none of the %d item(s) is usable; keeping the current values."), Items.Num());
+		return;
+	}
+
+	SetLabelValue(CleanLabel, MaxCrawlLabelLength, TEXT("MaxCrawlLabelLength"));
+	bCrawlValue = true;
+	CreditValue = CleanCredit;
+	ItemsValue.Reset();
+	for (const TArray<FString>& Parts : Parsed)
+	{
+		ItemsValue.Add(FString::Join(Parts, TEXT("|")));
+	}
+	CommitOrHold(TEXT("UpdateCrawl"));
+}
+
 void ACCTicker::UpdateTicker(const FString& Label, const TArray<FString>& Items)
 {
 	const FString CleanLabel = Label.TrimStartAndEnd();
@@ -127,43 +238,36 @@ void ACCTicker::UpdateTicker(const FString& Label, const TArray<FString>& Items)
 		return;
 	}
 
-	FString Trimmed;
-	if (TrimToLength(CleanLabel, MaxLabelLength, Trimmed))
-	{
-		Trimmed.TrimEndInline();
-		UE_LOG(LogCCTicker, Warning, TEXT("Label \"%s\" is %d characters; trimmed to \"%s\" (MaxLabelLength = %d)."),
-			*CleanLabel, CleanLabel.Len(), *Trimmed, FMath::Max(1, MaxLabelLength));
-	}
-	LabelValue = Trimmed;
-
+	SetLabelValue(CleanLabel, MaxLabelLength, TEXT("MaxLabelLength"));
+	bCrawlValue = false;
+	CreditValue.Reset();
 	ItemsValue.Reset();
 	for (const TArray<FString>& Parts : Parsed)
 	{
 		ItemsValue.Add(FString::Join(Parts, TEXT("|")));
 	}
-
-	if (bDataDelayed)
-	{
-		UE_LOG(LogCCTicker, Log, TEXT("UpdateTicker received while data is delayed: holding the shown values until SetDataDelayed(false)."));
-	}
-	else
-	{
-		CommitLatestToShown();
-	}
-
-	RefreshContent();
+	CommitOrHold(TEXT("UpdateTicker"));
 }
 
 void ACCTicker::ApplyDataFromDetails()
 {
-	UpdateTicker(LabelValue, ItemsValue);
+	if (bCrawlValue)
+	{
+		UpdateCrawl(LabelValue, ItemsValue, CreditValue);
+	}
+	else
+	{
+		UpdateTicker(LabelValue, ItemsValue);
+	}
 }
 
 void ACCTicker::CommitLatestToShown()
 {
-	ShownLabel = LabelValue.TrimStartAndEnd().Left(FMath::Max(1, MaxLabelLength));
+	ShownLabel = LabelValue.TrimStartAndEnd().Left(FMath::Max(1, LabelLimit()));
 	ShownItems.Reset();
-	for (const TArray<FString>& Parts : ParseItems(ItemsValue, /*bLog*/ false))
+	bShownCrawl = bCrawlValue;
+	ShownCredit = bCrawlValue ? CreditValue : FString();
+	for (const TArray<FString>& Parts : bCrawlValue ? ParseCrawlItems(ItemsValue, /*bLog*/ false) : ParseItems(ItemsValue, /*bLog*/ false))
 	{
 		ShownItems.Add(FString::Join(Parts, TEXT("|")));
 	}
@@ -255,8 +359,41 @@ void ACCTicker::RebuildRun()
 		}
 	};
 
+	auto AddSeparator = [&]()
+	{
+		X += SeparatorMargin;
+		SeparatorX.Add(X);
+		X += SeparatorWidth;
+	};
+
+	if (bShownCrawl)
+	{
+		// "TAG  text  │ … │  credit  │"
+		for (const FString& Item : ShownItems)
+		{
+			int32 Bar;
+			if (!Item.FindChar(TEXT('|'), Bar))
+			{
+				continue;
+			}
+			X += ItemPadding;
+			AddPart(Item.Left(Bar), LeagueTextSize, LeagueSpacing, KindLeague);
+			X += PartGap;
+			AddPart(Item.Mid(Bar + 1), CrawlTextSize, 0.f, KindCrawlText);
+			X += PartGap;
+			AddSeparator();
+		}
+		if (!ShownCredit.IsEmpty() && !ShownItems.IsEmpty())
+		{
+			X += ItemPadding;
+			AddPart(ShownCredit, StatusTextSize, StatusSpacing, KindStatus);
+			X += PartGap;
+			AddSeparator();
+		}
+	}
+
 	FString PreviousLeague;
-	for (int32 Index = 0; Index < ShownItems.Num(); ++Index)
+	for (int32 Index = 0; !bShownCrawl && Index < ShownItems.Num(); ++Index)
 	{
 		TArray<FString> Parts;
 		ShownItems[Index].ParseIntoArray(Parts, TEXT("|"), /*bCullEmpty*/ false);
@@ -303,6 +440,7 @@ FColor ACCTicker::GlyphColor(uint8 Kind) const
 	case CCTicker::KindLeague:
 		return P.Accent;
 	case CCTicker::KindTeam:
+	case CCTicker::KindCrawlText:
 		return P.Text;
 	default:
 		if (!bDataDelayed)

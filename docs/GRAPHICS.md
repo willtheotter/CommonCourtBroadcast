@@ -92,6 +92,7 @@ Current list (all `bAllowChildClasses=False`):
 | `/Script/CommonCourtBroadcast.CCShotChart` | `TakeIn` |
 | `/Script/CommonCourtBroadcast.CCShotChart` | `TakeOut` |
 | `/Script/CommonCourtBroadcast.CCTicker` | `UpdateTicker` |
+| `/Script/CommonCourtBroadcast.CCTicker` | `UpdateCrawl` |
 | `/Script/CommonCourtBroadcast.CCTicker` | `SetDataDelayed` |
 | `/Script/CommonCourtBroadcast.CCTicker` | `TakeIn` |
 | `/Script/CommonCourtBroadcast.CCTicker` | `TakeOut` |

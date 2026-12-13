@@ -35,7 +35,9 @@ struct FCCTickerGlyph
  * left end and a panel-coloured cap (as wide as the widest letter) covers the right end, so letters come
  * and go behind them and the crawl looks cut cleanly at both edges.
  *
- * Data arrives through UpdateTicker / SetDataDelayed / TakeIn / TakeOut (Remote Control).
+ * Crawl mode (UpdateCrawl): items are "TAG|text" with a credit line after the last one, e.g. ON THIS DAY news.
+ *
+ * Data arrives through UpdateTicker / UpdateCrawl / SetDataDelayed / TakeIn / TakeOut (Remote Control).
  */
 UCLASS(Blueprintable, meta = (DisplayName = "CC Ticker"))
 class COMMONCOURTBROADCAST_API ACCTicker : public ACCGraphicBase
@@ -57,7 +59,20 @@ public:
 	UFUNCTION(BlueprintCallable, CallInEditor, Category = "Ticker")
 	void UpdateTicker(const FString& Label, const TArray<FString>& Items);
 
-	/** Details-panel button: pushes the values in Ticker|Data through UpdateTicker. */
+	/**
+	 * Turns the ticker into a crawl of short text items, e.g. Label "ON THIS DAY · JUNE 19, 2016", items
+	 * "TAG|text" ("SPORTS|Dustin Johnson wins the U.S. Open"), and a credit line that crawls after the last item.
+	 * The tag is drawn in the accent colour, the text in the panel's text colour, the credit dimmed.
+	 * Refused (logged, nothing changes) if Label or Credit is empty or no item is usable. An item that isn't
+	 * "TAG|text", whose tag is over MaxCrawlTagLength characters, or whose text is over MaxCrawlTextLength
+	 * characters is dropped with a warning (never cut). Past MaxCrawlItems, the rest are dropped with a warning.
+	 * A label over MaxCrawlLabelLength is trimmed with a warning; a credit over MaxCreditLength is refused (a cut
+	 * credit would be a wrong credit). UpdateTicker switches back to scores.
+	 */
+	UFUNCTION(BlueprintCallable, CallInEditor, Category = "Ticker")
+	void UpdateCrawl(const FString& Label, const TArray<FString>& Items, const FString& Credit);
+
+	/** Details-panel button: pushes the values in Ticker|Data through UpdateTicker (or UpdateCrawl in crawl mode). */
 	UFUNCTION(CallInEditor, Category = "Ticker")
 	void ApplyDataFromDetails();
 
@@ -121,6 +136,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ticker|Layout", meta = (ClampMin = "1"))
 	float StatusTextSize = 18.f;
 
+	/** Crawl mode: the text of each item (the year uses LeagueTextSize, the credit StatusTextSize). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ticker|Layout", meta = (ClampMin = "1"))
+	float CrawlTextSize = 24.f;
+
 	/** Space before each item, between its parts, and before its separator (web: 26 / 14 / 12+14). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ticker|Layout", meta = (ClampMin = "0"))
 	float ItemPadding = 26.f;
@@ -146,11 +165,34 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ticker|Data", meta = (ClampMin = "1"))
 	int32 MaxItems = 40;
 
+	/** Crawl mode limits: label, tag and text of one item, items, credit line. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ticker|Data", meta = (ClampMin = "1"))
+	int32 MaxCrawlLabelLength = 28;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ticker|Data", meta = (ClampMin = "1"))
+	int32 MaxCrawlTagLength = 10;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ticker|Data", meta = (ClampMin = "1"))
+	int32 MaxCrawlTextLength = 90;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ticker|Data", meta = (ClampMin = "1"))
+	int32 MaxCrawlItems = 6;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ticker|Data", meta = (ClampMin = "1"))
+	int32 MaxCreditLength = 90;
+
+	/** True when the latest values are a crawl (UpdateCrawl), false for scores (UpdateTicker). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ticker|Data")
+	bool bCrawlValue = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ticker|Data")
+	FString CreditValue;
+
 	/** Latest values received (also editable here; press ApplyDataFromDetails to push them). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ticker|Data")
 	FString LabelValue = TEXT("SCORES");
 
-	/** "LEAGUE|away|home|status" per game. */
+	/** "LEAGUE|away|home|status" per game, or "TAG|text" in crawl mode. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ticker|Data")
 	TArray<FString> ItemsValue;
 
@@ -161,6 +203,12 @@ public:
 
 	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "Ticker|On Screen")
 	TArray<FString> ShownItems;
+
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "Ticker|On Screen")
+	bool bShownCrawl = false;
+
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "Ticker|On Screen")
+	FString ShownCredit;
 
 	/** Width of one run of all items, px; the crawl repeats every LoopWidth. */
 	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "Ticker|On Screen")
@@ -198,6 +246,11 @@ protected:
 private:
 	/** Parses and checks items; logs drops when bLog. */
 	TArray<TArray<FString>> ParseItems(const TArray<FString>& In, bool bLog) const;
+	TArray<TArray<FString>> ParseCrawlItems(const TArray<FString>& In, bool bLog) const;
+	/** Trims the label (with a warning) into LabelValue. */
+	void SetLabelValue(const FString& CleanLabel, int32 MaxLen, const TCHAR* LimitName);
+	int32 LabelLimit() const { return bCrawlValue ? MaxCrawlLabelLength : MaxLabelLength; }
+	void CommitOrHold(const TCHAR* Function);
 
 	float MeasureAdvance(const FString& Char, float Size, float Spacing);
 	FString FontSignature() const;
