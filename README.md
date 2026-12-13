@@ -81,7 +81,7 @@ An actor's location is its graphic's centre (canvas box without the REPLAY tag).
 - `scripts/test_scorebug.sh` is the score bug's end-to-end test.
 - `scripts/rc_lowerthird.sh` / `test_lowerthird.sh` and `scripts/rc_statcard.sh` / `test_statcard.sh` do the same for the lower third and the stat card, on the shared helpers in `scripts/rc_lib.sh`.
 - `scripts/rc_ticker.sh` and `scripts/test_ticker.sh` drive and test the ticker.
-- `scripts/demo.sh` runs every graphic on and off in about 5½ minutes, with a frame check after each sport, for a screen recording (see [Demo](#demo)).
+- `scripts/demo.sh` runs every graphic on and off in about 6 minutes, with a frame check after each sport, for a screen recording (see [Demo](#demo)).
 - `scripts/rc_footballbug.sh`, `rc_passchart.sh` and `rc_qbduel.sh` drive the football graphics (any moment of Rams–Chiefs with `state …`); `test_footballbug.sh`, `test_passchart.sh` and `test_qbduel.sh` test them, and `replay_rams_chiefs.py` replays the game. `rams_chiefs.py` builds every state from the processed timeline; `build_rams_chiefs.py` and `verify_rams_chiefs.py` make and check that timeline.
 - `scripts/rc_baseballbug.sh`, `rc_spraychart.sh` and `rc_pitchsequence.sh` drive the baseball graphics (any moment of 2024 World Series Game 1 with `state …`); `test_baseballbug.sh`, `test_spraychart.sh` and `test_pitchsequence.sh` test them, and `replay_ws_g1.py` replays the game. `ws_g1.py` builds every state from the processed timeline; `build_ws_g1.py` and `verify_ws_g1.py` make and check that timeline.
 - `scripts/rc_leadertower.sh` and `rc_photofinish.sh` drive the racing graphics (any lap of the 2016 Daytona 500, or the finish, with `state …`) and `test_leadertower.sh` and `test_photofinish.sh` test them, and `replay_daytona16.py` replays the race. `daytona16.py` builds every state from the processed results; `build_daytona16.py` and `verify_daytona16.py` make and check them.
@@ -218,8 +218,8 @@ Start a screen recording of the viewport, then:
 scripts/demo.sh
 ```
 
-After a 3-second countdown (`COUNTDOWN=0` to skip), in about 5½ minutes. It starts and ends with everything
-cleared (off air, DATA DELAYED off) and clears between sports; each classic opens with a section lower third
+After a 3-second countdown (`COUNTDOWN=0` to skip), in about 6 minutes. It starts and ends with everything
+cleared (off air, DATA DELAYED off) and clears between classics; each classic opens with a section lower third
 (REPLAY); replays run at 5x; the key moments hold 7 s. A frame check runs at every **checkpoint** below
 (`scripts/check_frame.sh`: exactly the expected graphics on air, every string drawn as letters, nothing of an
 off-air graphic, no overlaps, no stray ink; frame saved to `Saved/CCChecks/demo-<name>.png`) and stops the demo on
@@ -228,40 +228,47 @@ a failure. Times are from a live run; replay times vary by a second or two.
 | Time | On screen |
 |---|---|
 | 0 s | Clear all. **Checkpoint** `start`: empty frame |
-| 3 s | Score bug and ticker on: Harbor 58, Summit 61, 3rd 6:44; the ticker crawls |
-| 7 s | Scores move to 66-70 on both |
-| 10 s | Lower third on: Harbor at Summit, "3RD 2:10 · Summit leads 70–66", LIVE |
-| 15 s | End of 3rd: 71-72 on the bug and the lower third |
-| 19–20 s | Lower third off; stat card on: scoring by quarter |
-| 25 s | Final/OT 109-106: 4th and OT rows join the card; bug and ticker go final |
-| 31 s | **Checkpoint** `harbor` (bug, ticker, card); card and bug off, the ticker stays |
-| 34 s | Section lower third: **KOBE BRYANT · 81 POINTS** / "CLASSIC · LAKERS 122, RAPTORS 104 · JAN 22, 2006", REPLAY |
-| 40 s | Shot chart on: Kobe's 81 at the end of the 3rd (FG 21-33), REPLAY |
-| 43–64 s | Kobe's last 13 shots pop in, one every 1.8 s |
-| 67–75 s | **Hold** on the final line: FG 28-46, 3PT 7-13, FT 18-20 (81 pts). **Checkpoint** `kobe` (chart, ticker) |
-| 75–79 s | DATA DELAYED on the ticker and the chart, then restored |
-| 82 s | Clear all. **Checkpoint** `clear-basketball` |
-| 85 s | Section lower third: **RAMS 54, CHIEFS 51** / "CLASSIC · NOV 19, 2018 · LOS ANGELES MEMORIAL COLISEUM", REPLAY |
-| 91 s | Rams–Chiefs from Q4 2:55 at 5x: football bug, QB duel or pass chart, Conley's TD lower third, then a 7 s **hold** on Goff to Everett, 40-yd TD (lower third up), then FINAL |
-| 134–142 s | **Hold** on FINAL and the QB duel's final lines. **Checkpoint** `football` (bug, QB duel) |
-| 142 s | Clear all. **Checkpoint** `clear-football` |
-| 145 s | Section lower third: **WORLD SERIES GAME 1** / "CLASSIC · YANKEES AT DODGERS · OCT 25, 2024", REPLAY |
-| 151 s | 2024 World Series Game 1 from the bottom of the 10th at 5x: baseball bug pitch by pitch, the pitch card (Smith, Lux, Edman, Ohtani, the intentional walk to Betts), then Freeman's first pitch: a 7 s **hold** on the pitch card (HOME RUN · 4 RUNS SCORE), FINAL/10 LAD 6 NYY 3 and the "WALK-OFF GRAND SLAM" lower third, then the spray chart with the slam outlined |
-| 255–264 s | **Hold** on the spray chart and FINAL/10. **Checkpoint** `baseball` (bug, spray chart) |
-| 264 s | Clear all. **Checkpoint** `clear-baseball` |
-| 267 s | Section lower third: **2016 DAYTONA 500** / "CLASSIC · FEB 21, 2016 · DAYTONA INTERNATIONAL SPEEDWAY", REPLAY |
-| 273 s | The last lap at 5x: the leader tower (laps led, Kenseth then Hamlin outlined), "Denny Hamlin / TAKES THE LEAD · LAP 200" lower third, then the official finish on the tower (LEADER, +0.010), the photo finish card (**0.010 SECONDS**) and the tower paging through all 40 |
-| 314–319 s | **Hold** on the photo finish card. **Checkpoint** `racing` (tower, photo finish) |
-| 319–321 s | Clear all. **Checkpoint** `end`: empty frame. Done (5 min 21 s; about 5½ with the dry runs before the countdown) |
+| 2 s | 2016 NBA Finals Game 7 at 5x ([G7.md](docs/G7.md)): lower third **NBA FINALS GAME 7** / "CLASSIC · JUN 19, 2016 · FACTS: WIKIPEDIA, CC BY-SA 4.0", REPLAY |
+| 8–14 s | Score bug: END 1ST 23–22, HALF 42–49, END 3RD 75–76 (CLE–GSW) |
+| 17 s | 4TH 1:56, tied 89–89 |
+| 19–26 s | **Hold**: bug 1:50; **THE BLOCK** / "LEBRON JAMES ON ANDRE IGUODALA · 1:50 · TIED 89–89" |
+| 38–45 s | **Hold**: bug CLE 92, 0:53; **THE SHOT** / "KYRIE IRVING THREE OVER STEPHEN CURRY · 0:53 · CLE 92–89" |
+| 48 s | **THE STOP** / "LOVE FORCES A CURRY MISS · NO GSW BASKET IN FINAL 4:39" |
+| 53 s | Bug CLE 93, 10.6 |
+| 56 s | FINAL 93–89; stat card (by quarter and the final, CAVALIERS 4–3, WARRIORS 3–4); **LEBRON JAMES** / "27 PTS · 11 REB · 11 AST · CLE WINS THE SERIES 4–3"; the ground-truth check |
+| 61–70 s | **Hold** on FINAL and the card. **Checkpoint** `g7` (bug, card) |
+| 70 s | Clear all. **Checkpoint** `clear-g7` |
+| 74 s | Section lower third: **KOBE BRYANT · 81 POINTS** / "CLASSIC · LAKERS 122, RAPTORS 104 · JAN 22, 2006", REPLAY |
+| 81 s | Shot chart on: Kobe's 81 at the end of the 3rd (FG 21-33), REPLAY; ticker on |
+| 83–105 s | Kobe's last 13 shots pop in, one every 1.8 s |
+| 107–115 s | **Hold** on the final line: FG 28-46, 3PT 7-13, FT 18-20 (81 pts). **Checkpoint** `kobe` (chart, ticker) |
+| 115–119 s | DATA DELAYED on the ticker and the chart, then restored |
+| 122 s | Clear all. **Checkpoint** `clear-basketball` |
+| 127 s | Section lower third: **RAMS 54, CHIEFS 51** / "CLASSIC · NOV 19, 2018 · LOS ANGELES MEMORIAL COLISEUM", REPLAY |
+| 133 s | Rams–Chiefs from Q4 2:55 at 5x: football bug, QB duel or pass chart, Conley's TD lower third, then a 7 s **hold** on Goff to Everett, 40-yd TD (lower third up), then FINAL |
+| 176–185 s | **Hold** on FINAL and the QB duel's final lines. **Checkpoint** `football` (bug, QB duel) |
+| 185 s | Clear all. **Checkpoint** `clear-football` |
+| 188 s | Section lower third: **WORLD SERIES GAME 1** / "CLASSIC · YANKEES AT DODGERS · OCT 25, 2024", REPLAY |
+| 194 s | 2024 World Series Game 1 from the bottom of the 10th at 5x: baseball bug pitch by pitch, the pitch card (Smith, Lux, Edman, Ohtani, the intentional walk to Betts), then Freeman's first pitch: a 7 s **hold** on the pitch card (HOME RUN · 4 RUNS SCORE), FINAL/10 LAD 6 NYY 3 and the "WALK-OFF GRAND SLAM" lower third, then the spray chart with the slam outlined |
+| 299–307 s | **Hold** on the spray chart and FINAL/10. **Checkpoint** `baseball` (bug, spray chart) |
+| 308 s | Clear all. **Checkpoint** `clear-baseball` |
+| 311 s | Section lower third: **2016 DAYTONA 500** / "CLASSIC · FEB 21, 2016 · DAYTONA INTERNATIONAL SPEEDWAY", REPLAY |
+| 318 s | The last lap at 5x: the leader tower (laps led, Kenseth then Hamlin outlined), "Denny Hamlin / TAKES THE LEAD · LAP 200" lower third, then the official finish on the tower (LEADER, +0.010), the photo finish card (**0.010 SECONDS**) and the tower paging through all 40 |
+| 359–364 s | **Hold** on the photo finish card. **Checkpoint** `racing` (tower, photo finish) |
+| 364–368 s | Clear all. **Checkpoint** `end`: empty frame. Done (6 min 8 s) |
 
-Before anything goes on air it runs the Kobe, Rams–Chiefs, World Series and Daytona dry runs and checks every
+Before anything goes on air it runs the Game 7, Kobe, Rams–Chiefs, World Series and Daytona dry runs and checks every
 graphic faces the camera; it stops at the first refused call or TakeIn, failed ground-truth check or failed
 checkpoint.
 
 ## Data
 
-- **Demo games:** Harbor at Summit, Ridgeview at Bayport and Eastport at Lakeside are the common-court web
-  app's own fictional demo recordings. Quarter scores are differences of that recording's frames.
+- **Ticker scores:** Harbor at Summit, Ridgeview at Bayport and Eastport at Lakeside are the common-court web
+  app's own fictional demo recordings, at their finals.
+- **2016 NBA Finals Game 7:** `data/classics/nba_finals_2016_g7.json`, facts only (each with its quote) from
+  Wikipedia's "2016 NBA Finals" (oldid 1389066607) and "The Block (basketball)" (oldid 1389078916),
+  CC BY-SA 4.0; the credit is on the opener lower third. No play-by-play: NBA.com's terms bar archived
+  play-by-play use of its stats. See [docs/G7.md](docs/G7.md#data).
 - **Test-only values:** the score bug, lower third and stat card tests use made-up HAWKS / COMETS data, and
   each test marks its limit cases (long names, bad rows) as test text.
 - **Kobe's 81:** read in place from the web app's `kobe81.json` and never copied here. It comes from ESPN's

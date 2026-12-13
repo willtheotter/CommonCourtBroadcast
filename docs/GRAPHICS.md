@@ -138,7 +138,7 @@ Derive from `ACCGraphicBase` and:
 (`CCLowerThird`, `CCLowerThird_0` … `_9`, or `OBJECT_PATH`), calls allowlisted functions, reads
 properties back and checks the editor log.
 
-`scripts/demo.sh` takes every graphic on air, updates it and takes it off in about 5½ minutes, with a frame check
+`scripts/demo.sh` takes every graphic on air, updates it and takes it off in about 6 minutes, with a frame check
 after each sport, for a screen recording (timeline in the [README](../README.md#demo)).
 
 ## Known limits

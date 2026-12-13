@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# A ~5.5-minute run of every graphic for a screen recording: each one goes on air, updates, and comes off.
+# A ~6-minute run of every graphic for a screen recording: each one goes on air, updates, and comes off.
 # It starts and ends with everything cleared (off air, DATA DELAYED off) and clears between sports; each classic
 # opens with a section lower third (REPLAY), replays run at 5x, and the key moments hold 7 s. A frame check
 # (scripts/check_frame.sh) runs after each section and stops the demo on a failure; frames are saved to
@@ -10,9 +10,11 @@
 #   COUNTDOWN=0 scripts/demo.sh
 #
 # Data:
-#   - Harbor at Summit, Ridgeview at Bayport, Eastport at Lakeside: the common-court web app's own fictional
-#     demo games (its demo.ts recordings). Quarter scores are differences of that recording's frames
-#     (end of 1st 24-22, half 48-47, end of 3rd 71-72, end of 4th 99-99, final/OT 109-106).
+#   - 2016 NBA Finals Game 7: facts only from Wikipedia ("2016 NBA Finals", "The Block (basketball)", CC BY-SA 4.0;
+#     the credit is on the opener lower third), played by replay_g7.py --speed 5 --hold 7 into the score bug, lower
+#     third and stat card (docs/G7.md).
+#   - The ticker's scores (Harbor at Summit, Ridgeview at Bayport, Eastport at Lakeside) are the common-court web
+#     app's own fictional demo games (its demo.ts recordings), at their finals.
 #   - Kobe's 81: the web app's timeline, read in place by replay_shotchart.py (not copied). REPLAY tag on.
 #   - Rams 54, Chiefs 51: the end of the game from data/classics/rams_chiefs_2018.json (nflverse, CC BY 4.0),
 #     played by replay_rams_chiefs.py --jump --speed 5 --hold 7 into the football bug, QB duel, pass chart and
@@ -23,7 +25,6 @@
 #   - 2016 Daytona 500: the last lap from data/classics/daytona500_2016.json (Wikipedia, CC BY-SA 4.0; the credit is
 #     on the tower and the card), played by replay_daytona16.py --jump --speed 5 into the leader tower, lower third and photo
 #     finish card, ending on Hamlin over Truex by 0.010 s.
-# Score bug and shot chart are separate stories, so the score bug is off while the shot chart is up.
 #
 # Unreal must be open with level Main and all thirteen graphics placed. Keep the editor in front (the ticker's
 # crawl follows the frame rate). Start the screen recording, then run this.
@@ -32,6 +33,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 . "$HERE/rc_lib.sh"
 
 rc_up || exit 1
+python3 -I "$HERE/replay_g7.py" --dry-run >/dev/null || { echo "The Game 7 replay dry run failed; not starting." >&2; exit 1; }
 python3 -I "$HERE/replay_shotchart.py" --dry-run >/dev/null || { echo "The Kobe replay dry run failed; not starting." >&2; exit 1; }
 python3 -I "$HERE/replay_rams_chiefs.py" --dry-run --jump >/dev/null || { echo "The Rams-Chiefs replay dry run failed; not starting." >&2; exit 1; }
 python3 -I "$HERE/replay_ws_g1.py" --dry-run --jump >/dev/null || { echo "The World Series replay dry run failed; not starting." >&2; exit 1; }
@@ -129,40 +131,23 @@ T0="$(now)"
 
 section "Start: clear all"
 checkpoint start none
-bug SMT 61 HBR 58 "6:44" 3RD
-ticker "NBA|HBR 58|SMT 61|3RD 6:44" "NFL|RDG 17|BAY 13|3RD 7:02" "MLS|EPT 1|LKS 1|HALF"
-lower "Harbor at Summit" "3RD 2:10 · Summit leads 70–66" LIVE "#B8432F"
-card "BY QUARTER" HARBOR "" "#1B5E9E" SUMMIT "" "#B8432F" "1ST|24|22" "2ND|24|25" "3RD|23|25"
+ticker "NBA|HBR 109|SMT 106|FINAL/OT" "NFL|RDG 27|BAY 23|FINAL" "MLS|EPT 2|LKS 2|FINAL"
 chart --payload-period 3
 
-section "Basketball: Harbor at Summit (the web app's demo game), live"
-at 1   "Score bug and ticker on: Harbor 58, Summit 61, 3rd 6:44"
-take "$BUG" In; take "$TICK" In
-at 5   "Scores move: 66-70, 3rd 2:10 (bug and ticker)"
-bug SMT 70 HBR 66 "2:10" 3RD
-ticker "NBA|HBR 66|SMT 70|3RD 2:10" "NFL|RDG 17|BAY 20|3RD 1:15" "MLS|EPT 1|LKS 1|HALF"
-at 8   "Lower third on: Harbor at Summit, LIVE"
-take "$LOWER" In
-at 13  "End of 3rd: 71-72 (bug, lower third)"
-bug SMT 72 HBR 71 "" "END 3RD"
-lower "Harbor at Summit" "END 3RD · Summit leads 72–71" LIVE "#B8432F"
-at 17  "Lower third off"
-take "$LOWER" Out
-at 18  "Stat card on: scoring by quarter"
-take "$CARD" In
-at 23  "Final/OT 109-106: 4th and OT rows join the card; bug and ticker go final"
-card "BY QUARTER" HARBOR "" "#1B5E9E" SUMMIT "" "#B8432F" "1ST|24|22" "2ND|24|25" "3RD|23|25" "4TH|28|27" "OT|10|7"
-bug SMT 106 HBR 109 "" "FINAL/OT"
-ticker "NBA|HBR 109|SMT 106|FINAL/OT" "NFL|RDG 27|BAY 23|FINAL" "MLS|EPT 2|LKS 2|FINAL"
-at 29  "Checkpoint, then stat card and score bug off (the ticker stays)"
-checkpoint harbor "$BUG" "$TICK" "$CARD"
-take "$CARD" Out; take "$BUG" Out
+section "Basketball classic: 2016 NBA Finals Game 7, ${REPLAY_SPEED}x"
+cue "Replay: opener lower third (credit, REPLAY), bug through the quarters, then the 4th: HOLD ${HOLD}s on THE BLOCK and THE SHOT, THE STOP, FINAL with the stat card"
+replay replay_g7.py --hold "$HOLD"
+cue "HOLD: FINAL 93-89 and the stat card"
+checkpoint g7 "$BUG" "$CARD"
+sleep "$HOLD"
+cue "Clear all"
+clear_all clear-g7
 
 section "Basketball classic: Kobe Bryant's 81"
 at 1   "Section lower third: KOBE BRYANT · 81 POINTS, REPLAY"
 section_lower "KOBE BRYANT · 81 POINTS" "CLASSIC · LAKERS 122, RAPTORS 104 · JAN 22, 2006"
-at 7   "Shot chart on: end of the 3rd (FG 21-33), REPLAY"
-take "$CHART" In
+at 7   "Shot chart and ticker on: end of the 3rd (FG 21-33), REPLAY"
+take "$CHART" In; take "$TICK" In
 t=10
 for fga in $(seq 34 46); do
   at "$t" "  Kobe shot $fga of 46"
