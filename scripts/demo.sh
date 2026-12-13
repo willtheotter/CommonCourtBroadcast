@@ -13,8 +13,8 @@
 #   - 2016 NBA Finals Game 7: facts only from Wikipedia ("2016 NBA Finals", "The Block (basketball)", CC BY-SA 4.0;
 #     the credit is on the opener lower third), played by replay_g7.py --speed 5 --hold 7 into the score bug, lower
 #     third and stat card (docs/G7.md).
-#   - The ticker's scores (Harbor at Summit, Ridgeview at Bayport, Eastport at Lakeside) are the common-court web
-#     app's own fictional demo games (its demo.ts recordings), at their finals.
+#   - ON THIS DAY: during each classic the ticker crawls that day's news from Wikipedia's Current events portal
+#     (data/on_this_day.json, CC BY-SA 4.0; the credit crawls after the last item; docs/ON_THIS_DAY.md).
 #   - Kobe's 81: the web app's timeline, read in place by replay_shotchart.py (not copied). REPLAY tag on.
 #   - Rams 54, Chiefs 51: the end of the game from data/classics/rams_chiefs_2018.json (nflverse, CC BY 4.0),
 #     played by replay_rams_chiefs.py --jump --speed 5 --hold 7 into the football bug, QB duel, pass chart and
@@ -33,6 +33,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 . "$HERE/rc_lib.sh"
 
 rc_up || exit 1
+python3 -I "$HERE/verify_on_this_day.py" >/dev/null || { echo "The ON THIS DAY data fails its check; not starting." >&2; exit 1; }
 python3 -I "$HERE/replay_g7.py" --dry-run >/dev/null || { echo "The Game 7 replay dry run failed; not starting." >&2; exit 1; }
 python3 -I "$HERE/replay_shotchart.py" --dry-run >/dev/null || { echo "The Kobe replay dry run failed; not starting." >&2; exit 1; }
 python3 -I "$HERE/replay_rams_chiefs.py" --dry-run --jump >/dev/null || { echo "The Rams-Chiefs replay dry run failed; not starting." >&2; exit 1; }
@@ -59,7 +60,8 @@ call() {
   grep -q '^HTTP 200$' <<<"$out" || { echo "  $2 on ${1##*.} failed:"; sed 's/^/    /' <<<"$out"; exit 1; }
 }
 bug()    { call "$BUG" UpdateScoreBug "$(json 'dict(zip(["Home","HomeScore","Away","AwayScore","Clock","Status"], a))' "$@")"; }
-ticker() { call "$TICK" UpdateTicker "$(json 'dict(Label="SCORES", Items=a)' "$@")"; }
+# otd <MM-DD>: the ON THIS DAY crawl for that Classic's date (scripts/on_this_day.py).
+otd() { call "$TICK" UpdateCrawl "$(python3 -I "$HERE/on_this_day.py" "$1")"; }
 lower()  { call "$LOWER" UpdateLowerThird "$(json 'dict(zip(["Headline","Subtitle","Tag","AccentColor"], a))' "$@")"; }
 card()   { call "$CARD" UpdateStatCard "$(json 'dict(zip(["Title","AwayLabel","AwaySub","AwayColor","HomeLabel","HomeSub","HomeColor"], a[:7]), Stats=a[7:])' "$@")"; }
 chart()  { call "$CHART" UpdateShotChart "$(python3 -I "$HERE/replay_shotchart.py" "$@")"; }
@@ -131,14 +133,15 @@ T0="$(now)"
 
 section "Start: clear all"
 checkpoint start none
-ticker "NBA|HBR 109|SMT 106|FINAL/OT" "NFL|RDG 27|BAY 23|FINAL" "MLS|EPT 2|LKS 2|FINAL"
 chart --payload-period 3
 
 section "Basketball classic: 2016 NBA Finals Game 7, ${REPLAY_SPEED}x"
+cue "Ticker on: ON THIS DAY · JUNE 19, 2016 (that day's news)"
+otd 06-19; take "$TICK" In
 cue "Replay: opener lower third (credit, REPLAY), bug through the quarters, then the 4th: HOLD ${HOLD}s on THE BLOCK and THE SHOT, THE STOP, FINAL with the stat card"
 replay replay_g7.py --hold "$HOLD"
 cue "HOLD: FINAL 93-89 and the stat card"
-checkpoint g7 "$BUG" "$CARD"
+checkpoint g7 "$BUG" "$CARD" "$TICK"
 sleep "$HOLD"
 cue "Clear all"
 clear_all clear-g7
@@ -146,7 +149,8 @@ clear_all clear-g7
 section "Basketball classic: Kobe Bryant's 81"
 at 1   "Section lower third: KOBE BRYANT · 81 POINTS, REPLAY"
 section_lower "KOBE BRYANT · 81 POINTS" "CLASSIC · LAKERS 122, RAPTORS 104 · JAN 22, 2006"
-at 7   "Shot chart and ticker on: end of the 3rd (FG 21-33), REPLAY"
+otd 01-22
+at 7   "Shot chart on: end of the 3rd (FG 21-33), REPLAY; ticker on: ON THIS DAY · JAN. 22, 2006"
 take "$CHART" In; take "$TICK" In
 t=10
 for fga in $(seq 34 46); do
@@ -158,7 +162,7 @@ at 34  "  Final free throws. HOLD: FG 28-46, 3PT 7-13, FT 18-20 (81 pts)"
 chart --payload-period 4
 at 36  "Checkpoint on Kobe's final line"
 checkpoint kobe "$CHART" "$TICK"
-at 42  "DATA DELAYED on the ticker and the shot chart"
+at 42  "DATA DELAYED on the ticker and the shot chart (both hold what they show)"
 delayed "$TICK" true; delayed "$CHART" true
 at 46  "Data restored"
 delayed "$TICK" false; delayed "$CHART" false
@@ -167,30 +171,36 @@ clear_all clear-basketball
 
 section "Football classic: Rams 54, Chiefs 51 from Q4 2:55, ${REPLAY_SPEED}x"
 section_lower "RAMS 54, CHIEFS 51" "CLASSIC · NOV 19, 2018 · LOS ANGELES MEMORIAL COLISEUM"
+cue "Ticker on: ON THIS DAY · NOV. 19, 2018"
+otd 11-19; take "$TICK" In
 cue "Replay: football bug, QB duel / pass chart, TD lower thirds; HOLD ${HOLD}s on Everett's 40-yd TD"
 replay replay_rams_chiefs.py --jump --hold "$HOLD"
 cue "HOLD: FINAL, the QB duel's final lines"
-checkpoint football "$FBUG" "$DUEL"
+checkpoint football "$FBUG" "$DUEL" "$TICK"
 sleep "$HOLD"
 cue "Clear all"
 clear_all clear-football
 
 section "Baseball classic: 2024 World Series Game 1, bottom of the 10th, ${REPLAY_SPEED}x"
 section_lower "WORLD SERIES GAME 1" "CLASSIC · YANKEES AT DODGERS · OCT 25, 2024"
+cue "Ticker on: ON THIS DAY · OCT. 25, 2024"
+otd 10-25; take "$TICK" In
 cue "Replay: baseball bug, pitch card; HOLD ${HOLD}s on Freeman's slam (pitch card, FINAL/10), then the spray chart"
 replay replay_ws_g1.py --jump --hold "$HOLD"
 cue "HOLD: the spray chart with the slam outlined, FINAL/10"
-checkpoint baseball "$BBUG" "$SPRAY"
+checkpoint baseball "$BBUG" "$SPRAY" "$TICK"
 sleep "$HOLD"
 cue "Clear all"
 clear_all clear-baseball
 
 section "Racing classic: 2016 Daytona 500, the last lap, ${REPLAY_SPEED}x"
 section_lower "2016 DAYTONA 500" "CLASSIC · FEB 21, 2016 · DAYTONA INTERNATIONAL SPEEDWAY"
+cue "Ticker on: ON THIS DAY · FEB. 21, 2016"
+otd 02-21; take "$TICK" In
 cue "Replay: leader tower, lead-change lower third, the flag, the photo finish card (0.010 s), tower pages"
 replay replay_daytona16.py --jump
 cue "HOLD: the photo finish card, 0.010 SECONDS"
-checkpoint racing "$TOWER" "$PHOTO"
+checkpoint racing "$TOWER" "$PHOTO" "$TICK"
 sleep 3
 cue "End: clear all"
 clear_all end
