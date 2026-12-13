@@ -75,3 +75,9 @@ One line each: the decision, then why.
 - --highlights mode (his 4 PAs, the 10th K, his exit, the end) for the demo: about 2 minutes at 5x, which the 5x-or-slower rule allows in an ~8-minute demo.
 - Lower thirds whose fact comes from Wikipedia carry "SOURCE: WIKIPEDIA (CC BY-SA 4.0)": the article title doesn't fit in 56 characters; the docs and timeline name the article and revision.
 - A new lower third waits for the one on air (replay clock waits too), so none is cut short.
+
+## Item 6: CLEAR and the rundown
+
+- No rundown existed (none in this repo; the web app's broadcast feature has none), so scripts/rundown.sh is new: keys 1-7 run each Classic's replay at 5x with 7 s holds, C runs scripts/clear_all.sh, D dry-runs everything; keys can be passed as arguments for scripting and testing.
+- clear_all.sh skips (and names) an actor that isn't placed instead of failing, so it still clears a partial level; any refused call fails it.
+- Ctrl+C in the rundown stops the running item, not the rundown (a trap handler, so replays still get KeyboardInterrupt).

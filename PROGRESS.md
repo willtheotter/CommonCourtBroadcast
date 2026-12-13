@@ -7,11 +7,11 @@ Resume from the first unchecked item. Each item is committed separately; see DEC
 - [x] 3. ON THIS DAY news for seven dates
 - [x] 4. Classic: Super Bowl LI (Brady): build/verify/sb51/replay_sb51 scripts, docs/SUPER_BOWL_51.md; dry runs and live --jump PASS
 - [x] 5. Classic: Ohtani, 2025 NLCS Game 4: Retrosheet 2025 post-season (released); build/verify/nlcs_g4/replay_nlcs_g4, docs/NLCS_G4.md; dry runs PASS, live --highlights PASS
-- [ ] 6. scripts/clear_all.sh and CLEAR in the rundown
+- [x] 6. scripts/clear_all.sh (tested with a lower third on, DATA DELAYED on, camera mid-push) and scripts/rundown.sh with C = CLEAR (live C 7 C PASS), docs/RUNDOWN.md
 - [ ] 7. Videos: demo_basketball / football / baseball / racing, demo.sh (~8 min)
 - [ ] 8. Final test pass; recordings if possible
 - [ ] 9. README, CHEATSHEET.md, REPORT.md, push
 
 ## Now
 
-Item 6: scripts/clear_all.sh (TakeOut all, DATA DELAYED off, camera to Program, frame check nothing on air) and CLEAR in the rundown.
+Item 7: the videos. Segments in a shared library; demo_basketball/football/baseball/racing.sh and demo.sh (~8 min).
