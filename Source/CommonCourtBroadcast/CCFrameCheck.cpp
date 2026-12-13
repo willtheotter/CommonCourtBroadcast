@@ -29,6 +29,10 @@ namespace CCFrameCheck
 	constexpr int32 Height = 1080;
 	constexpr int32 MinBox = 6;
 	constexpr int32 MinJudgeHeight = 14; // shorter (the spray chart's 1B / HR labels) is too few rows to judge a shape
+	// Smallest letters allowed on air, px at 1920x1080 (the text's size, about its cap-to-descender height):
+	// credits and source lines, and everything else (body text, labels, legends).
+	constexpr float MinCreditPx = 15.f;
+	constexpr float MinBodyPx = 18.f;
 	constexpr float MinContrast = 40.f;  // luminance 0-255 between the darkest and brightest pixel of a box
 	constexpr float MaxInk = 0.72f;      // letters never fill this much of their box; a block does
 	constexpr float MinInk = 0.03f;
@@ -195,9 +199,25 @@ TArray<FString> UCCFrameCheck::CheckProgramText(const FString& ExpectOnAir, cons
 			const int32 W = X1 - X0, H = Y1 - Y0;
 			const FString Head = FString::Printf(TEXT("%s|%s|%d,%d,%d,%d"), *Graphic->GetName(), *Text->GetName(), X0, Y0, W, H);
 			++Strings;
+			// The letters' size on screen: the text's world size, scaled as drawn, through the camera.
+			float SizePx = 0.f;
+			{
+				const FVector Base = Text->GetComponentLocation();
+				const FVector TextUp = Text->GetUpVector() * Text->WorldSize * Text->GetComponentScale().Z;
+				FVector2D A, B;
+				if (Project(Base, A) && Project(Base + TextUp, B))
+				{
+					SizePx = FVector2D::Distance(A, B);
+				}
+			}
+			const FString PartName = Text->GetName();
+			const bool bCredit = PartName.Contains(TEXT("Credit")) || PartName.Contains(TEXT("Source"));
+			const float MinPx = bCredit ? MinCreditPx : MinBodyPx;
+			const FString SizeField = FString::Printf(TEXT("|%.1f|%.0f"), SizePx, MinPx);
 			if (!bInFront || W < 1 || H < MinBox)
 			{
-				Out.Add(Head + TEXT("|||SMALL|"));
+				++Problems;
+				Out.Add(Head + TEXT("|||SMALL|") + SizeField);
 				continue;
 			}
 
@@ -247,20 +267,26 @@ TArray<FString> UCCFrameCheck::CheckProgramText(const FString& ExpectOnAir, cons
 				}
 				Ink = float(InkCount) / (W * H);
 				Switches = float(SwitchCount) / H;
-				// One letter on its own (a ticker letter, a position) crosses a row only a couple of times even when
-				// drawn right, so it is judged on how much of its cell it fills; a string also on its row switches.
-				const bool bOneLetter = Text->Text.ToString().TrimStartAndEnd().Len() == 1;
+				// One or two letters on their own (a ticker letter, a position, a spray chart's "1B") cross a row only a
+				// couple of times even when drawn right, so they are judged on how much of the cell they fill; a
+				// longer string also has to switch along its rows.
+				const bool bOneLetter = Text->Text.ToString().TrimStartAndEnd().Len() <= 2;
 				const bool bBlock = Ink > MaxInk || (!bOneLetter && Switches < MinSwitches && Ink > 0.4f);
 				Verdict = bBlock ? TEXT("SOLID") : Ink < MinInk ? TEXT("MISSING") : TEXT("OK");
 			}
-			if (W < MinBox || H < MinJudgeHeight)
+			if (H < MinJudgeHeight || SizePx < MinPx - 0.5f)
 			{
-				// Too narrow ("1", "I") or too short to judge the shape, but its ink columns still count for overlap.
+				// Too short to read (or to judge the shape): a failure, whatever the pixels show.
 				Verdict = TEXT("SMALL");
 			}
-			Problems += Verdict != TEXT("OK") && Verdict != TEXT("SMALL");
-			Out.Add(FString::Printf(TEXT("%s|%.2f|%.1f|%s|%s"), *Head, Ink, Switches, *Verdict,
-				InkLeft >= 0 ? *FString::Printf(TEXT("%d,%d"), InkLeft, InkRight) : TEXT("")));
+			else if (W < MinBox)
+			{
+				// One thin letter ("1", "I"): tall enough, too narrow to judge the shape; its ink still counts for overlap.
+				Verdict = TEXT("NARROW");
+			}
+			Problems += Verdict != TEXT("OK") && Verdict != TEXT("NARROW");
+			Out.Add(FString::Printf(TEXT("%s|%.2f|%.1f|%s|%s%s"), *Head, Ink, Switches, *Verdict,
+				InkLeft >= 0 ? *FString::Printf(TEXT("%d,%d"), InkLeft, InkRight) : TEXT(""), *SizeField));
 		}
 	}
 	// ---------- Whole frame: what is on air, what renders, where ----------

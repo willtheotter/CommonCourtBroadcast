@@ -125,7 +125,7 @@ public:
 	float LabelTextSize = 24.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ticker|Layout", meta = (ClampMin = "1"))
-	float DelayedTextSize = 11.f;
+	float DelayedTextSize = 18.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ticker|Layout", meta = (ClampMin = "1"))
 	float LeagueTextSize = 18.f;

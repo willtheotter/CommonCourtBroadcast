@@ -213,19 +213,19 @@ public:
 	float KickerTextSize = 18.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Layout", meta = (ClampMin = "1"))
-	float StackTextSize = 20.f;
+	float StackTextSize = 23.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Layout", meta = (ClampMin = "1"))
-	float LegendTextSize = 17.f;
+	float LegendTextSize = 18.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Layout", meta = (ClampMin = "1"))
-	float StatLabelTextSize = 16.f;
+	float StatLabelTextSize = 18.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Layout", meta = (ClampMin = "1"))
 	float StatValueTextSize = 52.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Layout", meta = (ClampMin = "1"))
-	float NoteTextSize = 13.f;
+	float NoteTextSize = 18.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Layout", meta = (ClampMin = "1"))
 	float ReplayTextSize = 26.f;

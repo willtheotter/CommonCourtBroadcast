@@ -105,6 +105,10 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "SprayChart|Components")
 	TArray<TObjectPtr<UTextRenderComponent>> BallLabels;
 
+	/** A dark chip behind each ball label, over the markers, so the letters read wherever they land. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "SprayChart|Components")
+	TArray<TObjectPtr<UStaticMeshComponent>> BallChips;
+
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "SprayChart|Components")
 	TArray<TObjectPtr<UTextRenderComponent>> LegendTexts;
 

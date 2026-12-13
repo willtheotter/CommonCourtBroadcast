@@ -448,14 +448,14 @@ void ACCLeaderTower::ApplyLayout()
 	TitleText->SetWorldSize(26.f);
 	FitTextWidth(TitleText, W - 2.f * Pad - (bTag ? TagW + 10.f : 0.f));
 	PlaceLabel(TitleText, Pad, TitleY, 26.f, EHTA_Left);
-	KickerText->SetWorldSize(15.f);
+	KickerText->SetWorldSize(18.f);
 	FitTextWidth(KickerText, W - 2.f * Pad);
-	PlaceLabel(KickerText, Pad, KickerY, 15.f, EHTA_Left);
+	PlaceLabel(KickerText, Pad, KickerY, 18.f, EHTA_Left);
 
 	PlaceBox(TagPlate, W - Pad - TagW, TitleY - TagH * 0.5f, bTag ? TagW : 0.f, bTag ? TagH : 0.f, LayerMarks);
-	TagText->SetWorldSize(16.f);
-	FitTextWidth(TagText, TagW - 16.f);
-	PlaceLabel(TagText, W - Pad - TagW * 0.5f, TitleY, 16.f, EHTA_Center);
+	TagText->SetWorldSize(18.f);
+	FitTextWidth(TagText, TagW - 12.f);
+	PlaceLabel(TagText, W - Pad - TagW * 0.5f, TitleY, 18.f, EHTA_Center);
 
 	Frames->ClearInstances();
 	Frames->SetVisibility(bShow);
@@ -492,10 +492,11 @@ void ACCLeaderTower::ApplyLayout()
 	}
 	PlaceLabel(EmptyText, Pad, FirstRowY, 18.f, EHTA_Left);
 
-	LeadChangesText->SetWorldSize(15.f);
-	PlaceLabel(LeadChangesText, Pad, FooterY, 15.f, EHTA_Left);
-	PlaceLabel(PageText, W - Pad, FooterY, 15.f, EHTA_Right);
-	CreditText->SetWorldSize(12.f);
+	LeadChangesText->SetWorldSize(18.f);
+	FitTextWidth(LeadChangesText, W - 2.f * Pad - 60.f);
+	PlaceLabel(LeadChangesText, Pad, FooterY, 18.f, EHTA_Left);
+	PlaceLabel(PageText, W - Pad, FooterY, 18.f, EHTA_Right);
+	CreditText->SetWorldSize(15.f);
 	FitTextWidth(CreditText, W - 2.f * Pad);
-	PlaceLabel(CreditText, Pad, CreditY, 12.f, EHTA_Left);
+	PlaceLabel(CreditText, Pad, CreditY, 15.f, EHTA_Left);
 }

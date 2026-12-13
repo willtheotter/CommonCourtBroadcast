@@ -168,7 +168,7 @@ public:
 	float LabelTextSize = 22.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "StatCard|Layout", meta = (ClampMin = "1"))
-	float DelayedTextSize = 16.f;
+	float DelayedTextSize = 18.f;
 
 	/** Letter spacing for the title and row labels (the web uses 2–3 px). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "StatCard|Layout")

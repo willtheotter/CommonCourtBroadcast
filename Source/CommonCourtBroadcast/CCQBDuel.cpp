@@ -334,8 +334,8 @@ void ACCQBDuel::ApplyLayout()
 	HomeNameText->SetWorldSize(28.f);
 	FitTextWidth(HomeNameText, NameRoom);
 	PlaceLabel(HomeNameText, W - Pad, NameY, 28.f, EHTA_Right);
-	PlaceLabel(AwayTeamText, Pad, TeamY, 16.f, EHTA_Left);
-	PlaceLabel(HomeTeamText, W - Pad, TeamY, 16.f, EHTA_Right);
+	PlaceLabel(AwayTeamText, Pad, TeamY, 18.f, EHTA_Left);
+	PlaceLabel(HomeTeamText, W - Pad, TeamY, 18.f, EHTA_Right);
 
 	Underlines->ClearInstances();
 	Underlines->SetVisibility(bShow);
@@ -343,7 +343,7 @@ void ACCQBDuel::ApplyLayout()
 	for (int32 i = 0; i < NumStats; ++i)
 	{
 		const float Y = FirstRowY + RowStep * i;
-		PlaceLabel(LabelTexts[i], W * 0.5f, Y, 16.f, EHTA_Center);
+		PlaceLabel(LabelTexts[i], W * 0.5f, Y, 18.f, EHTA_Center);
 		for (int32 Side = 0; Side < 2; ++Side)
 		{
 			UTextRenderComponent* Value = Side == 0 ? AwayValueTexts[i] : HomeValueTexts[i];
@@ -360,11 +360,11 @@ void ACCQBDuel::ApplyLayout()
 	}
 	UnderlinesVisible = Drawn;
 
-	PlaceLabel(AwayNoteText, AwayCX, NoteY, 16.f, EHTA_Center);
-	PlaceLabel(HomeNoteText, HomeCX, NoteY, 16.f, EHTA_Center);
-	CreditText->SetWorldSize(12.f);
+	PlaceLabel(AwayNoteText, AwayCX, NoteY, 18.f, EHTA_Center);
+	PlaceLabel(HomeNoteText, HomeCX, NoteY, 18.f, EHTA_Center);
+	CreditText->SetWorldSize(15.f);
 	FitTextWidth(CreditText, W - 2.f * Pad);
-	PlaceLabel(CreditText, Pad, CreditY, 12.f, EHTA_Left);
+	PlaceLabel(CreditText, Pad, CreditY, 15.f, EHTA_Left);
 
 	// REPLAY tag above the card's top-right corner: always drawn with the card.
 	const float TagX = W - TagWidth;

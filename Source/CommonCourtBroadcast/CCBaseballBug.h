@@ -168,7 +168,7 @@ public:
 	float TagTextSize = 18.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "BaseballBug|Layout", meta = (ClampMin = "1"))
-	float DelayedTextSize = 14.f;
+	float DelayedTextSize = 18.f;
 
 	/** Inning arrow, px across its base. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "BaseballBug|Layout", meta = (ClampMin = "4"))

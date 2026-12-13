@@ -438,11 +438,11 @@ void ACCPhotoFinish::ApplyLayout()
 	StatText->SetWorldSize(18.f);
 	FitTextWidth(StatText, W - 2.f * Pad);
 	PlaceLabel(StatText, Pad, StatY, 18.f, EHTA_Left);
-	NoteText->SetWorldSize(14.f);
-	PlaceLabel(NoteText, Pad, NoteY, 14.f, EHTA_Left);
-	CreditText->SetWorldSize(13.f);
+	NoteText->SetWorldSize(18.f);
+	PlaceLabel(NoteText, Pad, NoteY, 18.f, EHTA_Left);
+	CreditText->SetWorldSize(15.f);
 	FitTextWidth(CreditText, W - 2.f * Pad);
-	PlaceLabel(CreditText, Pad, CreditY, 13.f, EHTA_Left);
+	PlaceLabel(CreditText, Pad, CreditY, 15.f, EHTA_Left);
 
 	// REPLAY tag above the card's top-right corner, when Tag is set.
 	const bool bTag = !ShownTag.IsEmpty();

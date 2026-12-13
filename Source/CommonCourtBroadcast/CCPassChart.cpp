@@ -476,10 +476,10 @@ void ACCPassChart::ApplyLayout()
 	FitTextWidth(KickerText, W * 0.35f);
 	PlaceLabel(KickerText, W - Pad, HeadY, 18.f, EHTA_Right);
 
-	PlaceLabel(AirYardsText, Pad, ColumnHeadY, 13.f, EHTA_Left);
+	PlaceLabel(AirYardsText, Pad, ColumnHeadY, 18.f, EHTA_Left);
 	for (int32 Dir = 0; Dir < NumDirections; ++Dir)
 	{
-		PlaceLabel(DirectionTexts[Dir], GridX0 + ColW * (Dir + 0.5f), ColumnHeadY, 14.f, EHTA_Center);
+		PlaceLabel(DirectionTexts[Dir], GridX0 + ColW * (Dir + 0.5f), ColumnHeadY, 18.f, EHTA_Center);
 	}
 
 	for (UInstancedStaticMeshComponent* ISM : { CompleteMarks.Get(), IncompleteMarks.Get(), TDMarks.Get(), INTMarks.Get(), Frames.Get() })
@@ -504,7 +504,7 @@ void ACCPassChart::ApplyLayout()
 			const float CX = X + ZW * 0.5f;
 			PlaceBox(ZoneBoxes[Z], X, Y, ZW, ZH, LayerBlocks);
 			PlaceLabel(ZoneCountTexts[Z], CX, Y + 28.f, 30.f, EHTA_Center);
-			PlaceLabel(ZoneYardsTexts[Z], CX, Y + 55.f, 15.f, EHTA_Center);
+			PlaceLabel(ZoneYardsTexts[Z], CX, Y + 56.f, 18.f, EHTA_Center);
 
 			// Counted whether or not the chart is showing, so the read-backs work off air too.
 			int32 N = 0;
@@ -540,10 +540,10 @@ void ACCPassChart::ApplyLayout()
 
 	// Line of scrimmage, between 0-9 and behind.
 	PlaceBox(ScrimmageLine, GridX0, ScrimmageY - 1.5f, W - Pad - GridX0, 3.f, LayerMarks);
-	PlaceLabel(ScrimmageText, Pad, ScrimmageY, 14.f, EHTA_Left);
+	PlaceLabel(ScrimmageText, Pad, ScrimmageY, 18.f, EHTA_Left);
 
 	// Legend: the same shapes as on the field.
-	static const float LegendX[] = { 0.f, 118.f, 262.f, 322.f };
+	static const float LegendX[] = { 0.f, 130.f, 290.f, 360.f };
 	static const TCHAR LegendKind[] = { 'C', 'I', 'T', 'X' };
 	for (int32 i = 0; i < 4; ++i)
 	{
@@ -551,17 +551,17 @@ void ACCPassChart::ApplyLayout()
 		{
 			AddMarker(LegendKind[i], Pad + LegendX[i] + MarkerSize * 0.5f, LegendY);
 		}
-		PlaceLabel(LegendTexts[i], Pad + LegendX[i] + MarkerSize + 8.f, LegendY, 15.f, EHTA_Left);
+		PlaceLabel(LegendTexts[i], Pad + LegendX[i] + MarkerSize + 8.f, LegendY, 18.f, EHTA_Left);
 	}
-	PlaceLabel(NoteText, Pad, NoteY, 14.f, EHTA_Left);
+	PlaceLabel(NoteText, Pad, NoteY, 18.f, EHTA_Left);
 
 	TotalsText->SetWorldSize(24.f);
 	FitTextWidth(TotalsText, W * 0.68f);
 	PlaceLabel(TotalsText, Pad, TotalsY, 24.f, EHTA_Left);
-	PlaceLabel(NoLocationText, W - Pad, TotalsY, 15.f, EHTA_Right);
-	CreditText->SetWorldSize(12.f);
+	PlaceLabel(NoLocationText, W - Pad, TotalsY, 18.f, EHTA_Right);
+	CreditText->SetWorldSize(15.f);
 	FitTextWidth(CreditText, W - 2.f * Pad);
-	PlaceLabel(CreditText, Pad, CreditY, 12.f, EHTA_Left);
+	PlaceLabel(CreditText, Pad, CreditY, 15.f, EHTA_Left);
 
 	// REPLAY tag above the card's top-right corner: always drawn with the card.
 	const float TagX = W - TagWidth;

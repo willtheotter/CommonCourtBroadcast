@@ -147,7 +147,7 @@ public:
 	float TagTextSize = 18.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "FootballBug|Layout", meta = (ClampMin = "1"))
-	float DelayedTextSize = 12.f;
+	float DelayedTextSize = 18.f;
 
 	/** Possession diamond, px across its points. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "FootballBug|Layout", meta = (ClampMin = "2"))

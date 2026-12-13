@@ -747,7 +747,7 @@ void ACCShotChart::ApplyLayout()
 	// Stats: FG and 3PT, a divider, then FT with its note.
 	const float LabelY = LegendY + 32.f;
 	const float ValueY = LabelY + 40.f;
-	const float NoteY = ValueY + 34.f;
+	const float NoteY = ValueY + 38.f;
 	const float DividerX = Pad + 340.f;
 	for (UTextRenderComponent* Text : { FGText.Get(), ThreeText.Get(), FTText.Get() })
 	{

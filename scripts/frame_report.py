@@ -4,7 +4,8 @@ OK / FAIL / INFO, then END. Exits 1 if anything failed.
 
     rc_call "$CHECK" CheckProgramText '{...}' | sed '$d' | python3 -I scripts/frame_report.py
 
-Strings: every judged string must be drawn as letters (OK); SMALL ones aren't judged. Whole frame (the "@" lines):
+Strings: every judged string must be drawn as letters (OK), and every string on air at least 18 px (credit and
+source lines 15 px); SMALL ones (below that, or too short to judge) fail; NARROW ones (one thin letter) aren't judged. Whole frame (the "@" lines):
 an off-air graphic with a visible part, a graphic drawing plates with no text on them, two graphics drawing in the same place, an on-air graphic drawn outside title safe, lit pixels outside every on-air
 graphic, and the on-air set against ExpectOnAir all fail.
 
@@ -46,15 +47,22 @@ def main():
         x, _, w, _ = (int(v) for v in r[2].split(","))
         return x < clip[r[0]][0] or x + w > clip[r[0]][1]
 
-    partial = [r for r in rows if r[5] != "SMALL" and clipped(r)]
-    judged = [r for r in rows if r[5] != "SMALL" and not clipped(r)]
+    # Too small to read: below the minimum size (credits 15 px, everything else 18 px) or too short to judge.
+    # A crawl letter half under the ticker's label block is measured, not judged.
+    small = [r for r in rows if r[5] == "SMALL" and not clipped(r)]
+    for r in small:
+        size = f"{float(r[7]):.0f} px, minimum {r[8]} px" if len(r) > 8 and r[7] else "too small to judge"
+        fail(f"{r[0]}.{r[1]} at {r[2]}: too small to read ({size})")
+    narrow = [r for r in rows if r[5] == "NARROW"]
+    partial = [r for r in rows if r[5] not in ("SMALL", "NARROW") and clipped(r)]
+    judged = [r for r in rows if r[5] not in ("SMALL", "NARROW") and not clipped(r)]
     for r in judged:
         if r[5] != "OK":
             fail(f"{r[0]}.{r[1]} at {r[2]}: {r[5]} (ink {r[3]}, switches {r[4]})")
     good = sum(r[5] == "OK" for r in judged)
     if good == len(judged):
-        print(f"OK {good} of {len(judged)} strings drawn as letters ({len(rows) - len(judged) - len(partial)} too small to judge, "
-              f"{len(partial)} partly hidden at a crawl edge)")
+        print(f"OK {good} of {len(judged)} strings drawn as letters ({len(small)} too small to read, "
+              f"{len(narrow)} single thin letters, {len(partial)} partly hidden at a crawl edge)")
 
     on_air = [f for f in frame if f[0] == "@graphic"]
     print("INFO on air: " + (", ".join(f"{f[1]} ({f[2]})" for f in on_air) or "nothing"))

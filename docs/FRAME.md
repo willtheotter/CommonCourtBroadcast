@@ -171,6 +171,12 @@ After A–D, with the editor restarted:
   two graphics overlap, no lit pixels outside them, and no graphic draws plates with no text on them (an empty
   plate: a bar and a plate but no words, on air or caught mid-transition). It then proves the off-air check fails on a graphic caught
   mid-TakeOut. The frame is saved to `Saved/CCChecks/program.png`.
+- **Minimum text size**: every string on air must be at least **18 px** tall at 1920×1080 (body text, labels,
+  legends, DATA DELAYED), and credit and source lines (parts named `Credit…` / `Source…`) at least **15 px**, measured
+  through the camera as drawn; a string below that, or too short to judge its letters, **fails** the check
+  (`too small to read (12 px, minimum 15 px)`). One or two thin letters (`1`, `1B`) are judged on their ink alone.
+  `scripts/test_textsize.sh` puts every graphic on air with real data from each Classic (and again with DATA DELAYED)
+  and checks each frame.
 - One checkpoint at any time: `scripts/check_frame.sh <name> <expected on air…>` (or `none`), the same whole-frame
   checks on whatever is up, frame saved to `Saved/CCChecks/<name>.png`. `scripts/demo.sh` runs one after each sport
   and stops on a failure. `CheckProgramText` takes two optional inputs, `ExpectOnAir` (comma-separated actor names

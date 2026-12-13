@@ -106,3 +106,11 @@ One line each: the decision, then why.
 - A whole-frame camera push can't keep everything inside title safe: the bug sits on the top margin and the ticker on the bottom one, so any zoom pushes one of them out (the football bug at Everett's TD). Every graphic but the focus now rides with the camera (moved by the camera's own offset, so it stays exactly put on screen, as a broadcast's screen-locked layer would); only the focus grows. Its growth point and amount are chosen so it stays inside title safe and 8 px clear of every other on-air graphic (bug: grows from the 96,54 corner; lower third: from the left margin), less 0.5% for parts drawn in front of the canvas plane. The orbit does the same (the others turn with the camera).
 - GetCanvasRect takes the ride offset off, so slot and overlap checks during a move still use the program rectangles.
 - The frame report now fails any on-air graphic drawn outside title safe (2 px slack). Every push's peak frame is checked in the replays (camera_cue.py) and in test_camera.sh (bug, lower third with bug and ticker, orbit).
+
+## Before recording, 3: minimum text size
+
+- Floors: 18 px for body text, labels, legends and DATA DELAYED captions; 15 px for credit and source lines (the frame check tells them apart by the part's name, Credit… / Source…). Measured as drawn through the camera (world size x scale, projected), so a court label on the tilted 3D court counts at its projected size (the shot chart's stack labels went from 20 to 23 to reach 18 px).
+- A string too short to judge now fails; one or two thin letters ("1", "1B") are judged on ink alone instead of row crossings, which they can't show.
+- Reflow, not cuts: legends spaced wider (pass chart), footers moved up a few px (spray chart, pitch card) so two 15 px credit lines fit; the Retrosheet notice still appears in full on two lines.
+- Spray chart ball labels at 18 px sit on a dark chip so they read over the markers they land on.
+- The graphic tests mostly don't run the frame check, so a new test, test_textsize.sh, shows each Classic's graphics with real data (and DATA DELAYED) and checks every frame: all pass with 0 strings too small (were up to 23).

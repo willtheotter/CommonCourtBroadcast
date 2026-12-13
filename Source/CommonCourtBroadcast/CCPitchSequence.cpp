@@ -22,9 +22,9 @@ namespace CCPitchSequence
 	constexpr float FirstRowY = 150.f;
 	constexpr float RowStep = 30.f;
 	constexpr float ResultY = 404.f;
-	constexpr float LegendY = 438.f;
-	constexpr float Credit1Y = 466.f;
-	constexpr float Credit2Y = 482.f;
+	constexpr float LegendY = 434.f;
+	constexpr float Credit1Y = 461.f;
+	constexpr float Credit2Y = 480.f;
 	constexpr float TagWidth = 180.f;
 
 	constexpr int32 LayerPanel = 0;
@@ -417,9 +417,9 @@ void ACCPitchSequence::ApplyLayout()
 	PitcherText->SetWorldSize(18.f);
 	FitTextWidth(PitcherText, W - 2.f * Pad);
 	PlaceLabel(PitcherText, Pad, PitcherY, 18.f, EHTA_Left);
-	SituationText->SetWorldSize(15.f);
+	SituationText->SetWorldSize(18.f);
 	FitTextWidth(SituationText, W - 2.f * Pad);
-	PlaceLabel(SituationText, Pad, SituationY, 15.f, EHTA_Left);
+	PlaceLabel(SituationText, Pad, SituationY, 18.f, EHTA_Left);
 
 	for (UInstancedStaticMeshComponent* ISM : { BallMarks.Get(), CalledMarks.Get(), SwingingMarks.Get(), FoulMarks.Get(), InPlayMarks.Get(), Frames.Get() })
 	{
@@ -436,12 +436,12 @@ void ACCPitchSequence::ApplyLayout()
 		const int32 Col = i / RowsPerColumn;
 		const float X = Pad + Col * (ColW + 8.f);
 		const float Y = FirstRowY + (i % RowsPerColumn) * RowStep;
-		PlaceLabel(NumberTexts[i], X + 16.f, Y, 15.f, EHTA_Right);
-		PlaceLabel(CodeTexts[i], X + 54.f, Y, 16.f, EHTA_Left);
-		WhatTexts[i]->SetWorldSize(16.f);
+		PlaceLabel(NumberTexts[i], X + 18.f, Y, 18.f, EHTA_Right);
+		PlaceLabel(CodeTexts[i], X + 54.f, Y, 18.f, EHTA_Left);
+		WhatTexts[i]->SetWorldSize(18.f);
 		FitTextWidth(WhatTexts[i], ColW - 130.f);
-		PlaceLabel(WhatTexts[i], X + 74.f, Y, 16.f, EHTA_Left);
-		PlaceLabel(CountTexts[i], X + ColW - 8.f, Y, 17.f, EHTA_Right);
+		PlaceLabel(WhatTexts[i], X + 74.f, Y, 18.f, EHTA_Left);
+		PlaceLabel(CountTexts[i], X + ColW - 8.f, Y, 18.f, EHTA_Right);
 		if (i < Rows)
 		{
 			if (bShow)
@@ -455,8 +455,8 @@ void ACCPitchSequence::ApplyLayout()
 			++Drawn[ShownShapes.IsValidIndex(i) ? ShownShapes[i] : 4];
 		}
 	}
-	PlaceLabel(EmptyText, Pad, FirstRowY, 16.f, EHTA_Left);
-	PlaceLabel(MoreText, W - Pad, FirstRowY + RowsPerColumn * RowStep, 14.f, EHTA_Right);
+	PlaceLabel(EmptyText, Pad, FirstRowY, 18.f, EHTA_Left);
+	PlaceLabel(MoreText, W - Pad, FirstRowY + RowsPerColumn * RowStep, 18.f, EHTA_Right);
 
 	ResultText->SetWorldSize(22.f);
 	FitTextWidth(ResultText, W * 0.66f);
@@ -471,16 +471,16 @@ void ACCPitchSequence::ApplyLayout()
 		{
 			AddMarker(i, Pad + LegendX[i] + 8.f, LegendY);
 		}
-		PlaceLabel(LegendTexts[i], Pad + LegendX[i] + 22.f, LegendY, 14.f, EHTA_Left);
+		PlaceLabel(LegendTexts[i], Pad + LegendX[i] + 22.f, LegendY, 18.f, EHTA_Left);
 	}
 
 	for (UTextRenderComponent* C : { CreditText1.Get(), CreditText2.Get() })
 	{
-		C->SetWorldSize(11.f);
+		C->SetWorldSize(15.f);
 		FitTextWidth(C, W - 2.f * Pad);
 	}
-	PlaceLabel(CreditText1, Pad, Credit1Y, 11.f, EHTA_Left);
-	PlaceLabel(CreditText2, Pad, Credit2Y, 11.f, EHTA_Left);
+	PlaceLabel(CreditText1, Pad, Credit1Y, 15.f, EHTA_Left);
+	PlaceLabel(CreditText2, Pad, Credit2Y, 15.f, EHTA_Left);
 
 	// REPLAY tag above the card's top-right corner: always drawn with the card.
 	const float TagX = W - TagWidth;

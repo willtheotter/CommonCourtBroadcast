@@ -17,11 +17,11 @@ namespace CCSprayChart
 	constexpr float EdgeHeight = 2.f;
 	constexpr float HeadY = 44.f;
 	constexpr float ScaleY = 192.f;
-	constexpr float LegendY = 626.f;
-	constexpr float NoteY = 652.f;
-	constexpr float TotalsY = 684.f;
-	constexpr float Credit1Y = 712.f;
-	constexpr float Credit2Y = 727.f;
+	constexpr float LegendY = 618.f;
+	constexpr float NoteY = 645.f;
+	constexpr float TotalsY = 676.f;
+	constexpr float Credit1Y = 704.f;
+	constexpr float Credit2Y = 723.f;
 	constexpr float TagWidth = 180.f;
 	constexpr int32 ArcSegments = 36;
 	constexpr float LineAngle = 45.f;
@@ -32,7 +32,7 @@ namespace CCSprayChart
 	constexpr int32 LayerMarks = 3;
 	constexpr int32 LayerText = 4;
 
-	enum EMid { MidPanel, MidEdge, MidLines, MidSingle, MidDouble, MidTriple, MidHomeRun, MidOpen, MidFrame, MidReplay, MidCount };
+	enum EMid { MidPanel, MidEdge, MidLines, MidSingle, MidDouble, MidTriple, MidHomeRun, MidOpen, MidFrame, MidReplay, MidChip, MidCount };
 
 	FQuat CylinderFacingViewer()
 	{
@@ -65,6 +65,7 @@ ACCSprayChart::ACCSprayChart()
 	for (int32 i = 0; i < MaxLabels; ++i)
 	{
 		BallLabels.Add(MakeText(*FString::Printf(TEXT("BallLabel%d"), i)));
+		BallChips.Add(MakeBox(*FString::Printf(TEXT("BallChip%d"), i)));
 	}
 	for (int32 i = 0; i < 5; ++i)
 	{
@@ -302,6 +303,7 @@ void ACCSprayChart::ApplyLook()
 	ApplyShapeColor(HomeRunMarks, MIDs[MidHomeRun], P.Accent);
 	ApplyShapeColor(OutMarks, MIDs[MidOpen], P.TextDim);
 	ApplyShapeColor(Frames, MIDs[MidFrame], P.Accent);
+	for (UStaticMeshComponent* C : BallChips) { ApplyShapeColor(C, MIDs[MidChip], P.PanelDeep); }
 	ApplyShapeColor(ReplayPlate, MIDs[MidReplay], P.PanelDeep);
 
 	for (UTextRenderComponent* T : BallLabels) { ApplyTextStyle(T, P.Text); }
@@ -481,7 +483,7 @@ void ACCSprayChart::ApplyLayout()
 		AddSegment(FieldLines, First.X, First.Y, Second.X, Second.Y, 2.f);
 		AddSegment(FieldLines, Second.X, Second.Y, Third.X, Third.Y, 2.f);
 	}
-	PlaceLabel(ScaleText, HomePlate.X, ScaleY, 13.f, EHTA_Center);
+	PlaceLabel(ScaleText, HomePlate.X, ScaleY, 18.f, EHTA_Center);
 
 	// Balls: at their spot; balls sharing a spot are spread round it so each one is seen.
 	int32 Drawn[5] = {};
@@ -535,7 +537,7 @@ void ACCSprayChart::ApplyLayout()
 		}
 	}
 	{
-		constexpr float LabelSize = 11.f;
+		constexpr float LabelSize = 18.f;
 		const float Clear = MarkerSize * 0.5f + 2.f;   // a marker's radius and a little air
 		TArray<FBox2D> Taken;
 		for (const TPair<FVector2D, FString>& Want : Wanted)
@@ -582,13 +584,18 @@ void ACCSprayChart::ApplyLayout()
 				}
 			}
 			Taken.Add(Best);
-			PlaceLabel(L, Best.Min.X, Best.Min.Y + LabelSize * 0.5f, LabelSize, EHTA_Left);
+			// The chip sits over the markers (text layer), the letters one layer in front of it.
+			PlaceBox(BallChips[LabelIndex - 1], Best.Min.X - 3.f, Best.Min.Y - 1.f, LW + 6.f, LabelSize + 2.f, LayerText);
+			PlaceText(L, Best.Min.X, Best.Min.Y + LabelSize * 0.5f, LabelSize, LayerText + 1);
+			L->SetHorizontalAlignment(EHTA_Left);
+			L->SetVisibility(IsShowing() && !L->Text.IsEmpty());
 		}
 	}
 	for (int32 i = LabelIndex; i < MaxLabels; ++i)
 	{
 		BallLabels[i]->SetText(FText::GetEmpty());
 		BallLabels[i]->SetVisibility(false);
+		PlaceBox(BallChips[i], 0.f, 0.f, 0.f, 0.f, CCSprayChart::LayerText);
 	}
 
 	// Legend: the same shapes as on the field.
@@ -600,21 +607,21 @@ void ACCSprayChart::ApplyLayout()
 		{
 			AddMarker(LegendKind[i], Pad + LegendX[i] + MarkerSize * 0.5f, LegendY);
 		}
-		PlaceLabel(LegendTexts[i], Pad + LegendX[i] + MarkerSize + 7.f, LegendY, 15.f, EHTA_Left);
+		PlaceLabel(LegendTexts[i], Pad + LegendX[i] + MarkerSize + 7.f, LegendY, 18.f, EHTA_Left);
 	}
-	PlaceLabel(NoteText, Pad, NoteY, 14.f, EHTA_Left);
+	PlaceLabel(NoteText, Pad, NoteY, 18.f, EHTA_Left);
 
 	TotalsText->SetWorldSize(22.f);
 	FitTextWidth(TotalsText, W * 0.68f);
 	PlaceLabel(TotalsText, Pad, TotalsY, 22.f, EHTA_Left);
-	PlaceLabel(NoLocationText, W - Pad, TotalsY, 15.f, EHTA_Right);
+	PlaceLabel(NoLocationText, W - Pad, TotalsY, 18.f, EHTA_Right);
 	for (UTextRenderComponent* C : { CreditText1.Get(), CreditText2.Get() })
 	{
-		C->SetWorldSize(12.f);
+		C->SetWorldSize(15.f);
 		FitTextWidth(C, W - 2.f * Pad);
 	}
-	PlaceLabel(CreditText1, Pad, Credit1Y, 12.f, EHTA_Left);
-	PlaceLabel(CreditText2, Pad, Credit2Y, 12.f, EHTA_Left);
+	PlaceLabel(CreditText1, Pad, Credit1Y, 15.f, EHTA_Left);
+	PlaceLabel(CreditText2, Pad, Credit2Y, 15.f, EHTA_Left);
 
 	// REPLAY tag above the card's top-right corner: always drawn with the card.
 	const float TagX = W - TagWidth;
