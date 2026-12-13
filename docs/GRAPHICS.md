@@ -128,8 +128,8 @@ returns measurements; it takes no paths or text from the caller.
 ## Left panel
 
 One graphic for each Classic's running story (CC Left Panel, `UpdateLeftPanel(Kicker, Title, Rows, Latest, Tag,
-Credit)`): up to 8 rows of `label|value|note|bar`; a row with no value yet is drawn dim with "—" (filling in as it
-happens); the newest row gets an accent bar; the data's credit is drawn in full on up to four 15 px lines (the
+Credit)`): up to 8 rows of `label|value|note|bar`; a row with no value yet shows only its label, dim (filling in as it
+happens; the read-back gives "—"); the newest row gets an accent bar; the data's credit is drawn in full on up to four 15 px lines (the
 Retrosheet notice takes four, which leaves room for 7 rows). Refused: empty title or credit, no rows or more than
 fit, a row without a label, a bar outside 0-1, Latest out of range, a credit that would need cutting. The replays
 update it as the game goes (scripts/left_panel.py builds each state from the data file; `check` verifies the finals).

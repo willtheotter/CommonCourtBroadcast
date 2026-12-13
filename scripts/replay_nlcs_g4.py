@@ -238,15 +238,17 @@ def main():
         nonlocal lt_off_at
         while True:
             now = time.monotonic()
-            if lt_off_at and now >= lt_off_at:
+            if lt_off_at and now >= lt_off_at and not camera_cue.peak_pending():
                 call(lt_o, "TakeOut", {})
                 lt_off_at = None
             if now >= due:
                 return
-            time.sleep(min(due - now, (lt_off_at - now) if lt_off_at else 0.25, 0.25))
+            time.sleep(min(due - now, max(0.05, lt_off_at - now) if lt_off_at else 0.25, 0.25))
 
     lower(n.opener_lower(t))
-    wait_until(lt_off_at)
+    while lt_off_at:   # a held lower third stays on until its peak check ends
+        wait_until(lt_off_at)
+        time.sleep(0.05)
     t0, g0, held = time.monotonic(), ms[0][0], 0.0
     try:
         for gs, hold, st, want_card, what, key in ms:
@@ -272,7 +274,9 @@ def main():
             if "lt" in st and lt_off_at:
                 # The one on air keeps its full time; the replay waits with it.
                 before = time.monotonic()
-                wait_until(lt_off_at)
+                while lt_off_at:   # a held lower third stays on until its peak check ends
+                    wait_until(lt_off_at)
+                    time.sleep(0.05)
                 held += time.monotonic() - before
             if "lt" in st:
                 extra = args.hold if key in ("hr", "k10", "exit") else 0.0
@@ -294,7 +298,9 @@ def main():
         return
 
     if lt_off_at:
-        wait_until(lt_off_at)
+        while lt_off_at:   # a held lower third stays on until its peak check ends
+            wait_until(lt_off_at)
+            time.sleep(0.05)
     if card_on:
         call(pc_o if card_on == "pitch" else sp_o, "TakeOut", {})
     got.update(sp_counts=read(sp_o, "ShownCounts"), sp_latest=read(sp_o, "ShownLatestBall"))
@@ -303,7 +309,9 @@ def main():
     for lt, key in end_lts:
         got[f"{key}_lt"] = lower(lt)
         print(f"    lower third: {got[key + '_lt'][0]} / {got[key + '_lt'][1]}", flush=True)
-        wait_until(lt_off_at)
+        while lt_off_at:   # a held lower third stays on until its peak check ends
+            wait_until(lt_off_at)
+            time.sleep(0.05)
     got.update(home_runs=read(bug_o, "ShownHomeRuns"), away_runs=read(bug_o, "ShownAwayRuns"),
                inning_line=read(bug_o, "ShownInningLine"), card_rows=json.loads(read(card_o, "ShownStats")))
     print("Ground truth, read back from the graphics:")

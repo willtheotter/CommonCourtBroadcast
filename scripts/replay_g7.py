@@ -191,12 +191,12 @@ def main():
         nonlocal lt_off_at
         while True:
             now = time.monotonic()
-            if lt_off_at and now >= lt_off_at:
+            if lt_off_at and now >= lt_off_at and not camera_cue.peak_pending():
                 call(lt_o, "TakeOut", {})
                 lt_off_at = None
             if now >= due:
                 return
-            time.sleep(min(due - now, (lt_off_at - now) if lt_off_at else due - now, 0.25))
+            time.sleep(min(due - now, max(0.05, lt_off_at - now) if lt_off_at else due - now, 0.25))
 
     try:
         for (clock, name, b, lt, c), (at, on) in zip(ms, when):
@@ -222,7 +222,9 @@ def main():
             got["bug_at"][name] = (read(bug_o, "AwayScoreValue"), read(bug_o, "HomeScoreValue"), read(bug_o, "ClockValue")) if bug_in else None
             print(f"  {time.monotonic() - t0:5.1f}s  {name}", flush=True)
         if lt_off_at:
-            wait_until(lt_off_at)
+            while lt_off_at:   # a held lower third stays on until its peak check ends
+                wait_until(lt_off_at)
+                time.sleep(0.05)
     except KeyboardInterrupt:
         print("\nStopped; the graphics keep what they show.")
         return

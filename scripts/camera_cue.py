@@ -25,6 +25,8 @@ LEVEL_PREFIX = os.environ.get("LEVEL_PREFIX", "/Game/Main.Main:PersistentLevel")
 _rig = None
 _missing = False
 _peaks = 0
+_checking = 0          # peak checks still running
+_lock = threading.Lock()
 HERE = os.path.dirname(os.path.abspath(__file__))
 FAILED = os.path.join(HERE, "..", "Saved", "CCChecks", "peak-failed.txt")
 
@@ -77,7 +79,22 @@ def _read(prop):
     return json.loads(body).get(prop) if code == 200 else None
 
 
+def peak_pending():
+    """True while a push-in's peak check is still running: the replays keep its lower third on air until it ends,
+    so the peak frame never catches the focus on its way out."""
+    return _checking > 0
+
+
 def _peak_check(name, wait):
+    global _checking
+    try:
+        _check_peak(name, wait)
+    finally:
+        with _lock:
+            _checking -= 1
+
+
+def _check_peak(name, wait):
     time.sleep(wait)
     r = subprocess.run(["bash", os.path.join(HERE, "check_frame.sh"), name, "any"], capture_output=True, text=True,
                        env=dict(os.environ, CC_ANY_FRAME="1"))
@@ -92,7 +109,7 @@ def _peak_check(name, wait):
 
 
 def push(focus=""):
-    global _peaks
+    global _peaks, _checking
     took = move("PushIn", focus.rsplit(".", 1)[-1] if focus else "")
     if took:
         scale, anchor = _read("PushScale"), _read("PushAnchor")
@@ -102,6 +119,8 @@ def push(focus=""):
             _peaks += 1
             wait = float(_read("PushSeconds") or 4) + 0.5
             name = f"peak-{os.getpid()}-{_peaks}"
+            with _lock:
+                _checking += 1
             # Not a daemon: the replay waits for its last peak check before it exits.
             threading.Thread(target=_peak_check, args=(name, wait)).start()
     return took

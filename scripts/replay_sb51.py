@@ -231,11 +231,12 @@ def main():
     def drain():
         """Shows queued lower thirds one after another, each for its time; returns the real seconds spent."""
         spent = 0.0
-        while queue or time.monotonic() < lt_until:
+        while queue or time.monotonic() < lt_until or camera_cue.peak_pending():
             now = time.monotonic()
-            if now < lt_until:
-                time.sleep(min(0.25, lt_until - now))
-                spent += min(0.25, lt_until - now)
+            if now < lt_until or camera_cue.peak_pending():
+                step = min(0.25, max(0.05, lt_until - now))
+                time.sleep(step)
+                spent += step
                 continue
             lt, key = queue.pop(0)
             show_lower(lt, key, args.hold if key in ("deficit", "tie", "ot") else 0.0)
@@ -266,7 +267,7 @@ def main():
             if lts:
                 queue.extend(lts)
                 paused += drain()
-            elif time.monotonic() >= lt_until and lt_until:
+            elif time.monotonic() >= lt_until and lt_until and not camera_cue.peak_pending():
                 call(lt_o, "TakeOut", {})
                 lt_until = 0.0
     except KeyboardInterrupt:

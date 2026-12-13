@@ -297,13 +297,13 @@ def main():
             due = t0 + (g - g0) / args.speed + held
             while True:
                 now = time.monotonic()
-                if lt_off_at and now >= lt_off_at:
+                if lt_off_at and now >= lt_off_at and not camera_cue.peak_pending():
                     call(lt_o, "TakeOut", {})
                     lt_off_at = None
                 wait = due - now
                 if wait <= 0:
                     break
-                time.sleep(min(wait, (lt_off_at - now) if lt_off_at else wait, 0.25))
+                time.sleep(min(wait, max(0.05, lt_off_at - now) if lt_off_at else wait, 0.25))
             p = t["plays"][i]
             if p["qtr"] != last_quarter and start == 0:
                 qscores["KC"].append(int(read(bug_o, "ShownAwayScore"))); qscores["LA"].append(int(read(bug_o, "ShownHomeScore")))
@@ -347,6 +347,8 @@ def main():
     call(duel_o, "TakeIn", {})
     if lt_off_at:
         time.sleep(max(0.0, lt_off_at - time.monotonic()))
+        while camera_cue.peak_pending():
+            time.sleep(0.1)
         call(lt_o, "TakeOut", {})
     if start == 0:
         qscores["KC"].append(int(read(bug_o, "ShownAwayScore"))); qscores["LA"].append(int(read(bug_o, "ShownHomeScore")))

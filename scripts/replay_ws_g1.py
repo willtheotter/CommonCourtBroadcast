@@ -331,13 +331,13 @@ def main():
             held += hold
             while True:
                 now = time.monotonic()
-                if lt_off_at and now >= lt_off_at:
+                if lt_off_at and now >= lt_off_at and not camera_cue.peak_pending():
                     call(lt_o, "TakeOut", {})
                     lt_off_at = None
                 wait = due - now
                 if wait <= 0:
                     break
-                time.sleep(min(wait, (lt_off_at - now) if lt_off_at else wait, 0.25))
+                time.sleep(min(wait, max(0.05, lt_off_at - now) if lt_off_at else wait, 0.25))
             if "pitch" in st:
                 call(pc_o, "UpdatePitchSequence", st["pitch"])
             if "spray" in st:
@@ -379,6 +379,8 @@ def main():
 
     if lt_off_at:
         time.sleep(max(0.0, lt_off_at - time.monotonic()))
+        while camera_cue.peak_pending():
+            time.sleep(0.1)
         call(lt_o, "TakeOut", {})
     if full:
         innings["away"].append(int(read(bug_o, "ShownAwayRuns")) - sum(innings["away"]))

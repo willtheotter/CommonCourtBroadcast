@@ -259,7 +259,8 @@ void ACCLeftPanel::RefreshContent()
 	{
 		const bool bRow = Rows.IsValidIndex(i);
 		LabelTexts[i]->SetText(FText::FromString(bRow ? Rows[i].Label : FString()));
-		ValueTexts[i]->SetText(FText::FromString(bRow ? (Rows[i].Value.IsEmpty() ? FString(CCLeftPanel::NotYet) : Rows[i].Value) : FString()));
+		// A row that hasn't happened yet shows only its dim label: no value text (the read-back says "—").
+		ValueTexts[i]->SetText(FText::FromString(bRow ? Rows[i].Value : FString()));
 		NoteTexts[i]->SetText(FText::FromString(bRow ? Rows[i].Note : FString()));
 	}
 	TArray<FString> Lines;
