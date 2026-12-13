@@ -24,6 +24,11 @@ class UTextRenderComponent;
  *   □ BALL  ■ CALLED STRIKE  ◆ SWINGING  ✕ FOUL  ● IN PLAY     legend: the same shapes
  *   The information used here was obtained free of charge ... (Retrosheet's notice, in full)
  *
+ * Count tracker (right of the rows, while they fit one column: every at-bat in the data does): an empty strike-zone
+ * outline, ball / strike / out lights (filled = on) for the count after the latest pitch and the outs when the at-bat
+ * began, the latest pitch's result, and "Pitch locations not in the data." No dot or mark is ever drawn in the zone:
+ * Retrosheet records what each pitch was, not where it crossed the plate.
+ *
  * Shapes, not only colours: open square = ball (B, and I, P, V), filled square = called strike (C, and A, K),
  * diamond = swinging strike (S, and M, Q), cross = foul (F, and R, L, T, O), accent disc = in play or hit by pitch
  * (X, Y, H, and U). The letter beside it is the pitch's code. Pitch speed, type and location are never shown:
@@ -47,13 +52,16 @@ public:
 	 *  - Pitches: the at-bat's pitch codes in order, one per entry (Retrosheet's letters: B C S F X ...).
 	 *  - Count: "balls-strikes" after the last pitch; the card works the count out itself and refuses a mismatch.
 	 *  - Result: what the at-bat ended in ("HOME RUN · 4 RUNS SCORE"), or "" while it goes on.
+	 *  - Outs: outs when the at-bat began, 0-2 (the tracker's out lights).
 	 *  - Credit: the data's notice (required).
 	 * Refused (logged, nothing changes) if a name or Credit is empty, a code is unknown, a pitch comes after the
-	 * at-bat was over (ball four, strike three, in play, hit by pitch), or Count doesn't match the pitches.
+	 * at-bat was over (ball four, strike three, in play, hit by pitch), Count doesn't match the pitches, or Outs isn't
+	 * 0-2.
 	 */
 	UFUNCTION(BlueprintCallable, CallInEditor, Category = "PitchSequence")
 	void UpdatePitchSequence(const FString& Batter, const FString& BatterTeam, const FString& Pitcher, const FString& PitcherTeam,
-		const FString& Situation, const TArray<FString>& Pitches, const FString& Count, const FString& Result, const FString& Credit);
+		const FString& Situation, const TArray<FString>& Pitches, const FString& Count, const FString& Result, const FString& Credit,
+		int32 Outs);
 
 	// ---------- Components ----------
 
@@ -135,6 +143,25 @@ public:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "PitchSequence|Components")
 	TObjectPtr<UTextRenderComponent> ReplayText;
+
+	/** Count tracker: the zone outline (never anything inside it), lights on and off, B/S/O labels, last pitch, note. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "PitchSequence|Components")
+	TObjectPtr<UInstancedStaticMeshComponent> ZoneLines;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "PitchSequence|Components")
+	TObjectPtr<UInstancedStaticMeshComponent> LightsOn;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "PitchSequence|Components")
+	TObjectPtr<UInstancedStaticMeshComponent> LightsOff;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "PitchSequence|Components")
+	TArray<TObjectPtr<UTextRenderComponent>> LightLabels;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "PitchSequence|Components")
+	TObjectPtr<UTextRenderComponent> LastPitchText;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "PitchSequence|Components")
+	TObjectPtr<UTextRenderComponent> LocationSourceNote;
 
 	// ---------- Layout (px) ----------
 
@@ -226,6 +253,17 @@ public:
 	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "PitchSequence|On Screen")
 	int32 MarkersInPlay = 0;
 
+	/** The tracker as drawn: "B2 S1 O2|CALLED STRIKE" (lights on per row, last pitch); "" when it isn't drawn. */
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "PitchSequence|On Screen")
+	FString ShownTracker;
+
+	/** Marks drawn inside the strike zone: always 0 (the data has no locations). */
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "PitchSequence|On Screen")
+	int32 ZoneMarks = 0;
+
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "PitchSequence|On Screen")
+	int32 ShownOuts = 0;
+
 	/** Pitches past MaxRows: counted in the count, listed as "+n MORE", no row. */
 	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "PitchSequence|On Screen")
 	int32 RowsNotDrawn = 0;
@@ -255,6 +293,9 @@ private:
 	void AddFrame(float X, float Y, float W, float H, float Width) const;
 	void AddMarker(int32 Shape, float CX, float CY) const;
 	FString TrimNamed(const FString& In, int32 MaxLen, const TCHAR* Field, bool bAtWord) const;
+
+	int32 LatestOuts = 0;
+	void PlaceTracker(bool bShow);
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UMaterialInstanceDynamic>> MIDs;

@@ -32,7 +32,19 @@ namespace CCPitchSequence
 	constexpr int32 LayerMarks = 2;
 	constexpr int32 LayerText = 3;
 
-	enum EMid { MidPanel, MidEdge, MidDivider, MidBall, MidCalled, MidSwinging, MidFoul, MidInPlay, MidFrame, MidReplay, MidCount };
+	// Count tracker, in the right column.
+	constexpr float ZoneX = 352.f;
+	constexpr float ZoneY = 146.f;
+	constexpr float ZoneW = 104.f;
+	constexpr float ZoneH = 132.f;
+	constexpr float LightsX = 490.f;     // the B / S / O labels; lights to their right
+	constexpr float LightStep = 32.f;
+	constexpr float LightSize = 20.f;
+	constexpr float LastPitchY = 330.f;
+	constexpr float NoteY = 358.f;
+
+	enum EMid { MidPanel, MidEdge, MidDivider, MidBall, MidCalled, MidSwinging, MidFoul, MidInPlay, MidFrame, MidReplay,
+		MidZone, MidLightOn, MidLightOff, MidCount };
 
 	FQuat CylinderFacingViewer()
 	{
@@ -101,6 +113,16 @@ ACCPitchSequence::ACCPitchSequence()
 	CreditText1 = MakeText(TEXT("Credit1"));
 	CreditText2 = MakeText(TEXT("Credit2"));
 	ReplayText = MakeText(TEXT("Replay"));
+	ZoneLines = MakeISM(TEXT("ZoneLines"), CubeFinder.Object);
+	LightsOn = MakeISM(TEXT("LightsOn"), CylinderFinder.Object);
+	LightsOff = MakeISM(TEXT("LightsOff"), CylinderFinder.Object);
+	for (const TCHAR* L : { TEXT("LightLabelB"), TEXT("LightLabelS"), TEXT("LightLabelO") })
+	{
+		LightLabels.Add(MakeText(L));
+	}
+	LastPitchText = MakeText(TEXT("LastPitch"));
+	// "Source" in the name: a note about the data, drawn at credit size (15 px).
+	LocationSourceNote = MakeText(TEXT("LocationSourceNote"));
 }
 
 UInstancedStaticMeshComponent* ACCPitchSequence::MakeISM(const TCHAR* Name, UStaticMesh* Mesh)
@@ -134,7 +156,8 @@ FString ACCPitchSequence::TrimNamed(const FString& In, int32 MaxLen, const TCHAR
 }
 
 void ACCPitchSequence::UpdatePitchSequence(const FString& Batter, const FString& BatterTeam, const FString& Pitcher, const FString& PitcherTeam,
-	const FString& Situation, const TArray<FString>& Pitches, const FString& Count, const FString& Result, const FString& Credit)
+	const FString& Situation, const TArray<FString>& Pitches, const FString& Count, const FString& Result, const FString& Credit,
+	int32 Outs)
 {
 	auto Refuse = [](const FString& Why)
 	{
@@ -183,6 +206,11 @@ void ACCPitchSequence::UpdatePitchSequence(const FString& Batter, const FString&
 		bOver |= Balls >= 4 || Strikes >= 3;
 		Rows.Add(FString::Printf(TEXT("%d|%s|%s|%d-%d"), i + 1, *Code, Kind->What, Balls, Strikes));
 	}
+	if (Outs < 0 || Outs > 2)
+	{
+		Refuse(FString::Printf(TEXT("Outs %d isn't 0-2 (outs when the at-bat began)"), Outs));
+		return;
+	}
 	const FString Worked = FString::Printf(TEXT("%d-%d"), Balls, Strikes);
 	if (Count.TrimStartAndEnd() != Worked)
 	{
@@ -198,6 +226,7 @@ void ACCPitchSequence::UpdatePitchSequence(const FString& Batter, const FString&
 	ResultValue = TrimNamed(Result.TrimStartAndEnd(), MaxResultLength, TEXT("Result"), false);
 	LatestCredit = TrimNamed(Line, MaxCreditLength, TEXT("Credit"), false);
 	LatestCount = Worked;
+	LatestOuts = Outs;
 	LatestRows = MoveTemp(Rows);
 	PitchesValue = LatestRows.Num();
 
@@ -220,6 +249,7 @@ void ACCPitchSequence::CommitLatestToShown()
 	ShownSituation = LatestSituation;
 	ShownPitches = LatestRows;
 	ShownCount = LatestCount;
+	ShownOuts = LatestOuts;
 	ShownResult = ResultValue;
 	ShownCredit = LatestCredit;
 	ShownShapes.Reset();
@@ -251,6 +281,13 @@ void ACCPitchSequence::ApplyLook()
 	ApplyShapeColor(InPlayMarks, MIDs[MidInPlay], Pal.Accent);
 	ApplyShapeColor(Frames, MIDs[MidFrame], Pal.Accent);
 	ApplyShapeColor(ReplayPlate, MIDs[MidReplay], Pal.PanelDeep);
+	ApplyShapeColor(ZoneLines, MIDs[MidZone], Pal.TextDim);
+	ApplyShapeColor(LightsOn, MIDs[MidLightOn], Pal.Text);
+	ApplyShapeColor(LightsOff, MIDs[MidLightOff], Pal.Edge);
+	for (UTextRenderComponent* T : LightLabels) { ApplyTextStyle(T, Pal.TextDim); }
+	ApplyTextStyle(LastPitchText, Pal.Text);
+	ApplyTextStyle(LocationSourceNote, Pal.TextDim);
+	LastPitchText->SetHorizSpacingAdjust(1.f);
 
 	for (UTextRenderComponent* T : NumberTexts) { ApplyTextStyle(T, Pal.TextDim); }
 	for (UTextRenderComponent* T : CodeTexts) { ApplyTextStyle(T, Pal.Text); }
@@ -328,6 +365,18 @@ void ACCPitchSequence::RefreshContent()
 	CreditText1->SetText(FText::FromString(L1));
 	CreditText2->SetText(FText::FromString(L2));
 	ReplayText->SetText(FText::FromString(ReplayTagText));
+	const bool bTracker = bHasShown && ShownPitches.Num() <= RowsPerColumn;
+	static const TCHAR* LightNames[] = { TEXT("B"), TEXT("S"), TEXT("O") };
+	for (int32 i = 0; i < 3; ++i) { LightLabels[i]->SetText(FText::FromString(bTracker ? LightNames[i] : TEXT(""))); }
+	FString LastWhat;
+	if (ShownPitches.Num() > 0)
+	{
+		TArray<FString> Parts;
+		ShownPitches.Last().ParseIntoArray(Parts, TEXT("|"), false);
+		LastWhat = Parts.Num() == 4 ? Parts[2] : FString();
+	}
+	LastPitchText->SetText(FText::FromString(bTracker ? (LastWhat.IsEmpty() ? FString(TEXT("FIRST PITCH TO COME")) : TEXT("LAST: ") + LastWhat) : FString()));
+	LocationSourceNote->SetText(FText::FromString(bTracker ? TEXT("Pitch locations not in the data.") : TEXT("")));
 	ApplyLook();
 	ApplyLayout();
 }
@@ -421,7 +470,8 @@ void ACCPitchSequence::ApplyLayout()
 	FitTextWidth(SituationText, W - 2.f * Pad);
 	PlaceLabel(SituationText, Pad, SituationY, 18.f, EHTA_Left);
 
-	for (UInstancedStaticMeshComponent* ISM : { BallMarks.Get(), CalledMarks.Get(), SwingingMarks.Get(), FoulMarks.Get(), InPlayMarks.Get(), Frames.Get() })
+	for (UInstancedStaticMeshComponent* ISM : { BallMarks.Get(), CalledMarks.Get(), SwingingMarks.Get(), FoulMarks.Get(), InPlayMarks.Get(), Frames.Get(),
+		ZoneLines.Get(), LightsOn.Get(), LightsOff.Get() })
 	{
 		ISM->ClearInstances();
 		ISM->SetVisibility(bShow);
@@ -455,6 +505,7 @@ void ACCPitchSequence::ApplyLayout()
 			++Drawn[ShownShapes.IsValidIndex(i) ? ShownShapes[i] : 4];
 		}
 	}
+	PlaceTracker(bShow);
 	PlaceLabel(EmptyText, Pad, FirstRowY, 18.f, EHTA_Left);
 	PlaceLabel(MoreText, W - Pad, FirstRowY + RowsPerColumn * RowStep, 18.f, EHTA_Right);
 
@@ -499,4 +550,68 @@ void ACCPitchSequence::ApplyLayout()
 	MarkersSwinging = Drawn[2];
 	MarkersFoul = Drawn[3];
 	MarkersInPlay = Drawn[4];
+}
+
+void ACCPitchSequence::PlaceTracker(bool bShow)
+{
+	using namespace CCPitchSequence;
+	const bool bTracker = bHasShown && ShownPitches.Num() <= RowsPerColumn;
+	ZoneMarks = 0;   // nothing is ever drawn inside the zone
+	if (!bTracker)
+	{
+		ShownTracker.Reset();
+		for (UTextRenderComponent* T : LightLabels) { PlaceLabel(T, LightsX, ZoneY, 18.f, EHTA_Left); }
+		PlaceLabel(LastPitchText, ZoneX, LastPitchY, 18.f, EHTA_Left);
+		PlaceLabel(LocationSourceNote, ZoneX, NoteY, 15.f, EHTA_Left);
+		return;
+	}
+	int32 Balls = 0, Strikes = 0;
+	{
+		FString BS, SS;
+		if (ShownCount.Split(TEXT("-"), &BS, &SS))
+		{
+			Balls = FMath::Clamp(FCString::Atoi(*BS), 0, 3);   // ball four and strike three end the at-bat: the result says so
+			Strikes = FMath::Clamp(FCString::Atoi(*SS), 0, 2);
+		}
+	}
+	const int32 On[3] = { Balls, Strikes, ShownOuts };
+	const int32 Of[3] = { 3, 2, 2 };
+	if (bShow)
+	{
+		// The zone: an outline only, and a plate under it.
+		const float L = ZoneX, R = ZoneX + ZoneW, T = ZoneY, B = ZoneY + ZoneH, Wd = 2.f;
+		AddSegment(ZoneLines, L, T, R, T, Wd);
+		AddSegment(ZoneLines, R, T, R, B, Wd);
+		AddSegment(ZoneLines, R, B, L, B, Wd);
+		AddSegment(ZoneLines, L, B, L, T, Wd);
+		const float PlateY = B + 14.f, PL = L + ZoneW * 0.2f, PR = R - ZoneW * 0.2f, PM = (L + R) * 0.5f;
+		AddSegment(ZoneLines, PL, PlateY, PR, PlateY, Wd);
+		AddSegment(ZoneLines, PR, PlateY, PR, PlateY + 6.f, Wd);
+		AddSegment(ZoneLines, PL, PlateY, PL, PlateY + 6.f, Wd);
+		AddSegment(ZoneLines, PR, PlateY + 6.f, PM, PlateY + 14.f, Wd);
+		AddSegment(ZoneLines, PL, PlateY + 6.f, PM, PlateY + 14.f, Wd);
+		for (int32 Row = 0; Row < 3; ++Row)
+		{
+			const float Y = ZoneY + 20.f + Row * LightStep;
+			for (int32 k = 0; k < Of[Row]; ++k)
+			{
+				UInstancedStaticMeshComponent* ISM = k < On[Row] ? LightsOn.Get() : LightsOff.Get();
+				ISM->AddInstance(FTransform(CylinderFacingViewer(), ToLocal(LightsX + 34.f + k * 28.f, Y, LayerMarks),
+					FVector(LightSize, LightSize, 0.5f) / CubeSize));
+			}
+		}
+	}
+	for (int32 Row = 0; Row < 3; ++Row)
+	{
+		PlaceLabel(LightLabels[Row], LightsX, ZoneY + 20.f + Row * LightStep, 18.f, EHTA_Left);
+	}
+	LastPitchText->SetWorldSize(18.f);
+	FitTextWidth(LastPitchText, CardWidth - Pad - ZoneX);
+	PlaceLabel(LastPitchText, ZoneX, LastPitchY, 18.f, EHTA_Left);
+	LocationSourceNote->SetWorldSize(15.f);
+	FitTextWidth(LocationSourceNote, CardWidth - Pad - ZoneX);
+	PlaceLabel(LocationSourceNote, ZoneX, NoteY, 15.f, EHTA_Left);
+	FString Last = LastPitchText->Text.ToString();
+	Last.RemoveFromStart(TEXT("LAST: "));
+	ShownTracker = FString::Printf(TEXT("B%d S%d O%d|%s"), Balls, Strikes, ShownOuts, *Last);
 }

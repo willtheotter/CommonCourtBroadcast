@@ -181,3 +181,11 @@ One line each: the decision, then why.
 - The demos turn backgrounds on (each title slate puts up its Classic's photo; CLEAR fades to black). BACKGROUND=0 runs them on plain black for overlays and keying, and leaves the photo credits off the slates.
 - Found on the way: PlaceBox hid a zero-size plate but not its depth edge, so a plate hidden by size could leave its edge drawn. It now hides the edge too.
 - Allowlist: SetBackground and ClearBackground on CCCameraRig.
+
+## Before recording, 11: count tracker on the pitch card
+
+- No pitch dots: Retrosheet has no pitch locations and Statcast's terms don't allow MLB's data. The pitch card gains a count tracker in its right column instead: a strike-zone outline (with a plate under it) that is never filled, ball / strike / out lights (filled white = on, dim = off; three ball lights, two strike, two out, as on a ballpark board), "LAST: <what the latest pitch was>", and "Pitch locations not in the data." at credit size under it. The read-back ZoneMarks is always 0, and the test checks it.
+- Not a location chart: the zone holds nothing at all, the lights sit beside it and the note says why. With nothing inside, it reads as a count board; kept.
+- The lights show the count after the latest pitch. Ball four and strike three end the at-bat, so the lights stop at three balls and two strikes and the result line says WALK or STRIKEOUT. Outs are the outs when the at-bat began (the same as the situation line), never a third out: the result says what the at-bat did. They come from the data (outs_before of the plate appearance's first event) through a new Outs parameter (0-2; anything else is refused).
+- Room: the tracker uses the right column, which only rows 9-16 of a very long at-bat would need. No at-bat in either Classic has more than 8 pitches; if one did, the rows would take the column and the tracker would step aside (tested with a made-up 18-pitch at-bat).
+- No new remote function: Outs is a new parameter of UpdatePitchSequence, already allowlisted.

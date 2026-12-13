@@ -207,6 +207,8 @@ def pitch_state(t, i, pitches=None):
         "Situation": situation_text(t, t["plays"][pa_events(t, i)[0]]), "Pitches": codes, "Count": count_of(codes),
         "Result": result_text(p) if whole and p["pa_end"] else "",
         "Credit": t["source"]["credit"],
+        # Outs when the plate appearance began (the count tracker's out lights; the result says what happened).
+        "Outs": t["plays"][pa_events(t, i)[0]]["outs_before"],
     }
 
 

@@ -53,6 +53,8 @@ expect "$OBJ" ShownCount 2-2
 expect "$OBJ" ShownResult ""
 expect "$OBJ" ShownCredit "$CREDIT"
 markers 2 1 1 0 0
+expect "$OBJ" ShownTracker "B2 S2 O0|BALL"   # count tracker: lights for 2-2, no outs, the latest pitch
+expect "$OBJ" ZoneMarks 0                    # never a mark inside the zone: no pitch locations in the data
 sleep "$DELAY"
 
 step "2/10 The whole at-bat: 8 pitches, two fouls with two strikes keep it 2-2, then 3-2 and a single"
@@ -61,6 +63,7 @@ expect "$OBJ" ShownPitches '["1|C|CALLED STRIKE|0-1", "2|S|SWINGING STRIKE|0-2",
 expect "$OBJ" ShownCount 3-2
 expect "$OBJ" ShownResult "SINGLE TO CF"
 markers 3 1 1 2 1
+expect "$OBJ" ShownTracker "B3 S2 O0|IN PLAY"
 sleep "$DELAY"
 
 step "3/10 Austin Wells vs Blake Treinen (top 10): strikeout looking, 1-3"
@@ -69,6 +72,7 @@ expect "$OBJ" ShownPitcher "Blake Treinen|LAD"
 expect "$OBJ" ShownCount 1-3
 expect "$OBJ" ShownResult "STRIKEOUT LOOKING"
 markers 1 2 0 1 0
+expect "$OBJ" ShownTracker "B1 S2 O2|CALLED STRIKE"   # strike three: two lights (the result says the rest); 2 outs before
 sleep "$DELAY"
 
 step "4/10 DATA DELAYED, then the slam arrives: Wells must stay; kicker reads DATA DELAYED"
@@ -87,6 +91,7 @@ expect "$OBJ" ShownSituation "BOT 10 · 2 OUTS · BASES LOADED · NYY 3, LAD 2"
 expect "$OBJ" ShownPitches '["1|X|IN PLAY|0-0"]'
 expect "$OBJ" ShownResult "HOME RUN · 4 RUNS SCORE"
 markers 0 0 0 0 1
+expect "$OBJ" ShownTracker "B0 S0 O2|IN PLAY"
 sleep "$DELAY"
 
 step "6/10 Max Muncy (bot 7): two balls, then hit by pitch"
@@ -102,6 +107,7 @@ send "$(edit 's["Pitches"].append("B")' --at "Max Muncy" --inning 7)"
 send "$(edit 's["Count"] = "3-0"' --at "Max Muncy" --inning 7)"
 send "$(edit 's["Pitcher"] = ""' --at "Max Muncy" --inning 7)"
 send "$(edit 's["Credit"] = " "' --at "Max Muncy" --inning 7)"
+send "$(edit 's["Outs"] = 3' --at "Max Muncy" --inning 7)"
 expect "$OBJ" ShownBatter "Max Muncy"
 expect "$OBJ" ShownCount 2-0
 sleep "$DELAY"
@@ -112,6 +118,7 @@ expect "$OBJ" ShownPitches '[]'
 expect "$OBJ" ShownCount 0-0
 expect "$OBJ" ShownResult ""
 markers 0 0 0 0 0
+expect "$OBJ" ShownTracker "B0 S0 O2|FIRST PITCH TO COME"
 sleep "$DELAY"
 
 step "9/10 A long at-bat (test text: 2 strikes, 15 fouls, in play = 18 pitches): 16 rows, +2 MORE"
@@ -119,6 +126,7 @@ send "$(edit 's.update(Pitches=["C", "S"] + ["F"] * 15 + ["X"], Count="0-2", Res
 expect "$OBJ" ShownCount 0-2
 expect "$OBJ" RowsNotDrawn 2
 markers 0 1 1 14 0
+expect "$OBJ" ShownTracker ""   # the rows need both columns: no tracker
 sleep "$DELAY"
 
 step "10/10 The slam again, CLEAR then TAKE"
@@ -138,6 +146,7 @@ expect_log LogCCPitchSequence 'pitch 1 "Z" is not a known pitch code' "unknown c
 expect_log LogCCPitchSequence 'pitch 4 comes after the at-bat was over (2-0)' "pitch after the end refused"
 expect_log LogCCPitchSequence 'Count "3-0" doesn'"'"'t match the pitches (they make 2-0)' "wrong count refused"
 expect_log LogCCPitchSequence 'UpdatePitchSequence refused: Pitcher is empty' "no pitcher refused"
+expect_log LogCCPitchSequence "Outs 3 isn't 0-2" "outs out of range refused"
 expect_log LogCCPitchSequence 'UpdatePitchSequence refused: Credit is empty' "no credit refused"
 
 finish

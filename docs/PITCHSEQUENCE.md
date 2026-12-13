@@ -4,9 +4,12 @@ One at-bat, pitch by pitch, built entirely in code (`ACCPitchSequence`, on `ACCG
 [GRAPHICS.md](GRAPHICS.md)). Card slot. Driven over Remote Control on `127.0.0.1:30010`. First used for the Classic
 **2024 World Series Game 1** (Dodgers 6, Yankees 3, 10 innings).
 
-**No strike zone, no location, no speed.** The data (Retrosheet's event file) records what each pitch *was*: ball,
-called strike, swinging strike, foul, in play. It has no pitch location, speed or type, so the card shows the
-sequence and the count, never a zone plot or a number it would have to make up.
+**No pitch locations, no speed.** The data (Retrosheet's event file) records what each pitch *was*: ball,
+called strike, swinging strike, foul, in play. It has no pitch location, speed or type (and Statcast's terms don't
+allow using MLB's), so the card shows the sequence and the count, never a dot in a zone or a number it would have
+to make up. The **count tracker** beside the rows draws a strike-zone outline that stays empty, with the ball /
+strike / out lights, the latest pitch's result and the note "Pitch locations not in the data." `ZoneMarks` reads 0
+always.
 
 ```
                                                 ┌──────────┐
@@ -16,10 +19,13 @@ sequence and the count, never a zone plot or a number it would have to make up.
 │ VS NESTOR CORTES  NYY                                     │   pitcher
 │ BOT 10 · 2 OUTS · BASES LOADED · NYY 3, LAD 2             │   situation before the at-bat
 │ ───────────────────────────────────────────────────────── │
-│ ┌──────────────────────────┐                              │
-│ │ 1  ●  X  IN PLAY     0-0 │                              │   n, shape + code, what it was, count after;
-│ └──────────────────────────┘                              │   the newest pitch outlined; rows 9-16 in a 2nd column
-│                                                           │
+│ ┌──────────────────────────┐  ┌────────┐  B ○ ○ ○        │
+│ │ 1  ●  X  IN PLAY     0-0 │  │ (empty)│  S ○ ○          │   n, shape + code, what it was, count after;
+│ └──────────────────────────┘  │        │  O ● ●          │   the newest pitch outlined. Right: the count
+│                               └────────┘  (plate)        │   tracker (zone outline, never filled; lights
+│                               LAST: IN PLAY              │   for the count after the latest pitch and the
+│                               Pitch locations not in the data.   outs when the at-bat began)
+│                                                           │   Rows 9-16 take the 2nd column (no tracker then)
 │ HOME RUN · 4 RUNS SCORE                       COUNT 0-0   │   result (empty while the at-bat goes on)
 │ □ BALL  ■ CALLED STRIKE  ◆ SWINGING  ✕ FOUL  ● IN PLAY/HBP│   legend: the same shapes
 │ The information used here was obtained free of charge …   │   Retrosheet's notice, in full, two lines
@@ -48,13 +54,14 @@ sequence and the count, never a zone plot or a number it would have to make up.
 
 | Function | Parameters | Rules |
 |---|---|---|
-| `UpdatePitchSequence` | `Batter`, `BatterTeam`, `Pitcher`, `PitcherTeam`, `Situation`, `Pitches` (array of one-letter codes), `Count` (`"b-s"` after the last pitch), `Result`, `Credit` | One atomic update. **Refused** (logged, nothing changes) if `Batter`, `Pitcher` or `Credit` is empty, a code is unknown, a pitch comes after the at-bat was over (ball four, strike three, in play, hit by pitch), or `Count` doesn't match the pitches. Names trim at a word boundary (24), with a warning. `Result` empty while the at-bat goes on. |
+| `UpdatePitchSequence` | `Batter`, `BatterTeam`, `Pitcher`, `PitcherTeam`, `Situation`, `Pitches` (array of one-letter codes), `Count` (`"b-s"` after the last pitch), `Result`, `Credit`, `Outs` (outs when the at-bat began, 0-2) | One atomic update. **Refused** (logged, nothing changes) if `Batter`, `Pitcher` or `Credit` is empty, a code is unknown, a pitch comes after the at-bat was over (ball four, strike three, in play, hit by pitch), `Count` doesn't match the pitches, or `Outs` isn't 0-2. Names trim at a word boundary (24), with a warning. `Result` empty while the at-bat goes on. |
 | `SetDataDelayed` | `bDelayed` | `true`: amber edge, DATA DELAYED, updates stored. `false`: the latest update appears. |
 | `TakeIn` / `TakeOut` | none | TAKE / CLEAR, animated. Updates sent off air are kept (PREVIEW). |
 
 Read-only properties for checks: `ShownBatter`, `ShownPitcher` (`name|team`), `ShownSituation`, `ShownPitches`
 (`n|code|words|count after` each), `ShownCount`, `ShownResult`, `ShownCredit`, `MarkersBall`, `MarkersCalled`,
-`MarkersSwinging`, `MarkersFoul`, `MarkersInPlay`, `RowsNotDrawn`; `BatterValue`, `PitcherValue`, `PitchesValue`,
+`MarkersSwinging`, `MarkersFoul`, `MarkersInPlay`, `RowsNotDrawn`, `ShownTracker` (`B2 S1 O2|CALLED STRIKE`: lights on
+per row and the latest pitch; empty when the rows need both columns), `ShownOuts`, `ZoneMarks` (always 0); `BatterValue`, `PitcherValue`, `PitchesValue`,
 `ResultValue`; `bOnAir`, `bDataDelayed`, `Slot`, `CanvasRect`, `bInTitleSafe`, `LastTakeIn`.
 
 Any at-bat of the game, from the processed timeline (`data/classics/ws_2024_g1.json`):
