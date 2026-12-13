@@ -154,5 +154,8 @@ After A–D, with the editor restarted:
   checks on whatever is up, frame saved to `Saved/CCChecks/<name>.png`. `scripts/demo.sh` runs one after each sport
   and stops on a failure. `CheckProgramText` takes two optional inputs, `ExpectOnAir` (comma-separated actor names
   or classes, or `none`) and `FrameName`; the allowlist row is unchanged.
+  Ticker letters half under the label block or the end cap are measured but not judged (`CC_CLIP` in
+  `scripts/frame_report.py`). The timing tests (`test_ticker.sh`, `test_qbduel.sh`) need the editor in front, or
+  Editor Preferences → General → Performance → **Use Less CPU when in Background** unticked.
 
 `scripts/preflight.sh` (coming next) checks the material and font settings automatically.

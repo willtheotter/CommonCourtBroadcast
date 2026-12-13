@@ -7,8 +7,13 @@ OK / FAIL / INFO, then END. Exits 1 if anything failed.
 Strings: every judged string must be drawn as letters (OK); SMALL ones aren't judged. Whole frame (the "@" lines):
 an off-air graphic with a visible part, two graphics drawing in the same place, lit pixels outside every on-air
 graphic, and the on-air set against ExpectOnAir all fail.
+
+CC_CLIP (environment): "Actor:x0:x1;..." frame columns where that graphic's text is fully visible. A string of
+that actor reaching outside them (a ticker letter half under the label block or the end cap) is measured but
+not judged. scripts/check_frame.sh sets it for the ticker.
 """
 import json
+import os
 import sys
 
 
@@ -30,13 +35,26 @@ def main():
     rows = [l.split("|") for l in lines[1:] if not l.startswith("@")]
     frame = [l.split("|") for l in lines[1:] if l.startswith("@")]
 
-    judged = [r for r in rows if r[5] != "SMALL"]
+    clip = {}
+    for part in filter(None, os.environ.get("CC_CLIP", "").split(";")):
+        actor, x0, x1 = part.split(":")
+        clip[actor] = (float(x0), float(x1))
+
+    def clipped(r):
+        if r[0] not in clip:
+            return False
+        x, _, w, _ = (int(v) for v in r[2].split(","))
+        return x < clip[r[0]][0] or x + w > clip[r[0]][1]
+
+    partial = [r for r in rows if r[5] != "SMALL" and clipped(r)]
+    judged = [r for r in rows if r[5] != "SMALL" and not clipped(r)]
     for r in judged:
         if r[5] != "OK":
             fail(f"{r[0]}.{r[1]} at {r[2]}: {r[5]} (ink {r[3]}, switches {r[4]})")
     good = sum(r[5] == "OK" for r in judged)
     if good == len(judged):
-        print(f"OK {good} of {len(judged)} strings drawn as letters ({len(rows) - len(judged)} too small to judge)")
+        print(f"OK {good} of {len(judged)} strings drawn as letters ({len(rows) - len(judged) - len(partial)} too small to judge, "
+              f"{len(partial)} partly hidden at a crawl edge)")
 
     on_air = [f for f in frame if f[0] == "@graphic"]
     print("INFO on air: " + (", ".join(f"{f[1]} ({f[2]})" for f in on_air) or "nothing"))

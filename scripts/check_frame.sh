@@ -24,8 +24,15 @@ if ! grep -q '^HTTP 200$' <<<"$out"; then
   echo "  CHECK $name: CheckProgramText call failed (allowlist row in docs/GRAPHICS.md):"; sed 's/^/    /' <<<"$out"
   exit 1
 fi
+# The ticker's crawl window: letters half under the label block or the end cap are measured, not judged.
+clip=""
+if tick="$(find_actor CCTicker 2>/dev/null)" && [ "$(read_prop "$tick" bOnAir)" = True ]; then
+  x0="$(read_prop "$tick" CanvasRect | cut -d, -f1)"; w="$(read_prop "$tick" CanvasRect | cut -d, -f3)"
+  lb="$(read_prop "$tick" LabelBlockWidth | cut -d. -f1)"
+  clip="${tick##*.}:$((x0 + lb + 1)):$((x0 + w - 40))"
+fi
 set +e
-report="$(sed '$d' <<<"$out" | python3 -I "$HERE/frame_report.py")"
+report="$(sed '$d' <<<"$out" | CC_CLIP="$clip" python3 -I "$HERE/frame_report.py")"
 code=$?
 set -e
 grep -qx END <<<"$report" || { echo "  CHECK $name: the frame report did not finish"; exit 1; }

@@ -87,7 +87,7 @@ print("END")
 # A report cut short (a script error) must fail, not pass quietly.
 grep -qx END <<<"$report" || bad "the frame report did not finish (script error above?)"
 # Strings, the on-air set, off-air ink, overlaps, stray ink (scripts/frame_report.py, shared with check_frame.sh).
-whole="$(sed '$d' <<<"$out" | python3 -I "$HERE/frame_report.py" || true)"
+whole="$(sed '$d' <<<"$out" | CC_CLIP="${TICK##*.}:$((TICK_LEFT + 1)):$((96 + 1728 - 40))" python3 -I "$HERE/frame_report.py" || true)"
 grep -qx END <<<"$whole" || bad "the whole-frame report did not finish"
 report="$(printf '%s\n%s' "$whole" "$report")"
 while IFS= read -r line; do
