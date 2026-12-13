@@ -223,36 +223,36 @@ cleared (off air, DATA DELAYED off) and clears between sports; each classic open
 (REPLAY); replays run at 5x; the key moments hold 7 s. A frame check runs at every **checkpoint** below
 (`scripts/check_frame.sh`: exactly the expected graphics on air, every string drawn as letters, nothing of an
 off-air graphic, no overlaps, no stray ink; frame saved to `Saved/CCChecks/demo-<name>.png`) and stops the demo on
-a failure. Replay times vary by a second or two.
+a failure. Times are from a live run; replay times vary by a second or two.
 
 | Time | On screen |
 |---|---|
 | 0 s | Clear all. **Checkpoint** `start`: empty frame |
-| 2 s | Score bug and ticker on: Harbor 58, Summit 61, 3rd 6:44; the ticker crawls |
-| 6 s | Scores move to 66-70 on both |
-| 9 s | Lower third on: Harbor at Summit, "3RD 2:10 · Summit leads 70–66", LIVE |
-| 14 s | End of 3rd: 71-72 on the bug and the lower third |
-| 18–19 s | Lower third off; stat card on: scoring by quarter |
-| 24 s | Final/OT 109-106: 4th and OT rows join the card; bug and ticker go final |
-| 30 s | **Checkpoint** `harbor` (bug, ticker, card); card and bug off, the ticker stays |
-| 36 s | Section lower third: **KOBE BRYANT · 81 POINTS** / "CLASSIC · LAKERS 122, RAPTORS 104 · JAN 22, 2006", REPLAY |
-| 42 s | Shot chart on: Kobe's 81 at the end of the 3rd (FG 21-33), REPLAY |
-| 45–67 s | Kobe's last 13 shots pop in, one every 1.8 s |
-| 69–77 s | **Hold** on the final line: FG 28-46, 3PT 7-13, FT 18-20 (81 pts). **Checkpoint** `kobe` (chart, ticker) |
-| 77–81 s | DATA DELAYED on the ticker and the chart, then restored |
-| 84 s | Clear all. **Checkpoint** `clear-basketball` |
-| 87 s | Section lower third: **RAMS 54, CHIEFS 51** / "CLASSIC · NOV 19, 2018 · LOS ANGELES MEMORIAL COLISEUM", REPLAY |
-| 93 s | Rams–Chiefs from Q4 2:55 at 5x: football bug, QB duel or pass chart, Conley's TD lower third, then a 7 s **hold** on Goff to Everett, 40-yd TD (lower third up), then FINAL |
-| 136–144 s | **Hold** on FINAL and the QB duel's final lines. **Checkpoint** `football` (bug, QB duel) |
-| 144 s | Clear all. **Checkpoint** `clear-football` |
-| 148 s | Section lower third: **WORLD SERIES GAME 1** / "CLASSIC · YANKEES AT DODGERS · OCT 25, 2024", REPLAY |
-| 154 s | 2024 World Series Game 1 from the bottom of the 10th at 5x: baseball bug pitch by pitch, the pitch card (Smith, Lux, Edman, Ohtani, the intentional walk to Betts), then Freeman's first pitch: a 7 s **hold** on the pitch card (HOME RUN · 4 RUNS SCORE), FINAL/10 LAD 6 NYY 3 and the "WALK-OFF GRAND SLAM" lower third, then the spray chart with the slam outlined |
-| 259–267 s | **Hold** on the spray chart and FINAL/10. **Checkpoint** `baseball` (bug, spray chart) |
-| 267 s | Clear all. **Checkpoint** `clear-baseball` |
-| 270 s | Section lower third: **2016 DAYTONA 500** / "CLASSIC · FEB 21, 2016 · DAYTONA INTERNATIONAL SPEEDWAY", REPLAY |
-| 277 s | The last lap at 5x: the leader tower (laps led, Kenseth then Hamlin outlined), "Denny Hamlin / TAKES THE LEAD · LAP 200" lower third, then the official finish on the tower (LEADER, +0.010), the photo finish card (**0.010 SECONDS**) and the tower paging through all 40 |
-| 314–323 s | **Hold** on the photo finish card. **Checkpoint** `racing` (tower, photo finish) |
-| 323–326 s | Clear all. **Checkpoint** `end`: empty frame. Done |
+| 3 s | Score bug and ticker on: Harbor 58, Summit 61, 3rd 6:44; the ticker crawls |
+| 7 s | Scores move to 66-70 on both |
+| 10 s | Lower third on: Harbor at Summit, "3RD 2:10 · Summit leads 70–66", LIVE |
+| 15 s | End of 3rd: 71-72 on the bug and the lower third |
+| 19–20 s | Lower third off; stat card on: scoring by quarter |
+| 25 s | Final/OT 109-106: 4th and OT rows join the card; bug and ticker go final |
+| 31 s | **Checkpoint** `harbor` (bug, ticker, card); card and bug off, the ticker stays |
+| 34 s | Section lower third: **KOBE BRYANT · 81 POINTS** / "CLASSIC · LAKERS 122, RAPTORS 104 · JAN 22, 2006", REPLAY |
+| 40 s | Shot chart on: Kobe's 81 at the end of the 3rd (FG 21-33), REPLAY |
+| 43–64 s | Kobe's last 13 shots pop in, one every 1.8 s |
+| 67–75 s | **Hold** on the final line: FG 28-46, 3PT 7-13, FT 18-20 (81 pts). **Checkpoint** `kobe` (chart, ticker) |
+| 75–79 s | DATA DELAYED on the ticker and the chart, then restored |
+| 82 s | Clear all. **Checkpoint** `clear-basketball` |
+| 85 s | Section lower third: **RAMS 54, CHIEFS 51** / "CLASSIC · NOV 19, 2018 · LOS ANGELES MEMORIAL COLISEUM", REPLAY |
+| 91 s | Rams–Chiefs from Q4 2:55 at 5x: football bug, QB duel or pass chart, Conley's TD lower third, then a 7 s **hold** on Goff to Everett, 40-yd TD (lower third up), then FINAL |
+| 134–142 s | **Hold** on FINAL and the QB duel's final lines. **Checkpoint** `football` (bug, QB duel) |
+| 142 s | Clear all. **Checkpoint** `clear-football` |
+| 145 s | Section lower third: **WORLD SERIES GAME 1** / "CLASSIC · YANKEES AT DODGERS · OCT 25, 2024", REPLAY |
+| 151 s | 2024 World Series Game 1 from the bottom of the 10th at 5x: baseball bug pitch by pitch, the pitch card (Smith, Lux, Edman, Ohtani, the intentional walk to Betts), then Freeman's first pitch: a 7 s **hold** on the pitch card (HOME RUN · 4 RUNS SCORE), FINAL/10 LAD 6 NYY 3 and the "WALK-OFF GRAND SLAM" lower third, then the spray chart with the slam outlined |
+| 255–264 s | **Hold** on the spray chart and FINAL/10. **Checkpoint** `baseball` (bug, spray chart) |
+| 264 s | Clear all. **Checkpoint** `clear-baseball` |
+| 267 s | Section lower third: **2016 DAYTONA 500** / "CLASSIC · FEB 21, 2016 · DAYTONA INTERNATIONAL SPEEDWAY", REPLAY |
+| 273 s | The last lap at 5x: the leader tower (laps led, Kenseth then Hamlin outlined), "Denny Hamlin / TAKES THE LEAD · LAP 200" lower third, then the official finish on the tower (LEADER, +0.010), the photo finish card (**0.010 SECONDS**) and the tower paging through all 40 |
+| 314–319 s | **Hold** on the photo finish card. **Checkpoint** `racing` (tower, photo finish) |
+| 319–321 s | Clear all. **Checkpoint** `end`: empty frame. Done (5 min 21 s; about 5½ with the dry runs before the countdown) |
 
 Before anything goes on air it runs the Kobe, Rams–Chiefs, World Series and Daytona dry runs and checks every
 graphic faces the camera; it stops at the first refused call or TakeIn, failed ground-truth check or failed
