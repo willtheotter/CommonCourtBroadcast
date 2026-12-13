@@ -167,6 +167,26 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Graphic|Transition")
 	bool bStaggerRows = true;
 
+	/**
+	 * On TakeIn a lighter band sweeps once across each plate (left to right), above the plate and below everything
+	 * drawn on it, so no text is ever covered. Starts SweepDelay of the way through the transition.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Graphic|Transition")
+	bool bLightSweep = true;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Graphic|Transition", meta = (ClampMin = "0.05", UIMax = "2", Units = "s"))
+	float SweepSeconds = 0.6f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Graphic|Transition", meta = (ClampMin = "0", ClampMax = "1"))
+	float SweepDelay = 0.6f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Graphic|Transition", meta = (ClampMin = "1"))
+	float SweepWidth = 110.f;
+
+	/** How far the band lightens the plate toward white (0..1, in linear light). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Graphic|Transition", meta = (ClampMin = "0", ClampMax = "1"))
+	float SweepStrength = 0.015f;
+
 	// ---------- Layout shared by all graphics (px) ----------
 
 	/** Vertical nudge for all text (px, + = down), to correct for a font's baseline. */
@@ -354,6 +374,22 @@ private:
 	TMap<TObjectPtr<UStaticMeshComponent>, TObjectPtr<UMaterialInstanceDynamic>> PlateEdgeMIDs;
 
 	TMap<TWeakObjectPtr<UStaticMeshComponent>, FColor> BoxColors;
+
+	/** The light sweep: each plate's rect (px) as last placed, its band, the band's material, and the clock. */
+	TMap<TWeakObjectPtr<UStaticMeshComponent>, FBox2D> PlateRects;
+
+	UPROPERTY(Transient)
+	TMap<TObjectPtr<UStaticMeshComponent>, TObjectPtr<UStaticMeshComponent>> PlateSweeps;
+
+	UPROPERTY(Transient)
+	TMap<TObjectPtr<UStaticMeshComponent>, TObjectPtr<UMaterialInstanceDynamic>> PlateSweepMIDs;
+
+	float SweepTime = 0.f;
+	FTSTicker::FDelegateHandle SweepTicker;
+	bool OnSweepTicker(float DeltaSeconds);
+	/** Places every band at sweep position T (0..1); T < 0 hides them. */
+	void PlaceSweeps(float T);
+	UStaticMeshComponent* MakeRuntimeBox();
 	TSet<TWeakObjectPtr<UPrimitiveComponent>> StaggerHidden;
 
 	UPROPERTY(Transient)

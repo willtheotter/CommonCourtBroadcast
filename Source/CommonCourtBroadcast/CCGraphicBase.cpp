@@ -96,6 +96,11 @@ void ACCGraphicBase::BeginDestroy()
 		FTSTicker::RemoveTicker(AnimationTicker);
 		AnimationTicker.Reset();
 	}
+	if (SweepTicker.IsValid())
+	{
+		FTSTicker::RemoveTicker(SweepTicker);
+		SweepTicker.Reset();
+	}
 	Super::BeginDestroy();
 }
 
@@ -333,6 +338,92 @@ void ACCGraphicBase::TakeIn()
 
 	bOnAir = true;
 	StartTransition(1.f);
+
+	// The light sweep crosses the plates once, late in the move in.
+	if (bLightSweep && SweepSeconds > 0.f)
+	{
+		SweepTime = -SweepDelay * EffectiveTransitionSeconds();
+		PlaceSweeps(-1.f);
+		if (!SweepTicker.IsValid())
+		{
+			SweepTicker = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateUObject(this, &ACCGraphicBase::OnSweepTicker));
+		}
+	}
+}
+
+bool ACCGraphicBase::OnSweepTicker(float DeltaSeconds)
+{
+	SweepTime += FMath::Min(DeltaSeconds, 0.1f);
+	const float T = SweepTime / FMath::Max(SweepSeconds, KINDA_SMALL_NUMBER);
+	// Done, or taken out meanwhile: no band.
+	if (T >= 1.f || !IsShowing() || TargetProgress < 1.f)
+	{
+		PlaceSweeps(-1.f);
+		SweepTicker.Reset();
+		return false;
+	}
+	PlaceSweeps(T);
+	return true;
+}
+
+UStaticMeshComponent* ACCGraphicBase::MakeRuntimeBox()
+{
+	if (!GetWorld() || HasAnyFlags(RF_ClassDefaultObject | RF_ArchetypeObject) || !Content)
+	{
+		return nullptr;
+	}
+	UStaticMeshComponent* Box = NewObject<UStaticMeshComponent>(this, NAME_None, RF_Transient);
+	Box->SetStaticMesh(CubeMesh);
+	Box->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Box->SetGenerateOverlapEvents(false);
+	Box->SetCastShadow(false);
+	Box->bReceivesDecals = false;
+	Box->SetupAttachment(Content);
+	Box->RegisterComponent();
+	return Box;
+}
+
+void ACCGraphicBase::PlaceSweeps(float T)
+{
+	for (const TPair<TWeakObjectPtr<UStaticMeshComponent>, FBox2D>& Pair : PlateRects)
+	{
+		UStaticMeshComponent* Face = Pair.Key.Get();
+		if (!Face)
+		{
+			continue;
+		}
+		TObjectPtr<UStaticMeshComponent>* Found = PlateSweeps.Find(Face);
+		UStaticMeshComponent* Band = Found ? Found->Get() : nullptr;
+		const FBox2D R = Pair.Value;
+		const FVector2D RS = R.GetSize();
+		// Eased across: from just off the plate's left edge to just off its right edge.
+		const float E = T < 0.f ? 0.f : FMath::InterpEaseInOut(0.f, 1.f, T, 2.f);
+		const float Left = FMath::Max(R.Min.X - SweepWidth + (RS.X + SweepWidth) * E, R.Min.X);
+		const float Right = FMath::Min(R.Min.X + (RS.X + SweepWidth) * E, R.Max.X);
+		const bool bWant = T >= 0.f && Face->IsVisible() && Right > Left && RS.Y > 0.f;
+		if (!Band)
+		{
+			if (!bWant || !(Band = MakeRuntimeBox()))
+			{
+				continue;
+			}
+			PlateSweeps.Add(Face, Band);
+			const FColor* Color = BoxColors.Find(Face);
+			const FLinearColor Base = FLinearColor::FromSRGBColor(Color ? *Color : Palette().Panel);
+			const FLinearColor Light = FMath::Lerp(Base, FLinearColor::White, SweepStrength);
+			ApplyShapeColor(Band, PlateSweepMIDs.FindOrAdd(Band), FLinearColor(Light.R, Light.G, Light.B, 1.f).ToFColorSRGB());
+		}
+		Band->SetVisibility(bWant);
+		if (bWant)
+		{
+			// Where layer 0 would be: a step in front of the plate (which sits a step back) and a step behind
+			// every block and letter drawn on it.
+			const FVector Centre = ToLocal((Left + Right) * 0.5f, R.Min.Y + RS.Y * 0.5f, 0);
+			Band->SetRelativeLocation(Centre);
+			Band->SetRelativeRotation(FRotator::ZeroRotator);
+			Band->SetRelativeScale3D(FVector(ShapeThickness, Right - Left, RS.Y) / CCGraphic::CubeSize);
+		}
+	}
 }
 
 void ACCGraphicBase::TakeOut()
@@ -601,12 +692,16 @@ void ACCGraphicBase::PlaceBox(UStaticMeshComponent* Box, float X, float Y, float
 		return;
 	}
 
-	Box->SetRelativeLocation(ToLocal(X + W * 0.5f, Y + H * 0.5f, Layer));
+	// Plates (layer 0) sit one more step back, so the light sweep can pass a full step in front of them and
+	// a full step behind layer 1: closer spacing loses to depth precision at the camera's distance.
+	Box->SetRelativeLocation(ToLocal(X + W * 0.5f, Y + H * 0.5f, Layer) - FVector(Layer == 0 ? LayerSpacing : 0.f, 0.f, 0.f));
 	Box->SetRelativeRotation(FRotator::ZeroRotator);
 	Box->SetRelativeScale3D(FVector(ShapeThickness, W, H) / CCGraphic::CubeSize);
 	if (Layer == 0)
 	{
-		const_cast<ACCGraphicBase*>(this)->PlacePlateEdge(Box, X, Y, W, H);
+		ACCGraphicBase* Self = const_cast<ACCGraphicBase*>(this);
+		Self->PlacePlateEdge(Box, X, Y, W, H);
+		Self->PlateRects.Add(Box, FBox2D(FVector2D(X, Y), FVector2D(X + W, Y + H)));
 	}
 }
 
@@ -617,18 +712,10 @@ void ACCGraphicBase::PlacePlateEdge(UStaticMeshComponent* Face, float X, float Y
 	const bool bWant = PlateDepth > 0.f && Face->IsVisible() && W > 0.f && H > 0.f;
 	if (!Edge)
 	{
-		if (!bWant || !GetWorld() || HasAnyFlags(RF_ClassDefaultObject | RF_ArchetypeObject) || !Content)
+		if (!bWant || !(Edge = MakeRuntimeBox()))
 		{
 			return;
 		}
-		Edge = NewObject<UStaticMeshComponent>(this, NAME_None, RF_Transient);
-		Edge->SetStaticMesh(CubeMesh);
-		Edge->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		Edge->SetGenerateOverlapEvents(false);
-		Edge->SetCastShadow(false);
-		Edge->bReceivesDecals = false;
-		Edge->SetupAttachment(Content);
-		Edge->RegisterComponent();
 		PlateEdges.Add(Face, Edge);
 		const FColor* Color = BoxColors.Find(Face);
 		ApplyShapeColor(Edge, PlateEdgeMIDs.FindOrAdd(Edge), CCGraphic::Shade(Color ? *Color : Palette().Panel, PlateEdgeShade));
@@ -639,7 +726,7 @@ void ACCGraphicBase::PlacePlateEdge(UStaticMeshComponent* Face, float X, float Y
 		return;
 	}
 	// Behind the plate: its front face just behind the plate's back face, PlateDepth deep.
-	const FVector Front = ToLocal(X + W * 0.5f, Y + H * 0.5f, 0);
+	const FVector Front = ToLocal(X + W * 0.5f, Y + H * 0.5f, 0) - FVector(LayerSpacing, 0.f, 0.f);
 	Edge->SetRelativeLocation(Front - FVector(ShapeThickness * 0.5f + PlateDepth * 0.5f, 0.f, 0.f));
 	Edge->SetRelativeRotation(FRotator::ZeroRotator);
 	Edge->SetRelativeScale3D(FVector(PlateDepth, W, H) / CCGraphic::CubeSize);
