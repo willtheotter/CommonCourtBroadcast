@@ -17,6 +17,10 @@ shot chart ([SHOTCHART.md](SHOTCHART.md)) and the ticker ([TICKER.md](TICKER.md)
 | **Per-frame animation** | `StartAnimation()` calls the graphic's `TickAnimation()` every frame (editor viewport included) until it returns false. The stat card uses it for its change underlines, the shot chart for its pop-ins. |
 | **Transition settings** (Details → Graphic → Transition) | `bOnAir` (ticking it cuts on/off without animation; not saved, so every graphic opens off air: tick it, or TAKE, to see a graphic you've just placed), `TransitionSeconds` (default 0.4 s), `TransitionStyle` (`WipeAndSlide` / `Wipe` / `Cut` / `Staged`: the graphic animates its own parts, as the lower third does), `TransitionDirection` (`Up`: grows from the bottom edge; `FromLeft`: grows from the left edge), `SlideDistance` (40 px). Easing is cubic out on the way in and cubic in on the way out, as on the web. |
 
+| **3D swing (cards and tower)** | Graphics in the card and tower slots swing in on a vertical hinge at their outer edge (the edge nearer the frame): from `SwingAngle` (75°) and `SwingDepth` (260 px) back, over `SwingSeconds` (0.7 s, or `TransitionSeconds` if longer), and out the same way. Staged cards (stat card, shot chart) still stage their own parts inside the swing. `bSwingIn3D` off brings back the wipe. |
+| **Rows one after another** | While a card swings in, its parts appear row by row, top to bottom (`bStaggerRows`): a part's row is where its centre sits in the box; the plate and anything taller than half the box come in with the card. When the swing ends, the graphic's own layout decides what is visible again. |
+| **Plates with depth** | Every box on layer 0 (each graphic's plate and strips) gets an edge slab behind it, `PlateDepth` (10 px) deep, the plate's colour darkened to `PlateEdgeShade` (0.6), so a turning plate reads as a solid slab; seen straight on it shows as a thin darker edge toward the frame's centre. The slabs are made at runtime and never saved (no level change). |
+
 ### Why a wipe, not a fade
 
 The shape material and the engine's UnlitText are opaque, so they can't fade. The transition grows the

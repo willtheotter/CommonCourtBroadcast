@@ -44,7 +44,10 @@ SCORES=("NBA|HBR 109|SMT 106|FINAL/OT" "NFL|RDG 27|BAY 23|FINAL")
 trap 'rc_call "$OBJ" SetDataDelayed "{\"bDelayed\": false}" >/dev/null 2>&1 || true' EXIT
 log_mark
 
-step "1/9 CLEAR, crawl of 3 test items with a credit, TAKE: ON THIS DAY · TEST DATE label, tags in amber, credit last"
+step "1/9 CLEAR (every graphic, so the frame check sees only the ticker), crawl of 3 test items with a credit, TAKE"
+for c in CCScoreBug CCLowerThird CCStatCard CCShotChart CCFootballBug CCQBDuel CCPassChart CCBaseballBug CCPitchSequence CCSprayChart CCLeaderTower CCPhotoFinish; do
+  o="$(find_actor "$c")" && rc_call "$o" TakeOut '{}' >/dev/null
+done
 check_call "$OBJ" TakeOut '{}'
 sleep 1
 crawl "$LABEL" "$CREDIT" "${SET1[@]}"

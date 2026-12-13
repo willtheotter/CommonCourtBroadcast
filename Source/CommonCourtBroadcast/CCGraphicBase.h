@@ -146,6 +146,27 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Graphic|Transition", meta = (ClampMin = "0"))
 	float SlideDistance = 40.f;
 
+	/**
+	 * Cards and the tower swing in on a vertical hinge at their outer edge (the edge nearer the frame), from
+	 * SwingAngle degrees and SwingDepth px back, and out the same way; Staged cards still stage their own parts.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Graphic|Transition")
+	bool bSwingIn3D = true;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Graphic|Transition", meta = (ClampMin = "0", ClampMax = "89", Units = "deg"))
+	float SwingAngle = 75.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Graphic|Transition", meta = (ClampMin = "0"))
+	float SwingDepth = 260.f;
+
+	/** A swing takes at least this long (TransitionSeconds if longer). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Graphic|Transition", meta = (ClampMin = "0", UIMax = "2", Units = "s"))
+	float SwingSeconds = 0.7f;
+
+	/** While a card swings in (not Staged ones), its parts appear row by row, top to bottom. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Graphic|Transition")
+	bool bStaggerRows = true;
+
 	// ---------- Layout shared by all graphics (px) ----------
 
 	/** Vertical nudge for all text (px, + = down), to correct for a font's baseline. */
@@ -159,6 +180,16 @@ public:
 	/** Thickness of the shape slabs along X. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Graphic|Layout", meta = (ClampMin = "0.01"))
 	float ShapeThickness = 0.1f;
+
+	/**
+	 * Depth (px) of the edge slab behind each plate (every box on layer 0), so a plate reads as a solid slab
+	 * when it turns. 0 = flat. The slab is the plate's colour darkened to PlateEdgeShade.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Graphic|Layout", meta = (ClampMin = "0"))
+	float PlateDepth = 10.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Graphic|Layout", meta = (ClampMin = "0", ClampMax = "1"))
+	float PlateEdgeShade = 0.6f;
 
 	// ---------- Look ----------
 
@@ -306,6 +337,24 @@ private:
 	void HideAllParts();
 	/** Off air at once, no out-animation: for a graphic another one replaces in the same spot. */
 	void CutOut();
+	/** This graphic swings in 3D (card or tower slot, bSwingIn3D, not Cut). */
+	bool UsesSwing() const;
+	float EffectiveTransitionSeconds() const;
+	/** Row-by-row reveal during a swing in; EndStagger shows what it hid and re-lays out. */
+	void StaggerParts();
+	void EndStagger(bool bShow);
+	/** The darker slab behind a layer-0 box (created on first use, never saved). */
+	void PlacePlateEdge(UStaticMeshComponent* Face, float X, float Y, float W, float H);
+
+	/** Plate -> its edge slab, the edge's material, and each plate's colour. Transient: rebuilt on load. */
+	UPROPERTY(Transient)
+	TMap<TObjectPtr<UStaticMeshComponent>, TObjectPtr<UStaticMeshComponent>> PlateEdges;
+
+	UPROPERTY(Transient)
+	TMap<TObjectPtr<UStaticMeshComponent>, TObjectPtr<UMaterialInstanceDynamic>> PlateEdgeMIDs;
+
+	TMap<TWeakObjectPtr<UStaticMeshComponent>, FColor> BoxColors;
+	TSet<TWeakObjectPtr<UPrimitiveComponent>> StaggerHidden;
 
 	UPROPERTY(Transient)
 	TObjectPtr<UStaticMesh> CubeMesh;

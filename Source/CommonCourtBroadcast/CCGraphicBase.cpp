@@ -21,6 +21,13 @@ namespace CCGraphic
 
 	// Never scale to exactly zero (degenerate transforms); the content is hidden at zero anyway.
 	constexpr float MinScale = 0.001f;
+
+	/** Color darkened toward black (in linear light) by Amount (1 = unchanged). */
+	FColor Shade(const FColor& Color, float Amount)
+	{
+		const FLinearColor Dark = FLinearColor::FromSRGBColor(Color) * Amount;
+		return FLinearColor(Dark.R, Dark.G, Dark.B, 1.f).ToFColorSRGB();
+	}
 }
 
 ACCGraphicBase::ACCGraphicBase()
@@ -375,7 +382,7 @@ void ACCGraphicBase::StartTransition(float Target)
 bool ACCGraphicBase::TickTransition(float DeltaSeconds)
 {
 	// A hitch (or a backgrounded editor) resumes smoothly instead of jumping to the end.
-	const float Step = FMath::Min(DeltaSeconds, 0.1f) / FMath::Max(TransitionSeconds, KINDA_SMALL_NUMBER);
+	const float Step = FMath::Min(DeltaSeconds, 0.1f) / FMath::Max(EffectiveTransitionSeconds(), KINDA_SMALL_NUMBER);
 	Progress = TargetProgress > Progress ? FMath::Min(TargetProgress, Progress + Step) : FMath::Max(TargetProgress, Progress - Step);
 	ApplyTransition();
 
@@ -411,6 +418,7 @@ void ACCGraphicBase::ApplyTransition()
 		// Off air means nothing of it renders: every part, whatever it hangs off or whatever set it visible.
 		HideAllParts();
 	}
+	const bool bSwing = UsesSwing();
 
 	// Ease-out cubic on the way in; the same curve run backwards is ease-in on the way out.
 	const float Amount = 1.f - FMath::Pow(1.f - Progress, 3.f);
@@ -422,15 +430,24 @@ void ACCGraphicBase::ApplyTransition()
 	FVector Location = FVector::ZeroVector;
 	FVector Scale3D = FVector::OneVector;
 
-	if (TransitionStyle == ECCTransitionStyle::Staged)
+	FRotator Rotation = FRotator::ZeroRotator;
+
+	if (TransitionStyle == ECCTransitionStyle::Staged && bShow)
 	{
-		// The graphic moves its own parts.
-		if (bShow)
-		{
-			ApplyLayout();
-		}
+		// The graphic moves its own parts (and may swing as a whole, below).
+		ApplyLayout();
 	}
-	else if (TransitionStyle != ECCTransitionStyle::Cut)
+
+	if (bSwing)
+	{
+		// A door on a vertical hinge at the outer edge: the free edge swings away from the camera (local -X),
+		// and the whole card starts SwingDepth px back. Screen-right is local -Y.
+		const float Side = GetCanvasRect().GetCenter().X >= CCCanvas::Width * 0.5f ? 1.f : -1.f;
+		Rotation = FRotator(0.f, Side * SwingAngle * Rest, 0.f);
+		const FVector Pivot(0.f, -Side * Size.X * 0.5f, 0.f);
+		Location = Pivot - Rotation.RotateVector(Pivot) + FVector(-SwingDepth * Rest, 0.f, 0.f);
+	}
+	else if (TransitionStyle != ECCTransitionStyle::Staged && TransitionStyle != ECCTransitionStyle::Cut)
 	{
 		if (TransitionDirection == ECCTransitionDirection::Up)
 		{
@@ -447,7 +464,81 @@ void ACCGraphicBase::ApplyTransition()
 	}
 
 	Content->SetRelativeLocation(Location);
+	Content->SetRelativeRotation(Rotation);
 	Content->SetRelativeScale3D(Scale3D);
+
+	// Rows appear top to bottom while a (non-Staged) card swings in; anything else ends the reveal.
+	if (bSwing && bStaggerRows && TransitionStyle != ECCTransitionStyle::Staged && bShow && Progress < 1.f && TargetProgress >= Progress)
+	{
+		StaggerParts();
+	}
+	else if (!StaggerHidden.IsEmpty())
+	{
+		EndStagger(bShow);
+	}
+}
+
+bool ACCGraphicBase::UsesSwing() const
+{
+	return bSwingIn3D && TransitionStyle != ECCTransitionStyle::Cut && (Slot == ECCSlot::Card || Slot == ECCSlot::Tower);
+}
+
+float ACCGraphicBase::EffectiveTransitionSeconds() const
+{
+	return UsesSwing() ? FMath::Max(TransitionSeconds, SwingSeconds) : TransitionSeconds;
+}
+
+void ACCGraphicBase::StaggerParts()
+{
+	// A part's row is where its centre sits from the top of the box (world Z: the swing turns about Z, so
+	// heights don't change). Plates and anything taller than half the box come in with the card.
+	const FVector2D Size = GetGraphicSize();
+	const float H = FMath::Max(Size.Y * GetActorScale3D().Z, 1.f);
+	const float TopZ = GetActorLocation().Z + H * 0.5f;
+	TInlineComponentArray<UPrimitiveComponent*> Parts(this);
+	for (UPrimitiveComponent* Part : Parts)
+	{
+		if (!Part || !Part->IsAttachedTo(Content))
+		{
+			continue;
+		}
+		const FBoxSphereBounds& B = Part->Bounds;
+		if (B.BoxExtent.Z * 2.f >= H * 0.5f)
+		{
+			continue;
+		}
+		const float Row = FMath::Clamp((TopZ - B.Origin.Z) / H, 0.f, 1.f);
+		const bool bDue = Progress >= 0.3f + 0.6f * Row;
+		if (!bDue && Part->IsVisible())
+		{
+			Part->SetVisibility(false);
+			StaggerHidden.Add(Part);
+		}
+		else if (bDue && StaggerHidden.Remove(Part) > 0)
+		{
+			Part->SetVisibility(true);
+		}
+	}
+}
+
+void ACCGraphicBase::EndStagger(bool bShow)
+{
+	if (bShow)
+	{
+		for (const TWeakObjectPtr<UPrimitiveComponent>& Part : StaggerHidden)
+		{
+			if (Part.IsValid())
+			{
+				Part->SetVisibility(true);
+			}
+		}
+	}
+	StaggerHidden.Reset();
+	if (bShow)
+	{
+		// The layout decides what is really visible (an update during the reveal may have changed it).
+		ApplyLayout();
+	}
 }
 
 void ACCGraphicBase::StartAnimation()
@@ -513,6 +604,45 @@ void ACCGraphicBase::PlaceBox(UStaticMeshComponent* Box, float X, float Y, float
 	Box->SetRelativeLocation(ToLocal(X + W * 0.5f, Y + H * 0.5f, Layer));
 	Box->SetRelativeRotation(FRotator::ZeroRotator);
 	Box->SetRelativeScale3D(FVector(ShapeThickness, W, H) / CCGraphic::CubeSize);
+	if (Layer == 0)
+	{
+		const_cast<ACCGraphicBase*>(this)->PlacePlateEdge(Box, X, Y, W, H);
+	}
+}
+
+void ACCGraphicBase::PlacePlateEdge(UStaticMeshComponent* Face, float X, float Y, float W, float H)
+{
+	TObjectPtr<UStaticMeshComponent>* Found = PlateEdges.Find(Face);
+	UStaticMeshComponent* Edge = Found ? Found->Get() : nullptr;
+	const bool bWant = PlateDepth > 0.f && Face->IsVisible() && W > 0.f && H > 0.f;
+	if (!Edge)
+	{
+		if (!bWant || !GetWorld() || HasAnyFlags(RF_ClassDefaultObject | RF_ArchetypeObject) || !Content)
+		{
+			return;
+		}
+		Edge = NewObject<UStaticMeshComponent>(this, NAME_None, RF_Transient);
+		Edge->SetStaticMesh(CubeMesh);
+		Edge->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Edge->SetGenerateOverlapEvents(false);
+		Edge->SetCastShadow(false);
+		Edge->bReceivesDecals = false;
+		Edge->SetupAttachment(Content);
+		Edge->RegisterComponent();
+		PlateEdges.Add(Face, Edge);
+		const FColor* Color = BoxColors.Find(Face);
+		ApplyShapeColor(Edge, PlateEdgeMIDs.FindOrAdd(Edge), CCGraphic::Shade(Color ? *Color : Palette().Panel, PlateEdgeShade));
+	}
+	Edge->SetVisibility(bWant);
+	if (!bWant)
+	{
+		return;
+	}
+	// Behind the plate: its front face just behind the plate's back face, PlateDepth deep.
+	const FVector Front = ToLocal(X + W * 0.5f, Y + H * 0.5f, 0);
+	Edge->SetRelativeLocation(Front - FVector(ShapeThickness * 0.5f + PlateDepth * 0.5f, 0.f, 0.f));
+	Edge->SetRelativeRotation(FRotator::ZeroRotator);
+	Edge->SetRelativeScale3D(FVector(PlateDepth, W, H) / CCGraphic::CubeSize);
 }
 
 void ACCGraphicBase::PlaceText(UTextRenderComponent* Text, float X, float Y, float Size, int32 Layer) const
@@ -609,6 +739,13 @@ void ACCGraphicBase::ApplyShapeColor(UStaticMeshComponent* Box, TObjectPtr<UMate
 
 	MID->SetVectorParameterValue(ColorParameterName, FLinearColor(Color));
 	Box->SetMaterial(0, MID);
+
+	// A plate's edge slab follows its colour, darker.
+	BoxColors.Add(Box, Color);
+	if (TObjectPtr<UStaticMeshComponent>* Edge = PlateEdges.Find(Box))
+	{
+		ApplyShapeColor(*Edge, PlateEdgeMIDs.FindOrAdd(*Edge), CCGraphic::Shade(Color, PlateEdgeShade));
+	}
 }
 
 void ACCGraphicBase::ApplyTextStyle(UTextRenderComponent* Text, const FColor& Srgb) const
