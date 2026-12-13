@@ -582,7 +582,9 @@ void ACCTicker::LayoutCrawl()
 		const int32 Copies = FMath::Max(2, FMath::CeilToInt((W - WindowLeft) / LoopWidth) + 1);
 		for (int32 Copy = 0; Copy < Copies; ++Copy)
 		{
-			const float Base = WindowLeft + Copy * LoopWidth - CrawlOffset;
+			// The run moves in whole canvas pixels (1 px = 1 output pixel at 1080p), so letters never land between
+			// pixels and soften as they crawl; each letter keeps its exact place within the run, so spacing is even.
+			const float Base = FMath::RoundToFloat(WindowLeft + Copy * LoopWidth - CrawlOffset);
 			for (int32 Index = 0; Index < Run.Num(); ++Index)
 			{
 				const FCCTickerGlyph& G = Run[Index];
@@ -612,9 +614,7 @@ void ACCTicker::LayoutCrawl()
 					Glyph->SetTextRenderColor(ToTextColor(GlyphColor(G.Kind)));
 					SlotKeys[Slot] = Key;
 				}
-				// Whole canvas pixels (1 px = 1 output pixel at 1080p): a letter never lands between pixels, so its
-				// edges don't shimmer softer and sharper as it crawls.
-				Glyph->SetRelativeLocation(ToLocal(FMath::RoundToFloat(Left), CentreY + TextVerticalOffset, LayerCrawl));
+				Glyph->SetRelativeLocation(ToLocal(Left, CentreY + TextVerticalOffset, LayerCrawl));
 				Glyph->SetRelativeRotation(FRotator::ZeroRotator);
 				Glyph->SetVerticalAlignment(EVRTA_TextCenter);
 				if (!Glyph->IsVisible())

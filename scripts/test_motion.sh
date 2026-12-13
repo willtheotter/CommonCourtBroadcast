@@ -29,9 +29,10 @@ capture() {
   bad "$1: the capture did not finish"; return 1
 }
 compare() { python3 -I "$HERE/motion_report.py" compare "$CHK/$1-motion.txt" "$CHK/$2-motion.txt" "$3" "$4" "$5" || fails=$((fails + 1)); }
+# A property write without an undo transaction, so the level isn't marked as changed (no save prompt on quit).
 setprop() {
   curl -sS -o /dev/null -X PUT "$RC/remote/object/property" -H "Content-Type: application/json" \
-    --data "$(json 'dict(ObjectPath=a[0], PropertyName=a[1], PropertyValue={a[1]: float(a[2])}, Access="WRITE_ACCESS")' "$1" "$2" "$3")"
+    --data "$(json 'dict(ObjectPath=a[0], PropertyName=a[1], PropertyValue={a[1]: float(a[2])}, Access="WRITE_ACCESS", GenerateTransaction=False)' "$1" "$2" "$3")"
 }
 rect() { read_prop "$1" CanvasRect; }
 clear_all() {
