@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Check data/on_this_day.json: every ON THIS DAY item is sourced, dated and fits the ticker's crawl.
+"""Check data/on_this_day.json: every ON THIS DAY news item is sourced and fits the ticker's crawl.
 
     python3 -I scripts/verify_on_this_day.py
 
-For each of the five Classic dates (Jun 19, Jan 22, Nov 19, Oct 25, Feb 21): 1-6 items, oldest first; each item
-has a 4-digit year, text of 1-90 characters, at least one source besides the date article, every source with a
-title, a revision (oldid), a URL naming both and a quote; some quote states the month and day, and the year is in a
-quote or an article title; every number in the text is in a quote or a title. The credit fits (90). The payloads
-built for UpdateCrawl match. Prints each check and PASS or FAIL (exit 0 / 1).
+For each of the five Classic dates (2016 Jun 19, 2006 Jan 22, 2018 Nov 19, 2024 Oct 25, 2016 Feb 21): the
+source is that day's "Portal:Current events/YYYY Month D" page at a fixed revision (oldid in the URL); 1-6 items
+(fewer than 4 must say why in "skipped"); each item has its stored source text, its section, and the tag for that
+section; the headline is 1-90 characters with no "|"; every number in the headline is in the source text and every
+other word is in it or its topic line (a few joining words aside); no opinion words the source doesn't use; nothing from the skipped sections (attacks, disasters) and no words about
+deaths, attacks or crimes in the headline or its source text; the label is "ON THIS DAY · <date>" within 28
+characters; the credit is exact. Prints each check and PASS or FAIL (exit 0 / 1).
 """
 import os
 import re
@@ -18,38 +20,52 @@ sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 import on_this_day as otd  # noqa: E402
 
-MONTHS = {"01": "January", "02": "February", "06": "June", "10": "October", "11": "November"}
-CLASSIC_DATES = ["06-19", "01-22", "11-19", "10-25", "02-21"]
+CREDIT = "News: Wikipedia, Current events portal, CC BY-SA 4.0"
+DATES = {"06-19": ("2016 June 19", "JUNE 19, 2016"), "01-22": ("2006 January 22", "JAN. 22, 2006"),
+         "11-19": ("2018 November 19", "NOV. 19, 2018"), "10-25": ("2024 October 25", "OCT. 25, 2024"),
+         "02-21": ("2016 February 21", "FEB. 21, 2016")}
+SKIPPED_SECTIONS = {"Armed conflicts and attacks", "Disasters and accidents"}
+TONE = re.compile(r"\b(kill\w*|dead|deaths?|died|dies|attack\w*|shoot\w*|shot|bomb\w*|murder\w*|arrest\w*|sentenc\w*|"
+                  r"stab\w*|terror\w*|victim\w*|injur\w*|wound\w*|crash\w*)\b", re.I)
+OPINION = re.compile(r"\b(major|historic|shocking|stunning|controversial|best|worst|great|huge|massive|"
+                     r"amazing|disgrace\w*|outrage\w*|landmark|dramatic|surprise|surprising)\b", re.I)
+# Words a headline may add that aren't names: these may be capitalised in the source or not.
+GLUE = {"A", "AN", "THE", "OF", "IN", "ON", "AT", "FOR", "TO", "AND", "ITS", "IS", "ARE", "BY", "AS", "OVER",
+        "AFTER", "AMONG", "BETWEEN", "AGAINST", "FROM", "INCLUDING"}
 
 
 def checks(d):
-    yield "the five Classic dates", sorted(CLASSIC_DATES), sorted(d["dates"])
-    yield "credit fits (90) and names the licence", True, len(d["credit"]) <= 90 and "CC BY-SA 4.0" in d["credit"]
+    yield "the five Classic dates", sorted(DATES), sorted(d["dates"])
+    yield "credit", CREDIT, d["credit"]
     for mmdd, day in d["dates"].items():
-        month, dd = MONTHS[mmdd[:2]], str(int(mmdd[3:]))
+        page_date, label_date = DATES[mmdd]
+        pg = day["page"]
+        yield f"{mmdd}: page", f"Portal:Current events/{page_date}", pg["title"]
+        yield f"{mmdd}: revision in the URL", True, f"oldid={pg['oldid']}" in pg["url"] and pg["title"].replace(" ", "_") in pg["url"]
+        yield f"{mmdd}: label", f"ON THIS DAY · {label_date}", day["label"]
+        yield f"{mmdd}: label fits (28)", True, len(day["label"]) <= 28
         items = day["items"]
-        da = day["date_article"]
-        yield f"{mmdd}: date article {da['title']} with oldid", True, da["title"] == f"{month} {dd}" and str(da["oldid"]) in da["url"]
         yield f"{mmdd}: 1-6 items", True, 1 <= len(items) <= 6
-        yield f"{mmdd}: oldest first", sorted(i["year"] for i in items), [i["year"] for i in items]
-        for i in items:
-            tag = f"{mmdd} {i['year']}"
-            quotes = [s["quote"] for s in i["sources"]]
-            titles = [s["title"] for s in i["sources"]]
-            hay = " ".join(quotes + titles)
-            yield f"{tag}: year and text fit", True, re.fullmatch(r"\d{4}", str(i["year"])) is not None and 1 <= len(i["text"]) <= 90 and "|" not in i["text"]
-            yield f"{tag}: sourced beyond the date article", True, any(t != da["title"] for t in titles)
-            yield f"{tag}: every source has title, oldid, URL and quote", True, all(
-                s["title"] and s["quote"] and str(s["oldid"]) in s["url"] and s["title"].replace(" ", "_") in s["url"] for s in i["sources"])
-            event_quotes = [s["quote"] for s in i["sources"] if s["title"] != da["title"]]
-            day_said = any(re.search(rf"\b{month} {dd}\b|\b{dd} {month}\b", q) for q in event_quotes)
-            yield f"{tag}: an event-article quote states {month} {dd}", True, day_said
-            yield f"{tag}: year {i['year']} is in a quote or title", True, str(i["year"]) in hay
-            nums = re.findall(r"\d+(?:,\d{3})*", i["text"])
-            missing = [n for n in nums if n not in hay]
-            yield f"{tag}: numbers in the text are sourced {nums}", [], missing
+        if len(items) < 4:
+            yield f"{mmdd}: fewer than 4, and says why", True, bool(day.get("skipped"))
+        for n, i in enumerate(items, 1):
+            tag = f"{mmdd} #{n}"
+            src, text = i["source_text"], i["text"]
+            yield f"{tag}: source text stored", True, len(src) > 10
+            yield f"{tag}: tag is the section's", d["tags"].get(i["section"]), i["tag"]
+            yield f"{tag}: not from a skipped section", True, i["section"] not in SKIPPED_SECTIONS
+            yield f"{tag}: headline fits (90)", True, 1 <= len(text) <= 90 and "|" not in text
+            yield f"{tag}: tone (no deaths, attacks, crimes)", [], TONE.findall(text + " " + src)
+            # An opinion word passes only where the source itself uses it (a golf "major").
+            yield f"{tag}: no opinion words", [], [w for w in OPINION.findall(text) if w.lower() not in src.lower()]
+            nums = re.findall(r"\d+(?:[,.]\d+)*", text)
+            yield f"{tag}: numbers are in the source {nums}", [], [x for x in nums if x not in src]
+            words = [w for w in re.findall(r"[A-Z][A-Z'.\-]+", text) if w not in GLUE]
+            low = (src + " " + i["topic"]).upper()
+            missing = [w for w in words if w.strip(".'").rstrip("'S") not in low and w.strip(".") not in low]
+            yield f"{tag}: headline words are in the source", [], missing
         p = otd.payload(d, mmdd)
-        yield f"{mmdd}: payload", (otd.LABEL, len(items), d["credit"]), (p["Label"], len(p["Items"]), p["Credit"])
+        yield f"{mmdd}: payload", (day["label"], len(items), CREDIT), (p["Label"], len(p["Items"]), p["Credit"])
 
 
 def main():
