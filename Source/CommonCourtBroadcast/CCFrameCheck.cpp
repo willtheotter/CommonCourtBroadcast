@@ -314,6 +314,7 @@ TArray<FString> UCCFrameCheck::CheckProgramText(const FString& ExpectOnAir, cons
 		TArray<UPrimitiveComponent*> Parts;
 		Graphic->GetComponents(Parts);
 		FBox2D Covered(ForceInit);
+		int32 PlatesDrawn = 0, TextsDrawn = 0;
 		for (UPrimitiveComponent* Part : Parts)
 		{
 			const UTextRenderComponent* Text = Cast<UTextRenderComponent>(Part);
@@ -327,11 +328,18 @@ TArray<FString> UCCFrameCheck::CheckProgramText(const FString& ExpectOnAir, cons
 				continue;
 			}
 			Covered += Rect;
+			(Text ? TextsDrawn : PlatesDrawn) += Rect.GetArea() > 0.f ? 1 : 0;
 			if (!Graphic->bOnAir)
 			{
 				++Problems;
 				Out.Add(FString::Printf(TEXT("@offair|%s|%s|%s"), *Graphic->GetName(), *Part->GetName(), *RectText(Rect)));
 			}
+		}
+		// A graphic drawn as plates with no text on them at all (an empty lower third: bar and plate, no words).
+		if (PlatesDrawn > 0 && TextsDrawn == 0)
+		{
+			++Problems;
+			Out.Add(FString::Printf(TEXT("@emptyplate|%s|%s"), *Graphic->GetName(), *RectText(Covered)));
 		}
 		if (Graphic->bOnAir)
 		{
@@ -502,6 +510,10 @@ namespace CCMotion
 				{
 					VC->SetGameView(true);
 				}
+				if (!VC->IsRealtime())
+				{
+					VC->SetRealtime(true);
+				}
 				return VC;
 			}
 			First = First ? First : VC;
@@ -513,6 +525,11 @@ namespace CCMotion
 			First->UpdateViewForLockedActor();
 			First->SetGameView(true);
 			bLocked = true;
+		}
+		if (First && !First->IsRealtime())
+		{
+			// A viewport that isn't realtime keeps showing its last frame (a take out half done, say).
+			First->SetRealtime(true);
 		}
 		return First;
 	}

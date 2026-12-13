@@ -168,12 +168,15 @@ After A–D, with the editor restarted:
 - The pixels: `scripts/test_textpixels.sh` renders a frame through `ProgramCamera` with five graphics on air and
   checks that every string is drawn as letters (not a solid block, not missing), that no two letters of the
   ticker's crawl overlap, and that the frame holds exactly those five: nothing of an off-air graphic renders, no
-  two graphics overlap, no lit pixels outside them. It then proves the off-air check fails on a graphic caught
+  two graphics overlap, no lit pixels outside them, and no graphic draws plates with no text on them (an empty
+  plate: a bar and a plate but no words, on air or caught mid-transition). It then proves the off-air check fails on a graphic caught
   mid-TakeOut. The frame is saved to `Saved/CCChecks/program.png`.
 - One checkpoint at any time: `scripts/check_frame.sh <name> <expected on air…>` (or `none`), the same whole-frame
   checks on whatever is up, frame saved to `Saved/CCChecks/<name>.png`. `scripts/demo.sh` runs one after each sport
   and stops on a failure. `CheckProgramText` takes two optional inputs, `ExpectOnAir` (comma-separated actor names
   or classes, or `none`) and `FrameName`; the allowlist row is unchanged.
+  The motion capture sets the viewport it pilots to realtime: a viewport that isn't realtime keeps showing its last
+  frame, a take-out half done (bar and plate, text already gone).
   Ticker letters half under the label block or the end cap are measured but not judged (`CC_CLIP` in
   `scripts/frame_report.py`). The timing tests (`test_ticker.sh`, `test_qbduel.sh`) need the editor in front, or
   Editor Preferences → General → Performance → **Use Less CPU when in Background** unticked.

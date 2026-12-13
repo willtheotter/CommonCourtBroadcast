@@ -96,3 +96,7 @@ One line each: the decision, then why.
 
 - Videos not rendered unattended: the in-engine capture (StartMotionCapture) takes at most 30 frames per call and analyses each one, so continuous frames would need a new recorder in C++; screen capture (ffmpeg avfoundation) and writing to ~/Desktop can raise macOS permission prompts. REPORT.md gives the one-line command per video instead (ffmpeg screen capture, H.264, -preset veryfast, into ~/Desktop/broadcast-videos/).
 - Final demo.sh: after the editor was quit from outside a run (orderly exit at 21:59) and two reruns ran throttled with another app in front and the machine in active use (idle 0 s), I stopped live runs instead of repeatedly pulling the editor forward over someone using the Mac; the clean end-to-end run is in NEEDS_WILL.md. Every sport video passed live in full, and the full run passed its first six segments.
+
+## Before recording, 1: the empty lower third
+
+- Not reproduced in the ProgramCamera render (frame checks at that hold were clean, and the log shows each lower third taken out and finished); what was seen matches a take-out caught partway (the text goes first, then the plate, then the bar) on a viewport that wasn't redrawing. Fixes: the frame check now fails any graphic that draws plates with no text on them (@emptyplate), on air or mid-transition, and the motion capture sets the viewport it pilots to realtime. The lower third already refuses an empty headline.

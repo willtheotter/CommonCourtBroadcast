@@ -5,7 +5,7 @@ OK / FAIL / INFO, then END. Exits 1 if anything failed.
     rc_call "$CHECK" CheckProgramText '{...}' | sed '$d' | python3 -I scripts/frame_report.py
 
 Strings: every judged string must be drawn as letters (OK); SMALL ones aren't judged. Whole frame (the "@" lines):
-an off-air graphic with a visible part, two graphics drawing in the same place, lit pixels outside every on-air
+an off-air graphic with a visible part, a graphic drawing plates with no text on them, two graphics drawing in the same place, lit pixels outside every on-air
 graphic, and the on-air set against ExpectOnAir all fail.
 
 CC_CLIP (environment): "Actor:x0:x1;..." frame columns where that graphic's text is fully visible. A string of
@@ -66,10 +66,12 @@ def main():
             fail(f"off air but rendering: {f[1]}.{f[2]} at {f[3]}")
         elif kind == "@overlap":
             fail(f"{f[1]} and {f[2]} overlap at {f[3]}")
+        elif kind == "@emptyplate":
+            fail(f"{f[1]} draws plates with no text on them at {f[2]} (an empty graphic)")
         elif kind == "@stray":
             near = f" (off-air graphics there: {f[3]})" if f[3] else ""
             fail(f"{f[2]} lit pixels outside every on-air graphic, within {f[1]}{near}")
-    if not any(f[0] in ("@expect", "@offair", "@overlap", "@stray") for f in frame):
+    if not any(f[0] in ("@expect", "@offair", "@overlap", "@stray", "@emptyplate") for f in frame):
         print(f"OK {len(on_air)} on air as expected; nothing of an off-air graphic renders; no overlaps; no stray ink")
     print("END")
     return 1 if failed else 0
