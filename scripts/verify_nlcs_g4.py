@@ -66,6 +66,7 @@ def checks(t):
     """Yields (description, expected, got)."""
     plays, last = t["plays"], t["plays"][-1]
     yield "game", ("LAN202510170", "2025/10/17", "MIL", "LAN", "LOS03"), (t["game"], t["date"], t["away"], t["home"], t["site"])
+    yield "NLCS game 4 (series_game)", 4, t.get("series_game")
     yield "final LAD (LAN in the data)", TRUTH["final"]["LAN"], last["home_after"]
     yield "final MIL", TRUTH["final"]["MIL"], last["away_after"]
     yield "innings", TRUTH["innings"], max(p["inning"] for p in plays)

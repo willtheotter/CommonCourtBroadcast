@@ -51,6 +51,8 @@ enum class ECCSlot : uint8
 	Ticker,
 	/** Racing leaderboard tower down the left side. */
 	Tower,
+	/** Full-frame slate (title card, credits): alone on air. */
+	Slate,
 };
 
 /**

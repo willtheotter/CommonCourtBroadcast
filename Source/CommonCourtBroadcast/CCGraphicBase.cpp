@@ -237,6 +237,7 @@ const TCHAR* ACCGraphicBase::SlotName(ECCSlot InSlot)
 	case ECCSlot::Card: return TEXT("card");
 	case ECCSlot::Ticker: return TEXT("ticker");
 	case ECCSlot::Tower: return TEXT("tower");
+	case ECCSlot::Slate: return TEXT("slate");
 	}
 	return TEXT("?");
 }

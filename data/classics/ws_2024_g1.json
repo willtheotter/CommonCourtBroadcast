@@ -3,6 +3,7 @@
  "date": "2024/10/25",
  "site": "LOS03",
  "gametype": "worldseries",
+ "series_game": 1,
  "away": "NYA",
  "home": "LAN",
  "players": {
@@ -5354,7 +5355,7 @@
   "retrieved": "2026-12-12",
   "terms": "Retrosheet notice (https://www.retrosheet.org/notice.txt): any use is allowed; the notice must appear prominently. No guarantee of accuracy.",
   "credit": "The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at \"www.retrosheet.org\".",
-  "changes": "Only this game; game state (outs, runners, score, count before each pitch) replayed from the events; trajectory and zone split out of the event modifiers. No values added.",
+  "changes": "Only this game; game state (outs, runners, score, count before each pitch) replayed from the events; trajectory and zone split out of the event modifiers; series_game counted from the game ids in the member file. No values added.",
   "not_in_source": "pitch speed, pitch type, pitch location, strike zone, hit coordinates, exit speed, distance"
  }
 }

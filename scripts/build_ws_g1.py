@@ -179,14 +179,18 @@ def build(zpath, game_id=GAME_ID, member=MEMBER, zip_url=ZIP_URL, out_path=OUT, 
     zbytes = open(zpath, "rb").read()
     with zipfile.ZipFile(zpath) as z:
         eve = z.read(MEMBER)
-    lines, keep = [], False
+    lines, keep, ids = [], False, []
     for raw in eve.decode("latin-1").splitlines():
         if raw.startswith("id,"):
+            ids.append(raw.strip()[3:])
             keep = raw.strip() == f"id,{GAME_ID}"
         elif keep:
             lines.append(raw.strip())
     if not lines:
         sys.exit(f"{GAME_ID} not found in {MEMBER}")
+    # The game's number in its series: the member file holds one series; ids end in date (YYYYMMDD) and the
+    # game-of-the-day digit, so their order by that is the order played.
+    series_game = 1 + sum(1 for i in ids if i[3:] < GAME_ID[3:])
 
     info, names = {}, {}
     lineup = {0: {}, 1: {}}  # side -> batting order -> player
@@ -300,6 +304,7 @@ def build(zpath, game_id=GAME_ID, member=MEMBER, zip_url=ZIP_URL, out_path=OUT, 
 
     out = {
         "game": GAME_ID, "date": info.get("date"), "site": info.get("site"), "gametype": info.get("gametype"),
+        "series_game": series_game,
         "away": info["visteam"], "home": info["hometeam"],
         "players": dict(sorted(names.items())),
         "plays": plays,
@@ -312,7 +317,8 @@ def build(zpath, game_id=GAME_ID, member=MEMBER, zip_url=ZIP_URL, out_path=OUT, 
                      "must appear prominently. No guarantee of accuracy.",
             "credit": NOTICE,
             "changes": "Only this game; game state (outs, runners, score, count before each pitch) replayed from "
-                       "the events; trajectory and zone split out of the event modifiers. No values added.",
+                       "the events; trajectory and zone split out of the event modifiers; series_game counted from "
+                       "the game ids in the member file. No values added.",
             "not_in_source": "pitch speed, pitch type, pitch location, strike zone, hit coordinates, exit speed, "
                              "distance",
         },

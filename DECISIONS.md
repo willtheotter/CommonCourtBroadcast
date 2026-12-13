@@ -126,3 +126,12 @@ One line each: the decision, then why.
 - The motion check compares each transform with frames at rest; the tower flight's rest frames have the tower and the card both on air, the same rows as mid-flight (with only the tower, the extra card rows counted as doubling).
 - The motion check reads the editor's viewport: it needs the editor window full size (it opened at 901x858 after a rebuild, and the capture showed an unlit scene); it was maximized before the run.
 
+## Before recording, 4: title and credit slates
+
+- One full-frame graphic (CC Slate) serves both the openers and the end card. It covers the whole title-safe area, so TakeIn is refused while anything else is on air; each Classic's segment opens with it after CLEAR.
+- Every fact comes from the data files (scripts/slates.py, which `check` verifies against them): event, date and venue. The ballpark name for the two Dodger Stadium games comes from Retrosheet's park codes (data/classics/parks.json, built by scripts/build_parks.py), and the game number in the series from Retrosheet's own game ids (build_ws_g1.py now writes series_game: WS 1, NLCS 4). Nothing typed in by hand.
+- Wording: "CLASSIC" kicker and a REPLAY tag on each opener; titles as the data names the game (Kobe's 81 as TOR AT LAL; Rams 54, Chiefs 51; Super Bowl LI).
+- End card: every credit line in full, 24 px; the Retrosheet notice on two lines, never shortened; a line that wouldn't fit in full is refused rather than cut.
+- Each opener holds 2 s, the end card 4.5 s plus a frame check of each.
+- The slate was placed in level Main by scripts/place_actors.py (editor Python: spawns the missing class at its canvas spot, yaw -90, saves the level).
+

@@ -4,17 +4,19 @@
 #   run_demo g7 kobe            # CLEAR, Game 7, CLEAR, Kobe's 81, CLEAR
 #
 # Segments: g7 kobe rams brady ws ohtani daytona. Each one:
-#   - opens with a section lower third for that Classic (the replay's own opener where it has one: Game 7,
-#     Super Bowl LI and the NLCS carry their data credit on it), REPLAY tag;
+#   - opens on a full-frame title slate, about 3 s: CLASSIC · <event> · <date> · <venue>, REPLAY tag, all from the
+#     data files (scripts/slates.py); Game 7, Super Bowl LI and the NLCS then have their replay's own opener lower
+#     third with its data credit;
 #   - crawls that Classic's ON THIS DAY news on the ticker (data/on_this_day.json, Wikipedia, CC BY-SA 4.0);
 #   - plays its replay at 5x with --camera: slow push-ins on the key moments, which hold 7 s (Kobe's 81: the
 #     camera orbits the court on the final line);
 #   - ends on a frame check of its final state (scripts/check_frame.sh), held 6 s.
+# After the last segment, an end slate lists every data credit in full (held 6 s).
 # run_demo dry-runs every replay it will use first, then CLEARs (scripts/clear_all.sh: everything off air,
 # DATA DELAYED off, camera to Program, empty-frame check) at the start, between segments and at the end. Any
 # failure stops the run. Every cue prints the elapsed time; frames go to Saved/CCChecks/demo-<name>.png.
 #
-# Unreal must be open with level Main, all thirteen graphics and the CC Camera Rig placed. Keep the editor in
+# Unreal must be open with level Main, all fourteen graphics (the slate too) and the CC Camera Rig placed. Keep the editor in
 # front (the crawl and the camera follow the frame rate). Talks to 127.0.0.1:30010 only.
 set -euo pipefail
 HERE="${HERE:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
@@ -61,13 +63,26 @@ at() {
   cue "$2"
 }
 section() { S0="$(now)"; cue "== $1"; }
-# section_lower <headline> <subtitle>: the lower third that opens a Classic, REPLAY tag, 5 s.
-section_lower() {
-  lower "$1" "$2" REPLAY ""
-  take "$LOWER" In
-  sleep 5
-  take "$LOWER" Out
-  sleep 1
+# slate <classic>: the full-frame title slate that opens a Classic (scripts/slates.py open <classic>), checked
+# (title safe, text size) while it's up, about 3 s in all.
+slate() {
+  local p; p="$(python3 -I "$HERE/slates.py" open "$1")"
+  cue "Slate: $(python3 -I -c 'import json,sys; s=json.loads(sys.argv[1]); print(" · ".join(x for x in (s["Kicker"], s["Title"], s["Subtitle"]) if x) + " [" + s["Tag"] + "]")' "$p")"
+  call "$SLATE" UpdateSlate "$p"
+  take "$SLATE" In
+  checkpoint "slate-$1" "$SLATE"
+  take "$SLATE" Out
+  sleep 0.6
+}
+# end_slate: every data credit, in full, 6 s.
+end_slate() {
+  cue "End slate: DATA CREDITS, every credit line in full"
+  call "$SLATE" UpdateSlate "$(python3 -I "$HERE/slates.py" credits)"
+  take "$SLATE" In
+  checkpoint credits "$SLATE"
+  sleep 4.5
+  take "$SLATE" Out
+  sleep 0.6
 }
 # replay <script> <args...>: at REPLAY_SPEED with camera push-ins; prints its ground-truth check and the camera
 # cues; a failed check stops the demo.
@@ -87,6 +102,7 @@ replay() {
 
 seg_g7() {
   section "Basketball classic: 2016 NBA Finals Game 7, ${REPLAY_SPEED}x"
+  slate g7
   cue "Ticker on: ON THIS DAY · JUNE 19, 2016"
   otd 06-19; take "$TICK" In
   cue "Replay: opener lower third (Wikipedia credit), the bug through the quarters, then the 4th; push-ins and ${HOLD} s on THE BLOCK and THE SHOT; FINAL with the stat card"
@@ -98,8 +114,7 @@ seg_g7() {
 
 seg_kobe() {
   section "Basketball classic: Kobe Bryant's 81"
-  at 0.5 "Section lower third: KOBE BRYANT · 81 POINTS"
-  section_lower "KOBE BRYANT · 81 POINTS" "CLASSIC · LAKERS 122, RAPTORS 104 · JAN 22, 2006"
+  slate kobe
   otd 01-22
   at 7 "Shot chart on: end of the 3rd (FG 21-33), REPLAY; ticker on: ON THIS DAY · JAN. 22, 2006"
   chart --payload-period 3
@@ -128,7 +143,7 @@ seg_kobe() {
 
 seg_rams() {
   section "Football classic: Rams 54, Chiefs 51 from Q4 2:55, ${REPLAY_SPEED}x"
-  section_lower "RAMS 54, CHIEFS 51" "CLASSIC · NOV 19, 2018 · LOS ANGELES MEMORIAL COLISEUM"
+  slate rams
   cue "Ticker on: ON THIS DAY · NOV. 19, 2018"
   otd 11-19; take "$TICK" In
   cue "Replay: football bug, QB duel / pass chart, TD lower thirds; push-in and ${HOLD} s on Everett's 40-yd TD"
@@ -146,6 +161,7 @@ seg_rams() {
 
 seg_brady() {
   section "Football classic: Super Bowl LI (Brady), from the tying drive through overtime, ${REPLAY_SPEED}x"
+  slate sb51
   cue "Ticker on: ON THIS DAY · FEB. 5, 2017"
   otd 02-05; take "$TICK" In
   cue "Replay: opener lower third (nflverse credit), football bug, Brady's pass chart / QB line card; push-ins and ${HOLD} s on the tying 2-pt catch and the OT touchdown; FINAL/OT, White's line, 31 STRAIGHT POINTS, FIRST SUPER BOWL DECIDED IN OT"
@@ -157,7 +173,7 @@ seg_brady() {
 
 seg_ws() {
   section "Baseball classic: 2024 World Series Game 1, bottom of the 10th, ${REPLAY_SPEED}x"
-  section_lower "WORLD SERIES GAME 1" "CLASSIC · YANKEES AT DODGERS · OCT 25, 2024"
+  slate ws
   cue "Ticker on: ON THIS DAY · OCT. 25, 2024"
   otd 10-25; take "$TICK" In
   cue "Replay: baseball bug, pitch card; push-in and ${HOLD} s on Freeman's slam (FINAL/10), then the spray chart"
@@ -173,6 +189,7 @@ seg_ws() {
 
 seg_ohtani() {
   section "Baseball classic: Ohtani, 2025 NLCS Game 4, highlights, ${REPLAY_SPEED}x"
+  slate nlcs
   cue "Ticker on: ON THIS DAY · OCT. 17, 2025"
   otd 10-17; take "$TICK" In
   cue "Replay: opener lower third (Retrosheet), baseball bug, pitch card, his spray chart; push-ins and ${HOLD} s on each home run, the 10th strikeout and his exit; FINAL, the two-way line, SWEEP 4-0 · NLCS MVP, FIRST PITCHER WITH 3 HR, 10 K"
@@ -184,7 +201,7 @@ seg_ohtani() {
 
 seg_daytona() {
   section "Racing classic: 2016 Daytona 500, the last lap, ${REPLAY_SPEED}x"
-  section_lower "2016 DAYTONA 500" "CLASSIC · FEB 21, 2016 · DAYTONA INTERNATIONAL SPEEDWAY"
+  slate daytona
   cue "Ticker on: ON THIS DAY · FEB. 21, 2016"
   otd 02-21; take "$TICK" In
   cue "Replay: leader tower, lead-change lower third, the flag, tower pages, then the top four fly into the photo finish card (0.010 s) with a push-in"
@@ -213,6 +230,7 @@ dry_run_for() {
 run_demo() {
   rc_up || exit 1
   python3 -I "$HERE/verify_on_this_day.py" >/dev/null || { echo "The ON THIS DAY data fails its check; not starting." >&2; exit 1; }
+  python3 -I "$HERE/slates.py" check >/dev/null || { echo "The slates fail their check (scripts/slates.py check); not starting." >&2; exit 1; }
   local s
   for s in "$@"; do
     dry_run_for "$s" >/dev/null 2>&1 || { echo "The $s replay dry run failed; not starting." >&2; exit 1; }
@@ -221,9 +239,9 @@ run_demo() {
   CARD="$(find_actor CCStatCard)"; CHART="$(find_actor CCShotChart)"; FBUG="$(find_actor CCFootballBug)"
   DUEL="$(find_actor CCQBDuel)"; PASS="$(find_actor CCPassChart)"; BBUG="$(find_actor CCBaseballBug)"
   PITCH="$(find_actor CCPitchSequence)"; SPRAY="$(find_actor CCSprayChart)"; TOWER="$(find_actor CCLeaderTower)"
-  PHOTO="$(find_actor CCPhotoFinish)"; RIG="$(find_actor CCCameraRig)"
+  PHOTO="$(find_actor CCPhotoFinish)"; RIG="$(find_actor CCCameraRig)"; SLATE="$(find_actor CCSlate)"
   local g away=""
-  for g in "$BUG" "$TICK" "$LOWER" "$CARD" "$CHART" "$FBUG" "$DUEL" "$PASS" "$BBUG" "$PITCH" "$SPRAY" "$TOWER" "$PHOTO"; do
+  for g in "$BUG" "$TICK" "$LOWER" "$CARD" "$CHART" "$FBUG" "$DUEL" "$PASS" "$BBUG" "$PITCH" "$SPRAY" "$TOWER" "$PHOTO" "$SLATE"; do
     [ "$(read_prop "$g" bFacesCamera)" = True ] || away="$away ${g##*.}"
   done
   [ -z "$away" ] || { echo "Facing away from ProgramCamera (Rotation Z must be -90):$away. Not starting." >&2; exit 1; }
@@ -236,9 +254,10 @@ run_demo() {
   for s in "$@"; do
     i=$((i + 1))
     "seg_$s"
-    if [ "$i" -lt $# ]; then cue "CLEAR"; clear_all "clear-$s"; fi
+    cue "CLEAR"; clear_all "clear-$s"
   done
-  section "End: CLEAR"
+  section "End: credits, CLEAR"
+  end_slate
   clear_all end
   cue "Done: everything is off air, data live, camera on Program."
 }

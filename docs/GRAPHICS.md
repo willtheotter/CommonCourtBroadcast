@@ -31,7 +31,7 @@ of both materials with an opacity parameter.
 
 ## Slots
 
-The screen has five slots (the web app's four plus `tower`) and one graphic per slot is on air:
+The screen has six slots (the web app's four plus `tower` and `slate`) and one graphic per slot is on air:
 
 | Slot | Graphics |
 |---|---|
@@ -40,6 +40,7 @@ The screen has five slots (the web app's four plus `tower`) and one graphic per 
 | `card` | stat card, shot chart |
 | `ticker` | ticker |
 | `tower` | leader tower (racing) |
+| `slate` | slate: a full-frame title card before each Classic and the end card with every data credit (1728x972, the whole title-safe area, so TakeIn is refused while anything else is on air) |
 
 - **TakeIn takes the slot's other graphic out first**, and logs it:
   `CCShotChart_1: TakeIn takes CCStatCard_1 out of slot card`. That one **cuts** out (`TakeOut (cut)`, no

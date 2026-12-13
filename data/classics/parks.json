@@ -1,0 +1,23 @@
+{
+ "parks": {
+  "LOS03": {
+   "name": "Dodger Stadium",
+   "city": "Los Angeles",
+   "state": "CA"
+  }
+ },
+ "source": {
+  "name": "Retrosheet park codes (parkcode.txt)",
+  "files": [
+   {
+    "url": "https://www.retrosheet.org/parkcode.txt",
+    "sha256": "684054aba6f8e5e38331b61905eeef2e5df0ea201a3453538012db4afa64bc9f",
+    "bytes": 20707
+   }
+  ],
+  "retrieved": "2026-12-13",
+  "terms": "Retrosheet notice (https://www.retrosheet.org/notice.txt): any use is allowed; the notice must appear prominently. No guarantee of accuracy.",
+  "credit": "The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at \"www.retrosheet.org\".",
+  "changes": "Only the park codes the Classics' event files name; only name, city and state."
+ }
+}
