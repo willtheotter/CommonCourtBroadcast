@@ -183,6 +183,13 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Graphic|Transition", meta = (ClampMin = "1"))
 	float SweepWidth = 110.f;
 
+	/** Scores roll when they change on air: the old value slides up and fades out as the new one rises in. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Graphic|Transition")
+	bool bRollScores = true;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Graphic|Transition", meta = (ClampMin = "0.05", UIMax = "1", Units = "s"))
+	float RollSeconds = 0.35f;
+
 	/** How far the band lightens the plate toward white (0..1, in linear light). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Graphic|Transition", meta = (ClampMin = "0", ClampMax = "1"))
 	float SweepStrength = 0.015f;
@@ -330,6 +337,13 @@ protected:
 	/** Colours Box through a dynamic instance of the resolved shape material. */
 	void ApplyShapeColor(UStaticMeshComponent* Box, TObjectPtr<UMaterialInstanceDynamic>& MID, const FColor& Color);
 
+	/**
+	 * Call after Text has its new value and the layout has run: if the graphic is fully on air and the value
+	 * changed from OldValue (not empty), the old value rolls up and fades into Background's colour while the new
+	 * one rises in from below and fades up. Background is the box the text sits on.
+	 */
+	void RollText(UTextRenderComponent* Text, const FString& OldValue, UStaticMeshComponent* Background);
+
 	/** Font, text material and colour for one text component. */
 	void ApplyTextStyle(UTextRenderComponent* Text, const FColor& Srgb) const;
 
@@ -390,6 +404,26 @@ private:
 	/** Places every band at sweep position T (0..1); T < 0 hides them. */
 	void PlaceSweeps(float T);
 	UStaticMeshComponent* MakeRuntimeBox();
+
+	/** Score rolls in progress: the text, its rest place and colours, and the copy showing the old value. */
+	struct FCCRoll
+	{
+		TWeakObjectPtr<UTextRenderComponent> Text;
+		TWeakObjectPtr<UTextRenderComponent> Old;
+		FVector Rest = FVector::ZeroVector;
+		FColor Ink;
+		FColor Back;
+		float Elapsed = 0.f;
+	};
+	TArray<FCCRoll> Rolls;
+
+	UPROPERTY(Transient)
+	TMap<TObjectPtr<UTextRenderComponent>, TObjectPtr<UTextRenderComponent>> RollCopies;
+
+	FTSTicker::FDelegateHandle RollTicker;
+	bool OnRollTicker(float DeltaSeconds);
+	/** Puts one roll at time T (0..1); T >= 1 leaves the text at rest in its colour and hides the copy. */
+	void PlaceRoll(const FCCRoll& Roll, float T) const;
 	TSet<TWeakObjectPtr<UPrimitiveComponent>> StaggerHidden;
 
 	UPROPERTY(Transient)

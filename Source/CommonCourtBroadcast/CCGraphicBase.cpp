@@ -101,6 +101,11 @@ void ACCGraphicBase::BeginDestroy()
 		FTSTicker::RemoveTicker(SweepTicker);
 		SweepTicker.Reset();
 	}
+	if (RollTicker.IsValid())
+	{
+		FTSTicker::RemoveTicker(RollTicker);
+		RollTicker.Reset();
+	}
 	Super::BeginDestroy();
 }
 
@@ -363,6 +368,117 @@ bool ACCGraphicBase::OnSweepTicker(float DeltaSeconds)
 		return false;
 	}
 	PlaceSweeps(T);
+	return true;
+}
+
+void ACCGraphicBase::RollText(UTextRenderComponent* Text, const FString& OldValue, UStaticMeshComponent* Background)
+{
+	if (!Text || !bRollScores || OldValue.IsEmpty() || Text->Text.ToString() == OldValue)
+	{
+		return;
+	}
+	// A roll already under way on this text ends where it is going.
+	for (int32 i = Rolls.Num() - 1; i >= 0; --i)
+	{
+		if (Rolls[i].Text == Text)
+		{
+			PlaceRoll(Rolls[i], 1.f);
+			Rolls.RemoveAt(i);
+		}
+	}
+	// Only when the graphic is fully on air: off air or moving, the new value simply shows.
+	if (!bOnAir || Progress < 1.f || TargetProgress < 1.f || !GetWorld() || HasAnyFlags(RF_ClassDefaultObject | RF_ArchetypeObject))
+	{
+		return;
+	}
+
+	TObjectPtr<UTextRenderComponent>& Copy = RollCopies.FindOrAdd(Text);
+	if (!Copy)
+	{
+		Copy = NewObject<UTextRenderComponent>(this, NAME_None, RF_Transient);
+		Copy->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Copy->SetCastShadow(false);
+		Copy->SetupAttachment(Text->GetAttachParent() ? Text->GetAttachParent() : Content.Get());
+		Copy->RegisterComponent();
+	}
+	Copy->SetFont(Text->Font);
+	Copy->SetTextMaterial(Text->TextMaterial);
+	Copy->SetWorldSize(Text->WorldSize);
+	Copy->SetHorizontalAlignment(Text->HorizontalAlignment);
+	Copy->SetVerticalAlignment(Text->VerticalAlignment);
+	Copy->SetXScale(Text->XScale);
+	Copy->SetYScale(Text->YScale);
+	Copy->SetHorizSpacingAdjust(Text->HorizSpacingAdjust);
+	Copy->SetText(FText::FromString(OldValue));
+	Copy->SetRelativeRotation(Text->GetRelativeRotation());
+
+	FCCRoll& Roll = Rolls.AddDefaulted_GetRef();
+	Roll.Text = Text;
+	Roll.Old = Copy.Get();
+	Roll.Rest = Text->GetRelativeLocation();
+	Roll.Ink = Text->TextRenderColor;
+	const FColor* Back = Background ? BoxColors.Find(Background) : nullptr;
+	Roll.Back = ToTextColor(Back ? *Back : Palette().Panel);
+	PlaceRoll(Roll, 0.f);
+
+	if (!RollTicker.IsValid())
+	{
+		RollTicker = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateUObject(this, &ACCGraphicBase::OnRollTicker));
+	}
+}
+
+void ACCGraphicBase::PlaceRoll(const FCCRoll& Roll, float T) const
+{
+	UTextRenderComponent* Text = Roll.Text.Get();
+	UTextRenderComponent* Old = Roll.Old.Get();
+	if (!Text)
+	{
+		return;
+	}
+	const float E = 1.f - FMath::Pow(1.f - FMath::Clamp(T, 0.f, 1.f), 3.f);
+	// Up is local +Z. A short travel (under half the letters' height), and the old value is gone by half way,
+	// so neither ever leaves its own row or crosses the plate's edge.
+	const float Travel = Text->WorldSize * 0.3f;
+	auto Mix = [](const FColor& A, const FColor& B, float Alpha)
+	{
+		return FColor(uint8(FMath::RoundToInt(FMath::Lerp(float(A.R), float(B.R), Alpha))), uint8(FMath::RoundToInt(FMath::Lerp(float(A.G), float(B.G), Alpha))),
+			uint8(FMath::RoundToInt(FMath::Lerp(float(A.B), float(B.B), Alpha))), 255);
+	};
+	const bool bDone = T >= 1.f;
+	Text->SetRelativeLocation(Roll.Rest - FVector(0.f, 0.f, bDone ? 0.f : Travel * (1.f - E)));
+	Text->SetTextRenderColor(bDone ? Roll.Ink : Mix(Roll.Back, Roll.Ink, E));
+	if (Old)
+	{
+		Old->SetRelativeLocation(Roll.Rest + FVector(0.f, 0.f, Travel * E));
+		Old->SetTextRenderColor(Mix(Roll.Ink, Roll.Back, FMath::Min(1.f, E * 2.f)));
+		Old->SetVisibility(!bDone && E < 0.5f && IsShowing() && Text->IsVisible());
+		if (bDone)
+		{
+			// Empty, so the graphic's own show/hide pass can't bring the old value back later.
+			Old->SetText(FText::GetEmpty());
+		}
+	}
+}
+
+bool ACCGraphicBase::OnRollTicker(float DeltaSeconds)
+{
+	const float Step = FMath::Min(DeltaSeconds, 0.1f);
+	for (int32 i = Rolls.Num() - 1; i >= 0; --i)
+	{
+		FCCRoll& Roll = Rolls[i];
+		Roll.Elapsed += Step;
+		const float T = !IsShowing() ? 1.f : Roll.Elapsed / FMath::Max(RollSeconds, KINDA_SMALL_NUMBER);
+		PlaceRoll(Roll, T);
+		if (T >= 1.f)
+		{
+			Rolls.RemoveAt(i);
+		}
+	}
+	if (Rolls.IsEmpty())
+	{
+		RollTicker.Reset();
+		return false;
+	}
 	return true;
 }
 

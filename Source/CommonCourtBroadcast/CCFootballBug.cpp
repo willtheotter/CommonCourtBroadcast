@@ -261,6 +261,8 @@ void ACCFootballBug::ApplyLook()
 
 void ACCFootballBug::RefreshContent()
 {
+	const FString OldAway = AwayScoreText->Text.ToString();
+	const FString OldHome = HomeScoreText->Text.ToString();
 	AwayNameText->SetText(FText::FromString(ShownAway));
 	HomeNameText->SetText(FText::FromString(ShownHome));
 	AwayScoreText->SetText(FText::FromString(ShownAwayScore));
@@ -273,6 +275,8 @@ void ACCFootballBug::RefreshContent()
 	TagText->SetText(FText::FromString(ShownTag));
 	ApplyLook(); // stripe colours and the delayed clock follow the data
 	ApplyLayout();
+	RollText(AwayScoreText, OldAway, AwayScoreBox);
+	RollText(HomeScoreText, OldHome, HomeScoreBox);
 }
 
 void ACCFootballBug::ApplyLayout()

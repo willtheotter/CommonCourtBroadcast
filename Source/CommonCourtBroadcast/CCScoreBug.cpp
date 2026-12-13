@@ -88,12 +88,16 @@ void ACCScoreBug::CommitLatestToShown()
 
 void ACCScoreBug::RefreshContent()
 {
+	const FString OldHome = HomeScoreText->Text.ToString();
+	const FString OldAway = AwayScoreText->Text.ToString();
 	HomeText->SetText(FText::FromString(ShownHome));
 	HomeScoreText->SetText(FText::FromString(ShownHomeScore));
 	AwayText->SetText(FText::FromString(ShownAway));
 	AwayScoreText->SetText(FText::FromString(ShownAwayScore));
 	ClockText->SetText(FText::FromString(ShownClock));
 	StatusText->SetText(FText::FromString(bDataDelayed ? DelayedText : ShownStatus));
+	RollText(HomeScoreText, OldHome, Plate);
+	RollText(AwayScoreText, OldAway, Plate);
 }
 
 // ---------------------------------------------------------------------------

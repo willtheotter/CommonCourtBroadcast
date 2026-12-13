@@ -296,6 +296,8 @@ void ACCBaseballBug::ApplyLook()
 
 void ACCBaseballBug::RefreshContent()
 {
+	const FString OldAway = AwayRunsText->Text.ToString();
+	const FString OldHome = HomeRunsText->Text.ToString();
 	AwayNameText->SetText(FText::FromString(ShownAway));
 	HomeNameText->SetText(FText::FromString(ShownHome));
 	AwayRunsText->SetText(FText::FromString(ShownAwayRuns));
@@ -308,6 +310,8 @@ void ACCBaseballBug::RefreshContent()
 	TagText->SetText(FText::FromString(ShownTag));
 	ApplyLook(); // stripes, bases, outs and the delayed count follow the data
 	ApplyLayout();
+	RollText(AwayRunsText, OldAway, AwayRunsBox);
+	RollText(HomeRunsText, OldHome, HomeRunsBox);
 }
 
 void ACCBaseballBug::PlaceDiamond(UStaticMeshComponent* Box, float CX, float CY, float Across, int32 Layer) const
