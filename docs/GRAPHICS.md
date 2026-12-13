@@ -102,6 +102,8 @@ Current list (all `bAllowChildClasses=False`):
 | `/Script/CommonCourtBroadcast.CCTicker` | `SetDataDelayed` |
 | `/Script/CommonCourtBroadcast.CCTicker` | `TakeIn` |
 | `/Script/CommonCourtBroadcast.CCTicker` | `TakeOut` |
+| `/Script/CommonCourtBroadcast.CCCameraRig` | `CameraMove` ([CAMERA.md](CAMERA.md)) |
+| `/Script/CommonCourtBroadcast.CCCameraRig` | `Program` |
 
 The pixel check (`scripts/test_textpixels.sh`) calls one static function on the class default object
 `/Script/CommonCourtBroadcast.Default__CCFrameCheck`; its row:
@@ -109,6 +111,7 @@ The pixel check (`scripts/test_textpixels.sh`) calls one static function on the 
 | Class Path | Function Name |
 |---|---|
 | `/Script/CommonCourtBroadcast.CCFrameCheck` | `CheckProgramText` |
+| `/Script/CommonCourtBroadcast.CCFrameCheck` | `StartMotionCapture` (the motion check, [FRAME.md](FRAME.md) E) |
 
 It only renders a frame through `ProgramCamera`, writes it to the fixed path `Saved/CCChecks/program.png` and
 returns measurements; it takes no paths or text from the caller.

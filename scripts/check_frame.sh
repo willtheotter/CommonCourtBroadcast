@@ -5,6 +5,7 @@
 #   - any string is drawn as a block or not at all,
 #   - any part of an off-air graphic renders, or there are lit pixels outside every on-air graphic,
 #   - two graphics draw in the same place.
+# If a CC Camera Rig is mid-move, it waits (up to 15 s) for the camera to be back on the program frame first.
 #
 #   scripts/check_frame.sh <name> <expected on air...>     e.g. check_frame.sh kobe CCShotChart CCTicker
 #   scripts/check_frame.sh clear none                      an empty frame
@@ -18,6 +19,14 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 name="$1"; shift
 names=("${@##*.}")   # object paths work too: /Game/Main.Main:PersistentLevel.CCScoreBug_1 -> CCScoreBug_1
 expect="$(IFS=,; echo "${names[*]}")"
+# Frame checks judge the program frame only: if a camera move is under way (CC Camera Rig), wait for it to end.
+if rig="$(OBJECT_PATH= find_actor CCCameraRig 2>/dev/null)"; then
+  for _ in $(seq 1 60); do [ "$(read_prop "$rig" bOnProgramFrame)" = True ] && break; sleep 0.25; done
+  if [ "$(read_prop "$rig" bOnProgramFrame)" != True ]; then
+    echo "  CHECK $name: FAIL the camera is still moving after 15 s (CCCameraRig CurrentPreset $(read_prop "$rig" CurrentPreset))"
+    exit 1
+  fi
+fi
 out="$(rc_call "/Script/CommonCourtBroadcast.Default__CCFrameCheck" CheckProgramText \
   "$(json 'dict(ExpectOnAir=a[0], FrameName=a[1])' "$expect" "$name")" 2>&1)" || true
 if ! grep -q '^HTTP 200$' <<<"$out"; then

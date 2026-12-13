@@ -10,3 +10,4 @@ One line each: the decision, then why.
 - Crawl letters snapped to whole canvas pixels (1 canvas px = 1 output px at 1080p).
 - The editor viewport piloting ProgramCamera is put in game view (no grid): the measured TSR baseline showed the editor grid behind the program.
 - Motion check limits: moving text may have edges at most 15% + 0.6 px wider than at rest, and (crawl) at most 1.15x the edges per row (1.2x for cards and lower thirds); under TSR the crawl reached 1.31x, with FXAA 1.03x. Rolling digits skip the edge count (two digits overlap by design mid-roll).
+- Camera rig: frame checks wait (up to 15 s) for the camera to be back on the program frame, so a checkpoint never judges a moved frame.
