@@ -177,6 +177,15 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Layout", meta = (ClampMin = "0", ClampMax = "80"))
 	float CourtTilt = 22.f;
 
+	/**
+	 * Aim the tilted court at ProgramCamera: the half-court edge stands out toward the viewer, so the camera sees it
+	 * magnified and (the card being off centre) pushed outward, past the card and title safe. When on, the court is
+	 * scaled and shifted about that edge so that, seen from the program frame, the edge lands exactly where the flat
+	 * court's would: still tilted, inside the card. Uses the camera rig's program frame if there is one.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Layout")
+	bool bAimCourtAtCamera = true;
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Layout", meta = (ClampMin = "0.5"))
 	float LineThickness = 2.f;
 
@@ -320,6 +329,8 @@ protected:
 	virtual bool TickAnimation(float DeltaSeconds) override;
 
 private:
+	/** The program camera's place in this actor's local space (the rig's program frame if there is one). */
+	bool FindProgramView(FVector& OutLocal) const;
 	/** Parses shots; logs drops when bLog. */
 	TArray<FCCShot> ParseShots(const TArray<FString>& In, bool bLog) const;
 

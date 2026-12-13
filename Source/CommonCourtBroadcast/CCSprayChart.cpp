@@ -488,6 +488,9 @@ void ACCSprayChart::ApplyLayout()
 	int32 LabelIndex = 0;
 	int32 NoLabel = 0;
 	TMap<FIntPoint, int32> AtSpot;
+	// Every marker's spot, then the labels: each goes where it covers no marker and no other label.
+	TArray<FVector2D> Spots;
+	TArray<TPair<FVector2D, FString>> Wanted;
 	for (const FCCBattedBall& B : ShownBalls)
 	{
 		if (!B.bHasLocation)
@@ -504,6 +507,7 @@ void ACCSprayChart::ApplyLayout()
 			const float Radius = MarkerSize * 1.15f * (1 + Ring);
 			Spot += FVector2D(Radius * FMath::Cos(Theta), Radius * FMath::Sin(Theta));
 		}
+		Spots.Add(Spot);
 		if (bShow)
 		{
 			++Drawn[AddMarker(B.Result, Spot.X, Spot.Y)];
@@ -520,16 +524,65 @@ void ACCSprayChart::ApplyLayout()
 		const bool bLetter = B.IsHit() || B.Result == TEXT("FC") || B.Result == TEXT("E");
 		if (bLetter)
 		{
-			if (LabelIndex < MaxLabels)
+			if (Wanted.Num() < MaxLabels)
 			{
-				UTextRenderComponent* L = BallLabels[LabelIndex++];
-				L->SetText(FText::FromString(B.Result));
-				PlaceLabel(L, Spot.X + MarkerSize * 0.6f + 2.f, Spot.Y, 11.f, EHTA_Left);
+				Wanted.Emplace(Spot, B.Result);
 			}
 			else
 			{
 				++NoLabel;
 			}
+		}
+	}
+	{
+		constexpr float LabelSize = 11.f;
+		const float Clear = MarkerSize * 0.5f + 2.f;   // a marker's radius and a little air
+		TArray<FBox2D> Taken;
+		for (const TPair<FVector2D, FString>& Want : Wanted)
+		{
+			UTextRenderComponent* L = BallLabels[LabelIndex++];
+			L->SetText(FText::FromString(Want.Value));
+			L->SetWorldSize(LabelSize);
+			const float LW = TextWidth(L);
+			const FVector2D Spot = Want.Key;
+			const float Gap = Clear + 1.f;
+			// Right, left, above, below, then the diagonals: the first that touches nothing wins; if none, the one
+			// covering the least.
+			const FVector2D Offsets[] = {
+				{ Gap, -LabelSize * 0.5f }, { -Gap - LW, -LabelSize * 0.5f }, { -LW * 0.5f, -Gap - LabelSize }, { -LW * 0.5f, Gap },
+				{ Gap * 0.8f, -Gap * 0.8f - LabelSize }, { -Gap * 0.8f - LW, -Gap * 0.8f - LabelSize }, { Gap * 0.8f, Gap * 0.8f }, { -Gap * 0.8f - LW, Gap * 0.8f } };
+			FBox2D Best(ForceInit);
+			float BestCover = TNumericLimits<float>::Max();
+			for (const FVector2D& O : Offsets)
+			{
+				const FBox2D Box(Spot + O, Spot + O + FVector2D(LW, LabelSize));
+				float Cover = 0.f;
+				for (const FVector2D& Other : Spots)
+				{
+					const FVector2D Near(FMath::Clamp(Other.X, Box.Min.X, Box.Max.X), FMath::Clamp(Other.Y, Box.Min.Y, Box.Max.Y));
+					const float D = FVector2D::Distance(Near, Other);
+					Cover += FMath::Max(0.f, Clear - D);
+				}
+				for (const FBox2D& T : Taken)
+				{
+					if (T.Intersect(Box))
+					{
+						const FBox2D I(FVector2D(FMath::Max(T.Min.X, Box.Min.X), FMath::Max(T.Min.Y, Box.Min.Y)), FVector2D(FMath::Min(T.Max.X, Box.Max.X), FMath::Min(T.Max.Y, Box.Max.Y)));
+						Cover += I.GetArea();
+					}
+				}
+				if (Cover < BestCover)
+				{
+					BestCover = Cover;
+					Best = Box;
+				}
+				if (Cover <= 0.f)
+				{
+					break;
+				}
+			}
+			Taken.Add(Best);
+			PlaceLabel(L, Best.Min.X, Best.Min.Y + LabelSize * 0.5f, LabelSize, EHTA_Left);
 		}
 	}
 	for (int32 i = LabelIndex; i < MaxLabels; ++i)

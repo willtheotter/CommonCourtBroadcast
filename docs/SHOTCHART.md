@@ -27,6 +27,10 @@ after the web app's `shot-chart` template, with the half court drawn to scale in
   slabs (instanced cubes; arcs are chains of short slabs) on a Panel Deep floor. The court pivots on its
   half-court line and leans back by `CourtTilt` (22°), so the baseline end recedes. The court is set
   forward by its lean, so its far edge rests on the card and the half-court edge stands out from it.
+  **Aimed at the camera** (`bAimCourtAtCamera`, on): seen from ProgramCamera, that standing-out edge was magnified
+  and, the card being right of centre, pushed outward past the card and title safe (to x 1873). The court is scaled
+  and shifted about that edge so that, from the program frame (the camera rig's, so camera moves don't drag it), the
+  edge lands exactly where the flat court's would: still 22° tilted and in perspective, inside the card (x 1825).
 - **Markers stand off the floor** (4 px): made = amber **filled disc**, missed = grey **X** (shape, not
   only colour), 3-point attempts get a **ring** (amber if made, grey if missed). Shots are plotted exactly
   where the source puts them, in whole feet. Several attempts on one spot get **made/attempted** beside

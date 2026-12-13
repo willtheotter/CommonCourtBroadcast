@@ -1,6 +1,9 @@
 #include "CCShotChart.h"
 
 #include "CCGraphicsSettings.h"
+#include "Camera/CameraActor.h"
+#include "CCCameraRig.h"
+#include "EngineUtils.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -696,10 +699,23 @@ void ACCShotChart::ApplyLayout()
 	// Leaning back, the far end would pass behind the opaque card: bring the pivot forward by the lean so the
 	// baseline end rests on the card's surface and the half-court edge stands out toward the viewer.
 	const float Lean = CourtH * FMath::Sin(FMath::DegreesToRadians(TiltDeg)) * FMath::Max(CourtAmt, MinScale);
-	CourtPivot->SetRelativeLocation(ToLocal(W * 0.5f, CourtBottom, LayerBlocks) + FVector(Lean, 0.f, 0.f));
+	const FVector Surface = ToLocal(W * 0.5f, CourtBottom, LayerBlocks);
+	FVector Pivot = Surface + FVector(Lean, 0.f, 0.f);
+	float Fit = 1.f;
+	FVector Camera;
+	if (bAimCourtAtCamera && Lean > 0.f && FindProgramView(Camera) && Camera.X > Pivot.X + 1.f)
+	{
+		// Seen from the camera, the edge at Pivot is magnified by F about the camera's line of sight. Scaling the
+		// court by 1/F and moving its edge by (Surface - Camera)(1/F - 1) puts it back where the flat edge would be.
+		const float F = (Camera.X - Surface.X) / (Camera.X - Pivot.X);
+		Fit = 1.f / F;
+		Pivot.Y += (Surface.Y - Camera.Y) * (Fit - 1.f);
+		Pivot.Z += (Surface.Z - Camera.Z) * (Fit - 1.f);
+	}
+	CourtPivot->SetRelativeLocation(Pivot);
 	// Rotating about -Y leans the baseline end (+Z) away from the viewer (-X).
 	CourtPivot->SetRelativeRotation(FQuat(FVector::YAxisVector, -FMath::DegreesToRadians(TiltDeg)));
-	CourtPivot->SetRelativeScale3D(FVector(FMath::Max(CourtAmt, MinScale)));
+	CourtPivot->SetRelativeScale3D(FVector(FMath::Max(CourtAmt, MinScale) * Fit));
 	CourtFloor->SetRelativeLocation(FVector(-0.3f, 0.f, CourtH * 0.5f));
 	CourtFloor->SetRelativeRotation(FRotator::ZeroRotator);
 	CourtFloor->SetRelativeScale3D(FVector(0.4f, CourtWidthPx, CourtH) / CubeSize);
@@ -773,4 +789,35 @@ void ACCShotChart::ApplyLayout()
 	ReplayDot->SetRelativeScale3D(FVector(12.f * CardAmt, 12.f * CardAmt, 1.f) / CubeSize);
 	ReplayDot->SetVisibility(CardAmt > 0.f && IsShowing());
 	PlaceTextStaged(ReplayText, GroupX + 22.f, TagCentreY, ReplayTextSize, CardAmt, true, EHTA_Left);
+}
+
+bool ACCShotChart::FindProgramView(FVector& OutLocal) const
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return false;
+	}
+	// The program frame: the camera rig's (so a camera move doesn't drag the court along), else ProgramCamera's.
+	for (TActorIterator<ACCCameraRig> It(World); It; ++It)
+	{
+		if (It->bHasProgramFrame)
+		{
+			OutLocal = GetActorTransform().InverseTransformPosition(It->ProgramLocation);
+			return true;
+		}
+	}
+	for (TActorIterator<ACameraActor> It(World); It; ++It)
+	{
+		bool bProgram = It->GetName().StartsWith(TEXT("ProgramCamera"));
+#if WITH_EDITOR
+		bProgram = bProgram || It->GetActorLabel() == TEXT("ProgramCamera");
+#endif
+		if (bProgram)
+		{
+			OutLocal = GetActorTransform().InverseTransformPosition(It->GetActorLocation());
+			return true;
+		}
+	}
+	return false;
 }

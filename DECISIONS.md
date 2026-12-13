@@ -11,3 +11,5 @@ One line each: the decision, then why.
 - The editor viewport piloting ProgramCamera is put in game view (no grid): the measured TSR baseline showed the editor grid behind the program.
 - Motion check limits: moving text may have edges at most 15% + 0.6 px wider than at rest, and (crawl) at most 1.15x the edges per row (1.2x for cards and lower thirds); under TSR the crawl reached 1.31x, with FXAA 1.03x. Rolling digits skip the edge count (two digits overlap by design mid-roll).
 - Camera rig: frame checks wait (up to 15 s) for the camera to be back on the program frame, so a checkpoint never judges a moved frame.
+- Shot chart: kept the 22° tilt and aimed the court at the camera (scale and shift about the half-court edge so it projects where the flat edge would); lowering the tilt alone still spilled at 8° and looked flat.
+- Spray chart: labels pick the first of eight spots round the marker that covers no marker or label, so the label stays next to its own ball.

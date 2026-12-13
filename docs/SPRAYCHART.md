@@ -27,6 +27,8 @@ on `127.0.0.1:30010`. First used for the Classic **2024 World Series Game 1** (D
 - **Source:** `Source/CommonCourtBroadcast/CCSprayChart.h/.cpp`
 - **Box:** 600×740 plus the REPLAY tag above it (canvas 600×804), **card slot**: the pass chart's spot.
 - **Field:** generic: foul lines at ±45°, the fence as an arc, the infield diamond. Labelled **FIELD NOT TO SCALE**.
+- **Letters never sit on a marker:** each goes in the first of eight places round its marker (right, left, above,
+  below, then the diagonals) that touches no marker and no other letter; if none is free, the one covering least.
 - **Markers:** hits are **filled shapes with their letter beside them**: square **1B**, diamond **2B**, star **3B**,
   accent disc **HR**. Every other ball in play is an **open square** (`FC` and `E` also get their letter). Balls that
   share a spot are spread round it so each is seen. The newest ball has an accent outline.
