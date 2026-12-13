@@ -10,8 +10,8 @@ Resume from the first unchecked item. Each item is committed separately; see DEC
 - [x] 6. scripts/clear_all.sh (tested with a lower third on, DATA DELAYED on, camera mid-push) and scripts/rundown.sh with C = CLEAR (live C 7 C PASS), docs/RUNDOWN.md
 - [x] 7. Videos: scripts/demo_lib.sh segments + demo_basketball/football/baseball/racing.sh and demo.sh; --camera push-ins in six replays (scripts/camera_cue.py); each sport video run live, PASS; docs/DEMO.md
 - [x] 8. Final test: all verify/dry runs/test_*.sh/test_motion PASS; four sport videos PASS live; demo.sh passed 6 of 7 segments before the editor was quit externally (clean rerun in NEEDS_WILL); recordings not rendered (REPORT.md has commands)
-- [ ] 9. README, CHEATSHEET.md, REPORT.md, push
+- [x] 9. README, CHEATSHEET.md, REPORT.md, pushed; caffeinate stopped
 
 ## Now
 
-Item 9: README (timelines done), CHEATSHEET.md, REPORT.md, push, stop caffeinate.
+All nine items done. Open: NEEDS_WILL.md (Main.umap save, one clean demo.sh run, recordings).
