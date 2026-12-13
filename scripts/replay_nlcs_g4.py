@@ -37,6 +37,7 @@ import pacing  # noqa: E402
 sys.dont_write_bytecode = True
 import camera_cue  # noqa: E402
 import left_panel as lp  # noqa: E402
+import team_colors as tc  # noqa: E402
 import nlcs_g4 as n  # noqa: E402
 import replay_ws_g1 as rw  # noqa: E402  (Remote Control helpers: find_actor, call, read, report)
 import verify_nlcs_g4 as vn  # noqa: E402
@@ -218,6 +219,8 @@ def main():
     bug_o, pc_o, sp_o, lt_o, card_o, panel_o = (rw.find_actor(c) for c in ("CCBaseballBug", "CCPitchSequence", "CCSprayChart", "CCLowerThird", "CCStatCard", "CCLeftPanel"))
     for o in (bug_o, pc_o, sp_o, lt_o, card_o, panel_o):
         call(o, "SetDataDelayed", {"bDelayed": False})
+    for o in (pc_o, sp_o, card_o, panel_o):   # the Dodgers' accent
+        call(o, "SetTeamAccent", tc.accent(tc.FEATURED["nlcs"]))
     first_i = chosen(t, mode)[0]
     call(sp_o, "UpdateSprayChart", n.spray_state(t, upto=w.pa_events(t, first_i)[0] - 1))
     call(bug_o, "UpdateBaseballBug", ms[0][2]["bug"])

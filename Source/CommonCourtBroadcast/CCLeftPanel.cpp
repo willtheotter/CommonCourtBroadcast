@@ -231,7 +231,7 @@ void ACCLeftPanel::ApplyLook()
 		ApplyShapeColor(B, MIDs[MidBar], Pal.Accent);
 	}
 	ApplyTextStyle(TagText, Pal.Text);
-	ApplyTextStyle(KickerText, bDataDelayed ? Pal.Delayed : Pal.Accent);
+	ApplyTextStyle(KickerText, bDataDelayed ? Pal.Delayed : Pal.AccentInk);
 	ApplyTextStyle(TitleText, Pal.Text);
 	for (int32 i = 0; i < MaxRows; ++i)
 	{

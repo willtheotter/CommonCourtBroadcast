@@ -16,7 +16,7 @@
 
 A player is a full name or a unique part of one; --inning N picks among his plate appearances (the last one
 if there are several and no --inning). Team names are the data's codes mapped by data/onair_codes.json
-(NYA -> NYY, LAN -> LAD). Stripe colours are left empty (neutral): the data has none. Every state carries Tag
+(NYA -> NYY, LAN -> LAD). Stripe colours: data/team_colors.json (scripts/team_colors.py). Every state carries Tag
 "REPLAY".
 
 Spray chart spots: Retrosheet gives each ball in play a hit-location zone (Project Scoresheet's diagram: fielder
@@ -37,6 +37,8 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import team_colors as tc  # noqa: E402
 TIMELINE = os.path.join(HERE, "..", "data", "classics", "ws_2024_g1.json")
 CODES = os.path.join(HERE, "..", "data", "onair_codes.json")
 BALL = set("BIPV")
@@ -246,8 +248,8 @@ def count_after(pitches):
 
 def state(t, inning, half, outs, bases, away, home, balls=0, strikes=0, status=""):
     return {
-        "AwayName": on_air(t["away"]), "AwayRuns": str(away), "AwayColor": "",
-        "HomeName": on_air(t["home"]), "HomeRuns": str(home), "HomeColor": "",
+        "AwayName": on_air(t["away"]), "AwayRuns": str(away), "AwayColor": tc.bar(on_air(t["away"])),
+        "HomeName": on_air(t["home"]), "HomeRuns": str(home), "HomeColor": tc.bar(on_air(t["home"])),
         "Inning": 0 if status else inning, "Half": "" if status else half, "Status": status,
         "Outs": 0 if status else outs, "Balls": 0 if status else balls, "Strikes": 0 if status else strikes,
         "bOnFirst": bool(bases[0]) and not status, "bOnSecond": bool(bases[1]) and not status,

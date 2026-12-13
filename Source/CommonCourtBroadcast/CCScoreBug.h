@@ -26,6 +26,17 @@ public:
 	UFUNCTION(BlueprintCallable, CallInEditor, Category = "ScoreBug")
 	void UpdateScoreBug(const FString& Home, const FString& HomeScore, const FString& Away, const FString& AwayScore, const FString& Clock, const FString& Status);
 
+	/**
+	 * Team stripes beside each name ("#RRGGBB" each; empty = the neutral stripe). Refused and logged, changing
+	 * nothing, if either isn't a hex colour or is under 3:1 against the panel (data/team_colors.json "bar").
+	 */
+	UFUNCTION(BlueprintCallable, Category = "ScoreBug")
+	void SetTeamColors(const FString& AwayColor, const FString& HomeColor);
+
+	/** Read-back: "away|home" stripe colours on screen. */
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "ScoreBug|Data")
+	FString ShownTeamColors;
+
 	/** Details-panel button: pushes the values in ScoreBug|Data through UpdateScoreBug (functions with parameters get no button). */
 	UFUNCTION(CallInEditor, Category = "ScoreBug")
 	void ApplyDataFromDetails();
@@ -40,6 +51,12 @@ public:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ScoreBug|Components")
 	TObjectPtr<UStaticMeshComponent> ClockBlock;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ScoreBug|Components")
+	TObjectPtr<UStaticMeshComponent> AwayStripe;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ScoreBug|Components")
+	TObjectPtr<UStaticMeshComponent> HomeStripe;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ScoreBug|Components")
 	TObjectPtr<UStaticMeshComponent> Divider;
@@ -168,6 +185,15 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<UMaterialInstanceDynamic> DividerMID;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UMaterialInstanceDynamic> AwayStripeMID;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UMaterialInstanceDynamic> HomeStripeMID;
+
+	bool bTeamColors = false;
+	FColor AwayStripeColor = FColor::Black, HomeStripeColor = FColor::Black;
 
 	// What is on screen right now (held while data is delayed).
 	FString ShownHome, ShownHomeScore, ShownAway, ShownAwayScore, ShownClock, ShownStatus;

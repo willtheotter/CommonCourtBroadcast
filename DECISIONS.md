@@ -153,9 +153,19 @@ One line each: the decision, then why.
 
 ## Before recording, 8: slower pacing
 
-- Replays at 3x (2x and 3x added to every replay's --speed choices): 3x keeps the longest segments (Super Bowl LI, Ohtani) watchable while every play gets about three times as long as at 5x... at 2x those two would each run over six minutes.
+- Replays at 3x (2x and 3x added to every replay's --speed choices): 3x keeps the longest segments (Super Bowl LI, Ohtani) watchable while each play stays on screen two-thirds longer than at 5x; at 2x those two segments would each run over six minutes.
 - A card stays on air at least 8 s before another replaces it (scripts/pacing.py, used by every replay that swaps cards). A swap asked for sooner is skipped and asked again at the next event; the last swap of a replay waits out the rest of the 8 s instead, so each replay still ends on its final card. Data updates inside a graphic (the score, the next pitch, the next shot) are not swaps: the graphic stays, its numbers update.
 - Lower thirds 9 s (were 5-6 s); key moments held 11 s (were 7 s); each segment's final state 10 s (was 6 s); leader tower pages 9 s (were 4 s); Game 7's quarter steps 6 s and its moments at least 4 s apart; Kobe's last 13 shots every 3 s (were 1.8 s), starting 9 s after the chart comes in; DATA DELAYED shown 5 s.
 - Each transform: the chart holds its first view 9 s, transforms, then holds the new view 9 s.
 - 2 s of empty frame after every CLEAR before the next title card; the end credits stay up about 11 s.
 - No time limit: demo.sh runs about 20 minutes.
+
+## Before recording, 9: team colours
+
+- Source: each team's Wikipedia article, the infobox "colors" field (its colour boxes, in the order listed), read through the MediaWiki API at a fixed revision; data/team_colors.json keeps the article, the revision id and time, a permalink and the listed names and hex values (CC BY-SA 4.0). scripts/team_colors.py fetch rebuilds it (one request every 3 s, after Wikipedia rate-limited a faster first pass); check verifies it.
+- Primary = the first colour listed, secondary = the second. These are each team's colours as the article lists them now, not necessarily what was worn on the day of a Classic (the Rams' 2018 colours, for one, differ). Noted, not adjusted: adjusting would mean picking colours from another source by hand.
+- Contrast: the accent is used two ways. Bars, stripes, edges, highlights and markers need 3:1 against the panel (#0E121A); the accent where it is text (kickers, notes, results) needs 4.5:1. A colour that falls short gets a lighter version, mixed toward white 1% at a time until it passes; the file says so and by how much ("bar_from"/"ink_from"). Only Toronto's and Kansas City's reds pass as bars as listed; the navies (Patriots #002244, Yankees #132448, Brewers #12284B: the known dark-navy case) and the purples need the most. No team colour is used for body text: names, scores and numbers stay white.
+- Unreal enforces the same floors: SetTeamAccent (every graphic) and SetTeamColors (the basketball score bug, which gained team stripes) refuse a colour under them and change nothing; test_teamcolors.sh checks the refusals with the listed navies.
+- Who gets which colour: bugs carry both teams' stripes (the football bug's possession marker takes the team's stripe colour); each Classic's cards, charts and left panel take its featured team's accent (Game 7 Cleveland, Kobe the Lakers, Rams-Chiefs the Rams, Super Bowl LI New England, both baseball Classics the Dodgers), except a pass chart, which takes its passer's team; a lower third takes the colour of the team whose moment it is (a touchdown's scoring team, the batter's team), else the featured team. The ticker, the slates and racing stay in the neutral palette. CLEAR puts every graphic back to the palette accent.
+- Allowlist: SetTeamAccent on all fifteen graphic classes, SetTeamColors on CCScoreBug.
+

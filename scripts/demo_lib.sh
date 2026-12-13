@@ -124,6 +124,9 @@ seg_kobe() {
   at 7 "Shot chart on: end of the 3rd (FG 21-33), REPLAY; ticker on: ON THIS DAY · JAN. 22, 2006"
   chart --payload-period 3
   kobe --period 3
+  call "$CHART" SetTeamAccent "$(python3 -I "$HERE/team_colors.py" accent LAL)"
+  call "$PANEL" SetTeamAccent "$(python3 -I "$HERE/team_colors.py" accent LAL)"
+  call "$BUG" SetTeamColors "$(python3 -I "$HERE/team_colors.py" stripes TOR LAL)"
   take "$BUG" In; take "$CHART" In; take "$TICK" In; take "$PANEL" In
   local t=16 fga
   for fga in $(seq 34 46); do

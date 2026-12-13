@@ -319,7 +319,7 @@ void ACCPhotoFinish::ApplyLook()
 	for (UTextRenderComponent* X : LedTexts) { ApplyTextStyle(X, Pal.TextDim); }
 	ApplyTextStyle(KickerText, bDataDelayed ? Pal.Delayed : Pal.TextDim);
 	ApplyTextStyle(TitleText, Pal.TextDim);
-	ApplyTextStyle(MarginText, Pal.Accent);
+	ApplyTextStyle(MarginText, Pal.AccentInk);
 	ApplyTextStyle(StatText, Pal.Text);
 	ApplyTextStyle(NoteText, Pal.TextDim);
 	ApplyTextStyle(CreditText, Pal.TextDim);

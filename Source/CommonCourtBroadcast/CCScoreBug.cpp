@@ -1,5 +1,6 @@
 #include "CCScoreBug.h"
 
+#include "CCGraphicsSettings.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
 
@@ -24,6 +25,8 @@ ACCScoreBug::ACCScoreBug()
 	AccentBar = MakeBox(TEXT("AccentBar"));
 	ClockBlock = MakeBox(TEXT("ClockBlock"));
 	Divider = MakeBox(TEXT("Divider"));
+	AwayStripe = MakeBox(TEXT("AwayStripe"));
+	HomeStripe = MakeBox(TEXT("HomeStripe"));
 
 	HomeText = MakeText(TEXT("Home"));
 	HomeScoreText = MakeText(TEXT("HomeScore"));
@@ -35,6 +38,40 @@ ACCScoreBug::ACCScoreBug()
 
 // ---------------------------------------------------------------------------
 // Data
+
+void ACCScoreBug::SetTeamColors(const FString& AwayColor, const FString& HomeColor)
+{
+	const FString A = AwayColor.TrimStartAndEnd(), H = HomeColor.TrimStartAndEnd();
+	const FCCPalette& P = SharedPalette();
+	if (A.IsEmpty() && H.IsEmpty())
+	{
+		bTeamColors = false;
+		ShownTeamColors.Reset();
+		ApplyLook();
+		return;
+	}
+	FColor Away, Home;
+	if (!CCColor::ParseHex(A, Away) || !CCColor::ParseHex(H, Home))
+	{
+		UE_LOG(LogCCGraphics, Warning, TEXT("%s: SetTeamColors refused: \"%s\" / \"%s\" aren't both hex colours (#RRGGBB)"), *GetName(), *A, *H);
+		return;
+	}
+	for (const FColor& C : { Away, Home })
+	{
+		if (CCColor::ContrastRatio(C, P.Panel) < MinBarContrast)
+		{
+			UE_LOG(LogCCGraphics, Warning, TEXT("%s: SetTeamColors refused: %s is %.2f:1 against the panel, under %.1f:1"),
+				*GetName(), *CCColor::ToHex(C), CCColor::ContrastRatio(C, P.Panel), MinBarContrast);
+			return;
+		}
+	}
+	bTeamColors = true;
+	AwayStripeColor = Away;
+	HomeStripeColor = Home;
+	ShownTeamColors = CCColor::ToHex(Away) + TEXT("|") + CCColor::ToHex(Home);
+	UE_LOG(LogCCGraphics, Log, TEXT("%s: SetTeamColors(%s)"), *GetName(), *ShownTeamColors);
+	ApplyLook();
+}
 
 void ACCScoreBug::UpdateScoreBug(const FString& Home, const FString& HomeScore, const FString& Away, const FString& AwayScore, const FString& Clock, const FString& Status)
 {
@@ -120,6 +157,10 @@ void ACCScoreBug::ApplyLayout()
 	PlaceBox(AccentBar, 0.f, 0.f, W, Accent, LayerBlocks);
 	PlaceBox(ClockBlock, LeftAreaW, ContentTop, ClockW, ContentH, LayerBlocks);
 	PlaceBox(Divider, 0.f, ContentTop + RowH - DividerThickness * 0.5f, LeftAreaW, DividerThickness, LayerBlocks);
+	// Team stripes in the names' left padding, 10 px wide, 60% of a row tall.
+	const float StripeW = 10.f, StripeH = RowH * 0.6f, StripeX = FMath::Max(0.f, NameLeftPadding - StripeW - 12.f);
+	PlaceBox(AwayStripe, StripeX, ContentTop + (RowH - StripeH) * 0.5f, StripeW, StripeH, LayerBlocks);
+	PlaceBox(HomeStripe, StripeX, ContentTop + RowH + (RowH - StripeH) * 0.5f, StripeW, StripeH, LayerBlocks);
 
 	const float AwayRowY = ContentTop + RowH * 0.5f;
 	const float HomeRowY = ContentTop + RowH * 1.5f;
@@ -149,7 +190,11 @@ void ACCScoreBug::ApplyLayout()
 void ACCScoreBug::ApplyLook()
 {
 	ApplyShapeColor(Plate, PlateMID, PlateColor);
-	ApplyShapeColor(AccentBar, AccentMID, AccentColor);
+	// A team accent (SetTeamAccent) replaces the yellow bar; team stripes show only when SetTeamColors gave them.
+	ApplyShapeColor(AccentBar, AccentMID, ShownTeamAccent.IsEmpty() ? AccentColor : Palette().Accent);
+	const FColor Neutral = SharedPalette().NeutralTeam;
+	ApplyShapeColor(AwayStripe, AwayStripeMID, bTeamColors ? AwayStripeColor : Neutral);
+	ApplyShapeColor(HomeStripe, HomeStripeMID, bTeamColors ? HomeStripeColor : Neutral);
 	ApplyShapeColor(ClockBlock, ClockBlockMID, ClockBlockColor);
 	ApplyShapeColor(Divider, DividerMID, DividerColor);
 

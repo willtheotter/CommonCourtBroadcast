@@ -20,6 +20,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import team_colors as tc  # noqa: E402
 sys.dont_write_bytecode = True
 import verify_nlcs_g4 as vn  # noqa: E402
 import ws_g1 as w  # noqa: E402
@@ -53,7 +54,7 @@ def run_lower(t, i):
     score = f"{w.on_air(t[bat])} {p[bat + '_after']}, {w.on_air(t[other])} {p[other + '_after']}"
     side = f"{'TOP' if p['half'] == 'top' else 'BOT'} {p['inning']}"
     sub = f"{what} · {side} · {score}" if p["kind"] == "HR" else f"{what} · {runs} RUN{'S' if runs > 1 else ''} · {score}"
-    return {"Headline": t["players"][p["batter"]], "Subtitle": sub, "Tag": "REPLAY", "AccentColor": ""}
+    return {"Headline": t["players"][p["batter"]], "Subtitle": sub, "Tag": "REPLAY", "AccentColor": tc.bar(tc.FEATURED["nlcs"])}
 
 
 def k10_lower(t):
@@ -61,36 +62,36 @@ def k10_lower(t):
     i = pit["strikeouts"][-1]
     p = t["plays"][i]
     return {"Headline": NAME, "Subtitle": f"STRIKEOUT NO. {len(pit['strikeouts'])} · {w.result_text(p)} · "
-            f"{'TOP' if p['half'] == 'top' else 'BOT'} {p['inning']}", "Tag": "REPLAY", "AccentColor": ""}
+            f"{'TOP' if p['half'] == 'top' else 'BOT'} {p['inning']}", "Tag": "REPLAY", "AccentColor": tc.bar(tc.FEATURED["nlcs"])}
 
 
 def exit_lower(t):
     pit = vn.pitching(t)
     return {"Headline": f"{NAME.upper()} · ON THE MOUND", "Subtitle": f"{pit['ip']} IP, {pit['h']} H, {pit['r']} R, "
-            f"{pit['bb']} BB, {pit['k']} K", "Tag": "REPLAY", "AccentColor": ""}
+            f"{pit['bb']} BB, {pit['k']} K", "Tag": "REPLAY", "AccentColor": tc.bar(tc.FEATURED["nlcs"])}
 
 
 def opener_lower(t):
     return {"Headline": "2025 NLCS GAME 4 · OCT. 17, 2025", "Subtitle": "MIL AT LAD · DODGER STADIUM · DATA: RETROSHEET",
-            "Tag": "REPLAY", "AccentColor": ""}
+            "Tag": "REPLAY", "AccentColor": tc.bar(tc.FEATURED["nlcs"])}
 
 
 def mvp_lower(t):
     f = t["facts"]
     assert "four-game sweep" in f["sweep"]["quote"] and "won the NLCS MVP" in f["mvp"]["quote"]
-    return {"Headline": "SWEEP 4–0 · OHTANI NLCS MVP", "Subtitle": WIKI_CREDIT, "Tag": "REPLAY", "AccentColor": ""}
+    return {"Headline": "SWEEP 4–0 · OHTANI NLCS MVP", "Subtitle": WIKI_CREDIT, "Tag": "REPLAY", "AccentColor": tc.bar(tc.FEATURED["nlcs"])}
 
 
 def first_lower(t):
     assert "first pitcher in history" in t["facts"]["first"]["quote"]
-    return {"Headline": "FIRST PITCHER WITH 3 HR, 10 K", "Subtitle": WIKI_CREDIT, "Tag": "REPLAY", "AccentColor": ""}
+    return {"Headline": "FIRST PITCHER WITH 3 HR, 10 K", "Subtitle": WIKI_CREDIT, "Tag": "REPLAY", "AccentColor": tc.bar(tc.FEATURED["nlcs"])}
 
 
 def card_state(t):
     b, p = vn.batting(t), vn.pitching(t)
     team = w.on_air(t["home"])
-    return {"Title": NAME.upper(), "AwayLabel": "AT THE PLATE", "AwaySub": team, "AwayColor": "",
-            "HomeLabel": "ON THE MOUND", "HomeSub": team, "HomeColor": "",
+    return {"Title": NAME.upper(), "AwayLabel": "AT THE PLATE", "AwaySub": team, "AwayColor": tc.bar(team),
+            "HomeLabel": "ON THE MOUND", "HomeSub": team, "HomeColor": tc.bar(team),
             "Stats": [f"H-AB / IP|{b['h']}-{b['ab']}|{p['ip']}", f"HR / K|{b['hr']}|{p['k']}", f"RBI / H|{b['rbi']}|{p['h']}",
                       f"RUNS|{b['r']}|{p['r']}", f"BB|{b['bb']}|{p['bb']}"]}
 

@@ -263,7 +263,7 @@ void ACCPitchSequence::ApplyLook()
 	ApplyTextStyle(SituationText, Pal.TextDim);
 	ApplyTextStyle(EmptyText, Pal.TextDim);
 	ApplyTextStyle(MoreText, Pal.TextDim);
-	ApplyTextStyle(ResultText, Pal.Accent);
+	ApplyTextStyle(ResultText, Pal.AccentInk);
 	ApplyTextStyle(CountText, Pal.Text);
 	ApplyTextStyle(CreditText1, Pal.TextDim);
 	ApplyTextStyle(CreditText2, Pal.TextDim);

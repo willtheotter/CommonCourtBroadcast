@@ -37,6 +37,7 @@ import g7  # noqa: E402
 import camera_cue  # noqa: E402
 import verify_g7 as vg  # noqa: E402
 import left_panel as lp  # noqa: E402
+import team_colors as tc  # noqa: E402
 
 RC = "http://127.0.0.1:30010"
 LEVEL_PREFIX = os.environ.get("LEVEL_PREFIX", "/Game/Main.Main:PersistentLevel")
@@ -178,6 +179,9 @@ def main():
     lt_o, card_o, panel_o = find_actor("CCLowerThird"), find_actor("CCStatCard"), find_actor("CCLeftPanel")
     for o in (bug_o, lt_o, card_o, panel_o):
         call(o, "SetDataDelayed", {"bDelayed": False})
+    for o in (card_o, panel_o):   # the Cleveland accent on the card and the panel; both teams' stripes on the bug
+        call(o, "SetTeamAccent", tc.accent(tc.FEATURED["g7"]))
+    call(bug_o, "SetTeamColors", {"AwayColor": tc.bar(t["away"]["short"]), "HomeColor": tc.bar(t["home"]["short"])})
     call(lt_o, "TakeOut", {})
     call(card_o, "TakeOut", {})
     call(card_o, "UpdateStatCard", g7.card(t))   # loaded off air, taken in at FINAL

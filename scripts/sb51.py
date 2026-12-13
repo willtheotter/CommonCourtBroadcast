@@ -8,7 +8,7 @@ data/classics/super_bowl_51.json only.
     scripts/sb51.py lower --opener | --deficit | --comeback | --overtime | --white | --td 5:11:08 | --two 4:00:57
     scripts/sb51.py white                                # UpdateStatCard: James White's line, receiving and rushing
 
-Team codes as the data has them (NE, ATL; neither is remapped). Stripe colours are left empty (neutral). Every
+Team codes as the data has them (NE, ATL; neither is remapped). Stripe colours: data/team_colors.json (scripts/team_colors.py). Every
 state carries Tag "REPLAY". Credits: nflverse (CC BY 4.0) on the pass chart, the duel and the opener and White
 lower thirds; Wikipedia (CC BY-SA 4.0) on the overtime lower third, the one fact not in play-by-play.
 """
@@ -18,6 +18,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import team_colors as tc  # noqa: E402
 sys.dont_write_bytecode = True
 import rams_chiefs as rc  # noqa: E402  (shared football helpers: bug state, attempts, on-air codes)
 import verify_sb51 as vs  # noqa: E402
@@ -80,8 +81,8 @@ def duel_state(t, upto=None, final=False):
 
 def white_card(t):
     w = vs.white_line(t["plays"], WHITE)
-    return {"Title": "JAMES WHITE", "AwayLabel": "RECEIVING", "AwaySub": rc.on_air(t["away"]), "AwayColor": "",
-            "HomeLabel": "RUSHING", "HomeSub": rc.on_air(t["away"]), "HomeColor": "",
+    return {"Title": "JAMES WHITE", "AwayLabel": "RECEIVING", "AwaySub": rc.on_air(t["away"]), "AwayColor": tc.bar(rc.on_air(t["away"])),
+            "HomeLabel": "RUSHING", "HomeSub": rc.on_air(t["away"]), "HomeColor": tc.bar(rc.on_air(t["away"])),
             "Stats": [f"REC / CAR|{w['rec']}|{w['rush']}", f"YARDS|{w['rec_yds']}|{w['rush_yds']}", f"TD|{w['rec_td']}|{w['rush_td']}"]}
 
 
@@ -103,7 +104,7 @@ def td_lower(t, i):
     # The score after the try (the extra point or two-point play that follows, if any).
     after = t["plays"][i + 1] if i + 1 < len(t["plays"]) and t["plays"][i + 1]["qtr"] == p["qtr"] and \
         (t["plays"][i + 1]["type"] == "extra_point" or (t["plays"][i + 1].get("pass") or t["plays"][i + 1].get("rush") or {}).get("two_point")) else p
-    return {"Headline": td["player"], "Subtitle": f"{what} · {score_text(t, after, td['team'])}", "Tag": "REPLAY", "AccentColor": ""}
+    return {"Headline": td["player"], "Subtitle": f"{what} · {score_text(t, after, td['team'])}", "Tag": "REPLAY", "AccentColor": tc.bar(rc.on_air(td['team']))}
 
 
 def two_lower(t, i):
@@ -117,14 +118,14 @@ def two_lower(t, i):
     team = p["posteam"]
     tied = p["away_score"] == p["home_score"]
     tail = f"ties it {p['away_score']}–{p['home_score']}" if tied else score_text(t, p, team)
-    return {"Headline": who, "Subtitle": f"{what} · {tail} · {rc.clock_text(p['clock_after'])} left", "Tag": "REPLAY", "AccentColor": ""}
+    return {"Headline": who, "Subtitle": f"{what} · {tail} · {rc.clock_text(p['clock_after'])} left", "Tag": "REPLAY", "AccentColor": tc.bar(rc.on_air(team))}
 
 
 def deficit_lower(t):
     p = t["plays"][vs.deficit_index(t["plays"])]
     q = {1: "1ST", 2: "2ND", 3: "3RD", 4: "4TH"}[p["qtr"]]
     return {"Headline": f"DOWN {p['home_score']}–{p['away_score']}",
-            "Subtitle": f"{score_text(t, p, t['home'])} · {rc.clock_text(p['clock_after'])} LEFT IN THE {q}", "Tag": "REPLAY", "AccentColor": ""}
+            "Subtitle": f"{score_text(t, p, t['home'])} · {rc.clock_text(p['clock_after'])} LEFT IN THE {q}", "Tag": "REPLAY", "AccentColor": tc.bar(tc.FEATURED["sb51"])}
 
 
 def comeback_lower(t):
@@ -134,24 +135,24 @@ def comeback_lower(t):
     last = plays[-1]
     ne, atl = last["away_score"] - d["away_score"], last["home_score"] - d["home_score"]
     return {"Headline": f"{ne} STRAIGHT POINTS", "Subtitle": f"{rc.on_air(t['away'])} {ne}, {rc.on_air(t['home'])} {atl} FROM DOWN "
-            f"{d['home_score']}–{d['away_score']} · {SHORT_CREDIT}", "Tag": "REPLAY", "AccentColor": ""}
+            f"{d['home_score']}–{d['away_score']} · {SHORT_CREDIT}", "Tag": "REPLAY", "AccentColor": tc.bar(tc.FEATURED["sb51"])}
 
 
 def opener_lower(t):
     return {"Headline": "SUPER BOWL LI · FEB. 5, 2017", "Subtitle": f"NRG STADIUM, HOUSTON · {SHORT_CREDIT}",
-            "Tag": "REPLAY", "AccentColor": ""}
+            "Tag": "REPLAY", "AccentColor": tc.bar(tc.FEATURED["sb51"])}
 
 
 def overtime_lower(t):
     f = t["facts"]
     assert "first Super Bowl to be decided in overtime" in f["first_overtime"]
-    return {"Headline": "FIRST SUPER BOWL DECIDED IN OT", "Subtitle": f["source"]["credit"], "Tag": "REPLAY", "AccentColor": ""}
+    return {"Headline": "FIRST SUPER BOWL DECIDED IN OT", "Subtitle": f["source"]["credit"], "Tag": "REPLAY", "AccentColor": tc.bar(tc.FEATURED["sb51"])}
 
 
 def white_lower(t):
     w = vs.white_line(t["plays"], WHITE)
     return {"Headline": f"JAMES WHITE · {len(w['tds'])} TD", "Subtitle": f"{w['rec']} CATCHES, {w['rec_yds']} YDS · {SHORT_CREDIT}",
-            "Tag": "REPLAY", "AccentColor": ""}
+            "Tag": "REPLAY", "AccentColor": tc.bar(tc.FEATURED["sb51"])}
 
 
 def main():

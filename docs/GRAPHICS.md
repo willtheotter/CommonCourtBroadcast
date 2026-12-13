@@ -125,6 +125,15 @@ returns measurements; it takes no paths or text from the caller.
 3. For each row: **Class Path** = the class from the table (pick e.g. *CCScoreBug* in the class picker), **Function Name** = tick it and type the name, **Allow Child Classes** = unticked.
 4. Check **Allow Any Remote Function Call** is still unticked. Settings save on their own.
 
+## Team colours
+
+`SetTeamAccent(Bar, Ink)` on any graphic replaces the palette accent: Bar for bars, edges, highlights and markers
+(at least 3:1 against the panel), Ink where the accent is text (at least 4.5:1); both empty = the palette accent.
+`SetTeamColors(AwayColor, HomeColor)` puts team stripes on the basketball score bug. The values come from
+data/team_colors.json (each team's Wikipedia infobox at a fixed revision; `scripts/team_colors.py accent LAL`,
+`stripes TOR LAL`, `bar KC`), lightened where a listed colour is under the floor. Under the floor is refused.
+CLEAR resets both. Test: `scripts/test_teamcolors.sh`.
+
 ## Left panel
 
 One graphic for each Classic's running story (CC Left Panel, `UpdateLeftPanel(Kicker, Title, Rows, Latest, Tag,

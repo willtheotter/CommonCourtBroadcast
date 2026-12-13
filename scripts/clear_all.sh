@@ -29,6 +29,8 @@ for g in "${GRAPHICS[@]}"; do
   found=$((found + 1))
   call "$obj" SetDataDelayed '{"bDelayed": false}'
   call "$obj" TakeOut '{}'
+  call "$obj" SetTeamAccent '{"Bar": "", "Ink": ""}'   # back to the palette accent (team colours: scripts/team_colors.py)
+  [ "$g" != CCScoreBug ] || call "$obj" SetTeamColors '{"AwayColor": "", "HomeColor": ""}'
 done
 if rig="$(OBJECT_PATH= find_actor CCCameraRig 2>/dev/null)"; then
   call "$rig" Program '{}'

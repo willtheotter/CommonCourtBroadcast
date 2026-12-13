@@ -860,7 +860,53 @@ void ACCGraphicBase::PlaceText(UTextRenderComponent* Text, float X, float Y, flo
 // ---------------------------------------------------------------------------
 // Look helpers
 
-const FCCPalette& ACCGraphicBase::Palette()
+const FCCPalette& ACCGraphicBase::Palette() const
+{
+	return TeamPalette.IsValid() ? *TeamPalette : SharedPalette();
+}
+
+void ACCGraphicBase::SetTeamAccent(const FString& Bar, const FString& Ink)
+{
+	const FString B = Bar.TrimStartAndEnd(), I = Ink.TrimStartAndEnd();
+	if (B.IsEmpty() && I.IsEmpty())
+	{
+		TeamPalette.Reset();
+		ShownTeamAccent.Reset();
+		UE_LOG(LogCCGraphics, Log, TEXT("%s: SetTeamAccent: the palette accent"), *GetName());
+	}
+	else
+	{
+		const FCCPalette& Shared = SharedPalette();
+		FColor BarColor, InkColor;
+		FString Why;
+		if (!CCColor::ParseHex(B, BarColor) || !CCColor::ParseHex(I, InkColor))
+		{
+			Why = FString::Printf(TEXT("\"%s\" / \"%s\" aren't both hex colours (#RRGGBB)"), *B, *I);
+		}
+		else if (CCColor::ContrastRatio(BarColor, Shared.Panel) < MinBarContrast)
+		{
+			Why = FString::Printf(TEXT("bar %s is %.2f:1 against the panel, under %.1f:1"), *B, CCColor::ContrastRatio(BarColor, Shared.Panel), MinBarContrast);
+		}
+		else if (CCColor::ContrastRatio(InkColor, Shared.Panel) < MinInkContrast)
+		{
+			Why = FString::Printf(TEXT("ink %s is %.2f:1 against the panel, under %.1f:1"), *I, CCColor::ContrastRatio(InkColor, Shared.Panel), MinInkContrast);
+		}
+		if (!Why.IsEmpty())
+		{
+			UE_LOG(LogCCGraphics, Warning, TEXT("%s: SetTeamAccent refused: %s"), *GetName(), *Why);
+			return;
+		}
+		TeamPalette = MakeShared<FCCPalette>(Shared);
+		TeamPalette->Accent = BarColor;
+		TeamPalette->AccentInk = InkColor;
+		ShownTeamAccent = CCColor::ToHex(BarColor) + TEXT("|") + CCColor::ToHex(InkColor);
+		UE_LOG(LogCCGraphics, Log, TEXT("%s: SetTeamAccent(%s)"), *GetName(), *ShownTeamAccent);
+	}
+	ApplyLook();
+	RefreshContent();
+}
+
+const FCCPalette& ACCGraphicBase::SharedPalette()
 {
 	return UCCGraphicsSettings::GetPalette();
 }

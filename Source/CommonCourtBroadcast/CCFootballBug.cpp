@@ -233,8 +233,9 @@ void ACCFootballBug::ApplyLook()
 	ApplyShapeColor(AwayScoreBox, MIDs[MidAwayBox], P.PanelDeep);
 	ApplyShapeColor(HomeScoreBox, MIDs[MidHomeBox], P.PanelDeep);
 	ApplyShapeColor(Divider, MIDs[MidDivider], P.Edge);
-	ApplyShapeColor(AwayBall, MIDs[MidAwayBall], P.Accent);
-	ApplyShapeColor(HomeBall, MIDs[MidHomeBall], P.Accent);
+	// The possession marker in the team's colour when the bug has one (its stripe), else the accent.
+	ApplyShapeColor(AwayBall, MIDs[MidAwayBall], AwayStripeColor == P.NeutralTeam ? P.Accent : AwayStripeColor);
+	ApplyShapeColor(HomeBall, MIDs[MidHomeBall], HomeStripeColor == P.NeutralTeam ? P.Accent : HomeStripeColor);
 	ApplyShapeColor(TagBlock, MIDs[MidTag], P.Accent);
 
 	for (UTextRenderComponent* Text : { AwayNameText.Get(), HomeNameText.Get(), AwayScoreText.Get(), HomeScoreText.Get(), StatusText.Get(), DownText.Get() })

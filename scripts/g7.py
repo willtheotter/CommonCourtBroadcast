@@ -14,6 +14,8 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import team_colors as tc  # noqa: E402
 TIMELINE = os.path.join(HERE, "..", "data", "classics", "nba_finals_2016_g7.json")
 PERIODS = ("1ST", "2ND", "3RD", "4TH")
 
@@ -30,7 +32,7 @@ def bug(t, away, home, clock, status):
 
 
 def lower(headline, subtitle):
-    return {"Headline": headline, "Subtitle": subtitle, "Tag": "REPLAY", "AccentColor": ""}
+    return {"Headline": headline, "Subtitle": subtitle, "Tag": "REPLAY", "AccentColor": tc.bar(tc.FEATURED["g7"])}
 
 
 def through(t, side, n):
@@ -42,8 +44,8 @@ def card(t):
     rows = [f"{PERIODS[i]}|{q['away'][i]}|{q['home'][i]}" for i in range(4)]
     f = t["facts"]["final"]
     rows.append(f"FINAL|{f['away']}|{f['home']}")
-    return {"Title": "BY QUARTER", "AwayLabel": t["away"]["label"], "AwaySub": t["away"]["series"], "AwayColor": "",
-            "HomeLabel": t["home"]["label"], "HomeSub": t["home"]["series"], "HomeColor": "", "Stats": rows}
+    return {"Title": "BY QUARTER", "AwayLabel": t["away"]["label"], "AwaySub": t["away"]["series"], "AwayColor": tc.bar(t["away"]["short"]),
+            "HomeLabel": t["home"]["label"], "HomeSub": t["home"]["series"], "HomeColor": tc.bar(t["home"]["short"]), "Stats": rows}
 
 
 def moments(t):

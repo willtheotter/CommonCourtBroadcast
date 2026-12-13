@@ -35,6 +35,7 @@ import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import team_colors as tc  # noqa: E402
 import pacing  # noqa: E402
 sys.dont_write_bytecode = True
 import camera_cue  # noqa: E402
@@ -67,7 +68,7 @@ def lower_third(t, i):
     score = f"{w.on_air(t[bat])} {p[bat + '_after']}, {w.on_air(t[other])} {p[other + '_after']}"
     sub = f"{what} · {score}" if what == "GRAND SLAM" or what.endswith(" GRAND SLAM") else \
         f"{what} · {runs} RUN{'S' if runs > 1 else ''} · {score}"
-    return {"Headline": t["players"][p["batter"]], "Subtitle": sub, "Tag": "REPLAY", "AccentColor": ""}
+    return {"Headline": t["players"][p["batter"]], "Subtitle": sub, "Tag": "REPLAY", "AccentColor": tc.bar(w.on_air(t[bat]))}
 
 
 def moments(t, start):
@@ -310,6 +311,8 @@ def main():
     bug_o, pc_o, sp_o, lt_o, panel_o = (find_actor(c) for c in ("CCBaseballBug", "CCPitchSequence", "CCSprayChart", "CCLowerThird", "CCLeftPanel"))
     for o in (bug_o, pc_o, sp_o, lt_o, panel_o):
         call(o, "SetDataDelayed", {"bDelayed": False})
+    for o in (pc_o, sp_o, panel_o):   # the Dodgers' accent
+        call(o, "SetTeamAccent", tc.accent(tc.FEATURED["ws"]))
     call(lt_o, "TakeOut", {})
     call(sp_o, "UpdateSprayChart", spray0)
     call(bug_o, "UpdateBaseballBug", ms[0][2]["bug"])

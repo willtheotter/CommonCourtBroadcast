@@ -36,6 +36,7 @@ import rams_chiefs as rc  # noqa: E402
 import replay_rams_chiefs as rrc  # noqa: E402  (Remote Control helpers: put, find_actor, call, read)
 import camera_cue  # noqa: E402
 import left_panel as lp  # noqa: E402
+import team_colors as tc  # noqa: E402
 import sb51  # noqa: E402
 import verify_sb51 as vs  # noqa: E402
 
@@ -199,6 +200,8 @@ def main():
     bug_o, duel_o, pass_o, lt_o, card_o, panel_o = (rrc.find_actor(c) for c in ("CCFootballBug", "CCQBDuel", "CCPassChart", "CCLowerThird", "CCStatCard", "CCLeftPanel"))
     for o in (bug_o, duel_o, pass_o, lt_o, card_o, panel_o):
         call(o, "SetDataDelayed", {"bDelayed": False})
+    for o in (duel_o, pass_o, card_o, panel_o):   # New England's accent
+        call(o, "SetTeamAccent", tc.accent(tc.FEATURED["sb51"]))
     first = ev[0][0]
     call(bug_o, "UpdateFootballBug", ev[0][2])
     call(duel_o, "UpdateQBDuel", sb51.duel_state(t, upto=first - 1))

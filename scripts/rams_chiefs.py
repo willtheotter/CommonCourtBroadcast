@@ -12,7 +12,7 @@
     scripts/rams_chiefs.py duel --final                       # ...final, from the ground truth
 
 Team names are the data's codes mapped to on-air codes by data/onair_codes.json (LA -> LAR; KC stays KC); the
-data itself is unchanged. Stripe colours are left empty (neutral), since the data has none. Every state carries Tag "REPLAY": this is a replay of a past game.
+data itself is unchanged. Stripe colours: each team's bar colour from data/team_colors.json (Wikipedia infobox; scripts/team_colors.py). Every state carries Tag "REPLAY": this is a replay of a past game.
 
 Pass chart: an attempt is a pass play that isn't a sack or a two-point try (as verify_rams_chiefs.py counts).
 Mid-game totals are the running counts of those attempts; --final sends the ground-truth totals instead, so
@@ -23,6 +23,8 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import team_colors as tc  # noqa: E402
 TIMELINE = os.path.join(HERE, "..", "data", "classics", "rams_chiefs_2018.json")
 CODES = os.path.join(HERE, "..", "data", "onair_codes.json")
 QUARTER = {1: "1ST", 2: "2ND", 3: "3RD", 4: "4TH", 5: "OT"}
@@ -69,8 +71,8 @@ def bug_state(t, i, after=False):
         down, dist, goal, pos = scrimmage(p)
     side = "away" if pos == t["away"] else "home" if pos == t["home"] else ""
     return {
-        "AwayName": on_air(t["away"]), "AwayScore": str(score[0]), "AwayColor": "",
-        "HomeName": on_air(t["home"]), "HomeScore": str(score[1]), "HomeColor": "",
+        "AwayName": on_air(t["away"]), "AwayScore": str(score[0]), "AwayColor": tc.bar(on_air(t["away"])),
+        "HomeName": on_air(t["home"]), "HomeScore": str(score[1]), "HomeColor": tc.bar(on_air(t["home"])),
         "Quarter": QUARTER[p["qtr"]], "Clock": clock_text(clock), "Status": "",
         "Down": down, "Distance": dist, "bGoalToGo": goal, "Possession": side, "Tag": "REPLAY",
     }

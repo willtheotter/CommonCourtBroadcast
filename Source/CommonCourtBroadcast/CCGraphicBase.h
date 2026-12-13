@@ -108,6 +108,23 @@ public:
 	UFUNCTION(BlueprintCallable, CallInEditor, Category = "Graphic")
 	void TakeOut();
 
+	/**
+	 * A team's colour in place of the palette accent on this graphic: Bar for bars, edges, highlights and markers,
+	 * Ink where the accent is text (both "#RRGGBB"; data/team_colors.json gives both). Both empty: the palette
+	 * accent again. Refused and logged, changing nothing: a value that isn't a hex colour, a Bar under 3:1 or an
+	 * Ink under 4.5:1 against the panel (text stays legible; scripts/team_colors.py lightens a colour that fails).
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Graphic")
+	void SetTeamAccent(const FString& Bar, const FString& Ink);
+
+	/** Read-back: "bar|ink" of the team accent in use, or empty for the palette accent. */
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "Graphic|Data")
+	FString ShownTeamAccent;
+
+	/** Contrast floors for a team accent against the panel. */
+	static constexpr float MinBarContrast = 3.f;
+	static constexpr float MinInkContrast = 4.5f;
+
 	/** The slot's name as the docs and logs use it: bug, lower-third, card, ticker. */
 	static const TCHAR* SlotName(ECCSlot InSlot);
 
@@ -305,7 +322,12 @@ protected:
 
 	// ---------- Helpers ----------
 
-	static const FCCPalette& Palette();
+	/** The shared palette (project settings). */
+	static const FCCPalette& SharedPalette();
+	/** This graphic's palette: the shared one, with its team accent if SetTeamAccent gave one. */
+	const FCCPalette& Palette() const;
+	/** Set by SetTeamAccent; the shared palette with Accent and AccentInk replaced. */
+	TSharedPtr<FCCPalette> TeamPalette;
 
 	/** Linear transition progress: 0 = off air, 1 = fully on. */
 	float GetTransitionProgress() const { return Progress; }

@@ -267,8 +267,8 @@ void ACCQBDuel::ApplyLook()
 	for (UTextRenderComponent* T : LabelTexts) { ApplyTextStyle(T, P.TextDim); T->SetHorizSpacingAdjust(2.f); }
 	for (UTextRenderComponent* T : AwayValueTexts) { ApplyTextStyle(T, P.Text); }
 	for (UTextRenderComponent* T : HomeValueTexts) { ApplyTextStyle(T, P.Text); }
-	ApplyTextStyle(AwayNoteText, P.Accent);
-	ApplyTextStyle(HomeNoteText, P.Accent);
+	ApplyTextStyle(AwayNoteText, P.AccentInk);
+	ApplyTextStyle(HomeNoteText, P.AccentInk);
 	KickerText->SetHorizSpacingAdjust(2.f);
 	AwayNameText->SetHorizSpacingAdjust(1.f);
 	HomeNameText->SetHorizSpacingAdjust(1.f);

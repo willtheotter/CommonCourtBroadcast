@@ -42,6 +42,11 @@ struct COMMONCOURTBROADCAST_API FCCPalette
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Palette")
 	FColor Accent = FColor(0xF2, 0xB7, 0x05);
 
+	/** The accent where it is text (kickers, notes, results): the same yellow by default; a team accent brings a
+	 * version at least 4.5:1 against the panel (ACCGraphicBase::SetTeamAccent). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Palette")
+	FColor AccentInk = FColor(0xF2, 0xB7, 0x05);
+
 	/** Team stripe when no team colour is supplied. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Palette")
 	FColor NeutralTeam = FColor(0x5A, 0x64, 0x72);

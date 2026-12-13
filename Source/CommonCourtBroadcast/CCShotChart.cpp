@@ -472,7 +472,7 @@ void ACCShotChart::RefreshContent()
 
 	PlayerText->SetText(FText::FromString(ShownPlayer.ToUpper()));
 	KickerText->SetText(FText::FromString(bDataDelayed ? DelayedText : FString(TEXT("SHOT CHART"))));
-	ApplyTextStyle(KickerText, bDataDelayed ? P.Delayed : P.Accent);
+	ApplyTextStyle(KickerText, bDataDelayed ? P.Delayed : P.AccentInk);
 	if (MIDs.Num() == CCShotChart::MidCount)
 	{
 		ApplyShapeColor(TopEdge, MIDs[CCShotChart::MidTopEdge], bDataDelayed ? P.Delayed : P.Accent);
@@ -533,7 +533,7 @@ void ACCShotChart::ApplyLook()
 	ApplyShapeColor(ReplayDot, MIDs[MidReplayDot], P.Accent);
 
 	ApplyTextStyle(PlayerText, P.Text);
-	ApplyTextStyle(KickerText, bDataDelayed ? P.Delayed : P.Accent);
+	ApplyTextStyle(KickerText, bDataDelayed ? P.Delayed : P.AccentInk);
 	for (UTextRenderComponent* Text : { LegendMadeText.Get(), LegendMissText.Get(), LegendThreeText.Get(), FGLabel.Get(), ThreeLabel.Get(), FTLabel.Get(), FTNote.Get() })
 	{
 		ApplyTextStyle(Text, P.TextDim);

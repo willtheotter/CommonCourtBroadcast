@@ -1,0 +1,324 @@
+{
+ "about": "data/team_colors.json keeps, per on-air code: the article, its revision id and time, the colours as the infobox lists them (names and hex), primary (the first listed) and secondary (the second), and the two on-air versions of the primary:",
+ "licence": "Wikipedia text and data: CC BY-SA 4.0",
+ "panel": "#0E121A",
+ "floors": {
+  "bar": 3.0,
+  "ink": 4.5
+ },
+ "teams": {
+  "GSW": {
+   "team": "Golden State Warriors",
+   "article": "https://en.wikipedia.org/wiki/Golden_State_Warriors",
+   "revision": 1389840584,
+   "revision_time": "2026-12-06T00:54:01Z",
+   "permalink": "https://en.wikipedia.org/w/index.php?oldid=1389840584",
+   "listed": [
+    {
+     "name": "Royal blue",
+     "hex": "#1D428A"
+    },
+    {
+     "name": "yellow",
+     "hex": "#FDB927"
+    },
+    {
+     "name": "black",
+     "hex": "#000000"
+    }
+   ],
+   "primary": "#1D428A",
+   "secondary": "#FDB927",
+   "bar": "#41609D",
+   "bar_from": "lightened: 16% white mixed into #1D428A to reach 3.0:1 against the panel #0E121A",
+   "ink": "#637DAE",
+   "ink_from": "lightened: 31% white mixed into #1D428A to reach 4.5:1 against the panel #0E121A"
+  },
+  "CLE": {
+   "team": "Cleveland Cavaliers",
+   "article": "https://en.wikipedia.org/wiki/Cleveland_Cavaliers",
+   "revision": 1389837066,
+   "revision_time": "2026-12-06T00:26:11Z",
+   "permalink": "https://en.wikipedia.org/w/index.php?oldid=1389837066",
+   "listed": [
+    {
+     "name": "Wine",
+     "hex": "#860038"
+    },
+    {
+     "name": "gold",
+     "hex": "#BC945C"
+    },
+    {
+     "name": "black",
+     "hex": "#000000"
+    }
+   ],
+   "primary": "#860038",
+   "secondary": "#BC945C",
+   "bar": "#A33D68",
+   "bar_from": "lightened: 24% white mixed into #860038 to reach 3.0:1 against the panel #0E121A",
+   "ink": "#B56386",
+   "ink_from": "lightened: 39% white mixed into #860038 to reach 4.5:1 against the panel #0E121A"
+  },
+  "LAL": {
+   "team": "Los Angeles Lakers",
+   "article": "https://en.wikipedia.org/wiki/Los_Angeles_Lakers",
+   "revision": 1389839383,
+   "revision_time": "2026-12-06T00:42:58Z",
+   "permalink": "https://en.wikipedia.org/w/index.php?oldid=1389839383",
+   "listed": [
+    {
+     "name": "Purple",
+     "hex": "#31006F"
+    },
+    {
+     "name": "gold",
+     "hex": "#FDB927"
+    },
+    {
+     "name": "black",
+     "hex": "#000000"
+    }
+   ],
+   "primary": "#31006F",
+   "secondary": "#FDB927",
+   "bar": "#73529D",
+   "bar_from": "lightened: 32% white mixed into #31006F to reach 3.0:1 against the panel #0E121A",
+   "ink": "#8C70AE",
+   "ink_from": "lightened: 44% white mixed into #31006F to reach 4.5:1 against the panel #0E121A"
+  },
+  "TOR": {
+   "team": "Toronto Raptors",
+   "article": "https://en.wikipedia.org/wiki/Toronto_Raptors",
+   "revision": 1391054145,
+   "revision_time": "2026-12-12T02:33:49Z",
+   "permalink": "https://en.wikipedia.org/w/index.php?oldid=1391054145",
+   "listed": [
+    {
+     "name": "Red",
+     "hex": "#CE1141"
+    },
+    {
+     "name": "black",
+     "hex": "#000000"
+    },
+    {
+     "name": "purple",
+     "hex": "#393A96"
+    },
+    {
+     "name": "gold",
+     "hex": "#B4975A"
+    },
+    {
+     "name": "white",
+     "hex": "#FFFFFF"
+    }
+   ],
+   "primary": "#CE1141",
+   "secondary": "#000000",
+   "bar": "#CE1141",
+   "bar_from": "as listed",
+   "ink": "#D9486D",
+   "ink_from": "lightened: 23% white mixed into #CE1141 to reach 4.5:1 against the panel #0E121A"
+  },
+  "LAR": {
+   "team": "Los Angeles Rams",
+   "article": "https://en.wikipedia.org/wiki/Los_Angeles_Rams",
+   "revision": 1391236699,
+   "revision_time": "2026-12-13T04:45:37Z",
+   "permalink": "https://en.wikipedia.org/w/index.php?oldid=1391236699",
+   "listed": [
+    {
+     "name": "Rams royal",
+     "hex": "#003594"
+    },
+    {
+     "name": "sol",
+     "hex": "#FFD100"
+    },
+    {
+     "name": "white",
+     "hex": "#FFFFFF"
+    },
+    {
+     "name": "midnight",
+     "hex": "#000816"
+    }
+   ],
+   "primary": "#003594",
+   "secondary": "#FFD100",
+   "bar": "#365FAA",
+   "bar_from": "lightened: 21% white mixed into #003594 to reach 3.0:1 against the panel #0E121A",
+   "ink": "#5C7EBB",
+   "ink_from": "lightened: 36% white mixed into #003594 to reach 4.5:1 against the panel #0E121A"
+  },
+  "KC": {
+   "team": "Kansas City Chiefs",
+   "article": "https://en.wikipedia.org/wiki/Kansas_City_Chiefs",
+   "revision": 1387504554,
+   "revision_time": "2026-11-24T07:01:00Z",
+   "permalink": "https://en.wikipedia.org/w/index.php?oldid=1387504554",
+   "listed": [
+    {
+     "name": "Red",
+     "hex": "#E31837"
+    },
+    {
+     "name": "gold",
+     "hex": "#FFB612"
+    },
+    {
+     "name": "white",
+     "hex": "#FFFFFF"
+    }
+   ],
+   "primary": "#E31837",
+   "secondary": "#FFB612",
+   "bar": "#E31837",
+   "bar_from": "as listed",
+   "ink": "#E73651",
+   "ink_from": "lightened: 13% white mixed into #E31837 to reach 4.5:1 against the panel #0E121A"
+  },
+  "NE": {
+   "team": "New England Patriots",
+   "article": "https://en.wikipedia.org/wiki/New_England_Patriots",
+   "revision": 1390532237,
+   "revision_time": "2026-12-09T20:03:21Z",
+   "permalink": "https://en.wikipedia.org/w/index.php?oldid=1390532237",
+   "listed": [
+    {
+     "name": "Nautical blue",
+     "hex": "#002244"
+    },
+    {
+     "name": "red",
+     "hex": "#C60C30"
+    },
+    {
+     "name": "new century silver",
+     "hex": "#B0B7BC"
+    },
+    {
+     "name": "white",
+     "hex": "#FFFFFF"
+    }
+   ],
+   "primary": "#002244",
+   "secondary": "#C60C30",
+   "bar": "#4C647C",
+   "bar_from": "lightened: 30% white mixed into #002244 to reach 3.0:1 against the panel #0E121A",
+   "ink": "#6B7F93",
+   "ink_from": "lightened: 42% white mixed into #002244 to reach 4.5:1 against the panel #0E121A"
+  },
+  "ATL": {
+   "team": "Atlanta Falcons",
+   "article": "https://en.wikipedia.org/wiki/Atlanta_Falcons",
+   "revision": 1391008807,
+   "revision_time": "2026-12-11T22:23:23Z",
+   "permalink": "https://en.wikipedia.org/w/index.php?oldid=1391008807",
+   "listed": [
+    {
+     "name": "Red",
+     "hex": "#A71930"
+    },
+    {
+     "name": "black",
+     "hex": "#000000"
+    },
+    {
+     "name": "silver",
+     "hex": "#A5ACAF"
+    },
+    {
+     "name": "white",
+     "hex": "#FFFFFF"
+    }
+   ],
+   "primary": "#A71930",
+   "secondary": "#000000",
+   "bar": "#B13247",
+   "bar_from": "lightened: 11% white mixed into #A71930 to reach 3.0:1 against the panel #0E121A",
+   "ink": "#C15E6E",
+   "ink_from": "lightened: 30% white mixed into #A71930 to reach 4.5:1 against the panel #0E121A"
+  },
+  "NYY": {
+   "team": "New York Yankees",
+   "article": "https://en.wikipedia.org/wiki/New_York_Yankees",
+   "revision": 1389477767,
+   "revision_time": "2026-12-03T23:07:06Z",
+   "permalink": "https://en.wikipedia.org/w/index.php?oldid=1389477767",
+   "listed": [
+    {
+     "name": "Midnight navy blue",
+     "hex": "#132448"
+    },
+    {
+     "name": "white",
+     "hex": "#FFFFFF"
+    }
+   ],
+   "primary": "#132448",
+   "secondary": "#FFFFFF",
+   "bar": "#55617B",
+   "bar_from": "lightened: 28% white mixed into #132448 to reach 3.0:1 against the panel #0E121A",
+   "ink": "#747E93",
+   "ink_from": "lightened: 41% white mixed into #132448 to reach 4.5:1 against the panel #0E121A"
+  },
+  "LAD": {
+   "team": "Los Angeles Dodgers",
+   "article": "https://en.wikipedia.org/wiki/Los_Angeles_Dodgers",
+   "revision": 1390116132,
+   "revision_time": "2026-12-07T16:24:15Z",
+   "permalink": "https://en.wikipedia.org/w/index.php?oldid=1390116132",
+   "listed": [
+    {
+     "name": "Dodger blue",
+     "hex": "#005A9C"
+    },
+    {
+     "name": "white",
+     "hex": "#FFFFFF"
+    },
+    {
+     "name": "red",
+     "hex": "#EF3E42"
+    }
+   ],
+   "primary": "#005A9C",
+   "secondary": "#FFFFFF",
+   "bar": "#0F64A2",
+   "bar_from": "lightened: 6% white mixed into #005A9C to reach 3.0:1 against the panel #0E121A",
+   "ink": "#3D82B4",
+   "ink_from": "lightened: 24% white mixed into #005A9C to reach 4.5:1 against the panel #0E121A"
+  },
+  "MIL": {
+   "team": "Milwaukee Brewers",
+   "article": "https://en.wikipedia.org/wiki/Milwaukee_Brewers",
+   "revision": 1388970237,
+   "revision_time": "2026-12-01T04:07:04Z",
+   "permalink": "https://en.wikipedia.org/w/index.php?oldid=1388970237",
+   "listed": [
+    {
+     "name": "Navy blue",
+     "hex": "#12284B"
+    },
+    {
+     "name": "yellow",
+     "hex": "#FFC52F"
+    },
+    {
+     "name": "royal blue",
+     "hex": "#003DA5"
+    }
+   ],
+   "primary": "#12284B",
+   "secondary": "#FFC52F",
+   "bar": "#52627C",
+   "bar_from": "lightened: 27% white mixed into #12284B to reach 3.0:1 against the panel #0E121A",
+   "ink": "#717E93",
+   "ink_from": "lightened: 40% white mixed into #12284B to reach 4.5:1 against the panel #0E121A"
+  }
+ }
+}
