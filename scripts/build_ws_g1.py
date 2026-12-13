@@ -172,10 +172,10 @@ def parse(ev):
     return kind, batter, moves, explicit, mods, play
 
 
-def main():
-    if len(sys.argv) != 2:
-        sys.exit(__doc__)
-    zpath = sys.argv[1]
+def build(zpath, game_id=GAME_ID, member=MEMBER, zip_url=ZIP_URL, out_path=OUT, season_name="2024 post-season",
+          retrieved=RETRIEVED):
+    """Replays one game from a Retrosheet event-file zip and writes its timeline; shared with build_nlcs_g4.py."""
+    GAME_ID, MEMBER, ZIP_URL, OUT, RETRIEVED = game_id, member, zip_url, out_path, retrieved  # noqa: N806
     zbytes = open(zpath, "rb").read()
     with zipfile.ZipFile(zpath) as z:
         eve = z.read(MEMBER)
@@ -304,7 +304,7 @@ def main():
         "players": dict(sorted(names.items())),
         "plays": plays,
         "source": {
-            "name": "Retrosheet event file, 2024 post-season (2024WS.EVE), game " + GAME_ID,
+            "name": f"Retrosheet event file, {season_name} ({MEMBER}), game " + GAME_ID,
             "files": [{"url": ZIP_URL, "sha256": sha256(zbytes), "bytes": len(zbytes)},
                       {"member": MEMBER, "sha256": sha256(eve), "bytes": len(eve)}],
             "retrieved": RETRIEVED,
@@ -323,6 +323,12 @@ def main():
     print(f"Wrote {os.path.relpath(OUT)}: {len(plays)} events, {sum(p['pa_end'] for p in plays)} plate appearances, "
           f"{sum(len(p['pitches']) for p in plays if p['pa_end'])} pitches; final "
           f"{out['away']} {score[0]}, {out['home']} {score[1]}")
+
+
+def main():
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
+    build(sys.argv[1])
 
 
 if __name__ == "__main__":

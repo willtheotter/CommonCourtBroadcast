@@ -64,3 +64,14 @@ One line each: the decision, then why.
 - "First Super Bowl decided in OT" comes from Wikipedia (pinned revision 1391201419) with the CC BY-SA credit on its lower third; everything else is from nflverse.
 - Bug status FINAL/OT at the end (fits the 12-character status).
 - --jump starts two minutes of game time before Amendola's tying two-point catch, so the jump shows the tie and OT.
+
+## Item 5: 2025 NLCS Game 4 (Ohtani)
+
+- Retrosheet's 2025 post-season files are out (events/2025post.zip, retrieved 2026-12-12), so the play-by-play comes from Retrosheet with its notice; Wikipedia only for the sweep, NLCS MVP and "first pitcher" facts (pinned revisions).
+- Innings pitched: 6.0, from the data (18 outs); he faced two batters in the 7th without an out ("six-plus" elsewhere). On air: 6.0 IP.
+- build_ws_g1.py's body became build(...) so build_nlcs_g4.py reuses the same parser and refusals; ws_2024_g1.json rebuilt byte-identical.
+- Pitch card only for Ohtani's plate appearances (batting or pitching), so the replay is about him; other plate appearances clear it.
+- Two-way stat card: AT THE PLATE | ON THE MOUND columns with paired rows (H-AB / IP, HR / K, RBI / H, RUNS, BB): the card has two value columns.
+- --highlights mode (his 4 PAs, the 10th K, his exit, the end) for the demo: about 2 minutes at 5x, which the 5x-or-slower rule allows in an ~8-minute demo.
+- Lower thirds whose fact comes from Wikipedia carry "SOURCE: WIKIPEDIA (CC BY-SA 4.0)": the article title doesn't fit in 56 characters; the docs and timeline name the article and revision.
+- A new lower third waits for the one on air (replay clock waits too), so none is cut short.
