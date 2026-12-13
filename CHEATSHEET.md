@@ -21,7 +21,8 @@ script talks to Remote Control on `127.0.0.1:30010` only, calling allowlisted fu
 | Racing: Daytona 500 | `scripts/demo_racing.sh` | about 1:05 |
 | Everything, in order | `scripts/demo.sh` | about 11 min |
 
-`COUNTDOWN=0` before any of them skips the 3-second countdown.
+`COUNTDOWN=0` before any of them skips the 3-second countdown. `BACKGROUND=0` runs them on plain black (no venue
+photos, for overlays and keying); by default each Classic's title slate puts up its venue photo and CLEAR fades it out.
 
 ## Replays (each: `--dry-run` first; `--speed 1|2|3|5|20`; Ctrl+C stops, graphics keep what they show)
 
@@ -79,15 +80,28 @@ its usage with no arguments).
 Presets: `PushIn` (toward an on-air graphic, or the frame centre with `""`), `OrbitCourt` (shot chart on air),
 `Program` (straight back). `CLEAR` also sends it to Program.
 
+Background photo by hand (credit bottom right), and back to black:
+
+```bash
+. scripts/rc_lib.sh; rc_call "$(find_actor CCCameraRig)" SetBackground "$(python3 -I scripts/backgrounds.py args kobe)"
+```
+
+```bash
+. scripts/rc_lib.sh; rc_call "$(find_actor CCCameraRig)" ClearBackground '{}'
+```
+
+Team colours by hand: `SetTeamAccent` with `python3 -I scripts/team_colors.py accent LAL` on any graphic;
+`SetTeamColors` with `python3 -I scripts/team_colors.py stripes TOR LAL` on the score bug. CLEAR resets both.
+
 ## Checks
 
 | Check | Command |
 |---|---|
 | A frame through ProgramCamera holds exactly these graphics | `scripts/check_frame.sh <name> CCScoreBug CCTicker` (or `none`) |
 | Moving text stays sharp (crawl, rolls, card, lower third, the four transforms) | `scripts/test_motion.sh` |
-| Every graphic's test | `scripts/test_<graphic>.sh` (scorebug, ticker, crawl, lowerthird, statcard, shotchart, footballbug, qbduel, passchart, baseballbug, pitchsequence, spraychart, leadertower, photofinish, slate, leftpanel, transform, slots, textpixels, textsize, camera) |
+| Every graphic's test | `scripts/test_<graphic>.sh` (scorebug, ticker, crawl, lowerthird, statcard, shotchart, footballbug, qbduel, passchart, baseballbug, pitchsequence, spraychart, leadertower, photofinish, slate, leftpanel, transform, slots, textpixels, textsize, camera, teamcolors, background) |
 | Four on air, no overlaps, title safe, no empty plate, nothing too small | `scripts/test_slots.sh` (a full page, frame-checked) |
-| Ground truth of each Classic's data | `scripts/verify_g7.py`, `verify_rams_chiefs.py`, `verify_sb51.py`, `verify_ws_g1.py`, `verify_nlcs_g4.py`, `verify_daytona16.py`, `verify_on_this_day.py`, `left_panel.py check`, `slates.py check` |
+| Ground truth of each Classic's data | `scripts/verify_g7.py`, `verify_rams_chiefs.py`, `verify_sb51.py`, `verify_ws_g1.py`, `verify_nlcs_g4.py`, `verify_daytona16.py`, `verify_on_this_day.py`, `left_panel.py check`, `slates.py check`, `team_colors.py check`, `backgrounds.py check` |
 | On-air team codes | `scripts/test_onair_codes.py` |
 
 ## Before committing

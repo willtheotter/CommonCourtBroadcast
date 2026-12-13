@@ -105,6 +105,8 @@ Current list (all `bAllowChildClasses=False`):
 | `/Script/CommonCourtBroadcast.CCTicker` | `TakeOut` |
 | `/Script/CommonCourtBroadcast.CCCameraRig` | `CameraMove` ([CAMERA.md](CAMERA.md)) |
 | `/Script/CommonCourtBroadcast.CCCameraRig` | `Program` |
+| `/Script/CommonCourtBroadcast.CCCameraRig` | `SetBackground` (the background photo, [CAMERA.md](CAMERA.md)) |
+| `/Script/CommonCourtBroadcast.CCCameraRig` | `ClearBackground` |
 
 The pixel check (`scripts/test_textpixels.sh`) calls one static function on the class default object
 `/Script/CommonCourtBroadcast.Default__CCFrameCheck`; its row:
@@ -133,6 +135,20 @@ returns measurements; it takes no paths or text from the caller.
 data/team_colors.json (each team's Wikipedia infobox at a fixed revision; `scripts/team_colors.py accent LAL`,
 `stripes TOR LAL`, `bar KC`), lightened where a listed colour is under the floor. Under the floor is refused.
 CLEAR resets both. Test: `scripts/test_teamcolors.sh`.
+
+## Background photos
+
+`CCCameraRig SetBackground(File, Credit)` puts a venue or city photo behind every graphic (data/backgrounds.json;
+`scripts/backgrounds.py args kobe` gives both values). The first call spawns a **CC Backdrop**, transient, so the
+level never changes: the photo is loaded only from `data/backgrounds/` (a plain file name; a path is refused),
+scaled to 1280 px, blurred (three box passes) and darkened to 42 %, and drawn unlit far behind the graphics plane,
+large enough to cover the frame through the drift, a push-in and the court orbit. It fades up from black over
+1.2 s and drifts a few pixels (within 2 % of the frame, a 40 s cycle). Its credit, "Photo: <author>, Wikimedia
+Commons, <licence>" at 15 px on a dark plate, sits right-aligned above the ticker inside title safe (backdrop
+slot: never blocks a graphic) and hides itself while any graphic covers its spot, such as a slate, which carries
+the credit as a line instead. `ClearBackground()` fades it to black; CLEAR does the same. The frame check captures
+twice when a photo is up: with it for every string's legibility and the photo's brightness (mean luma at most 70,
+brightest 140), without it for stray ink, empty plates and off-air graphics. Test: `scripts/test_background.sh`.
 
 ## Left panel
 

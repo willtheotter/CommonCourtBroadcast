@@ -53,6 +53,8 @@ enum class ECCSlot : uint8
 	Tower,
 	/** Full-frame slate (title card, credits): alone on air. */
 	Slate,
+	/** The photo behind everything and its small credit (CC Backdrop): never counted against other graphics. */
+	Backdrop,
 };
 
 /**
@@ -60,6 +62,9 @@ enum class ECCSlot : uint8
  * (x, y) px is world X = CanvasOriginX - x, Z = CanvasOriginZ - y (the score bug at world 0,100,0 is the
  * canvas box centred on 496,147). Title safe is 90%: 96 px left/right, 54 px top/bottom.
  */
+/** A part tagged with this stays off Content and keeps its own visibility (the backdrop's photo fades on its own). */
+inline const FName CCOwnVisibilityTag(TEXT("CCOwnVisibility"));
+
 namespace CCCanvas
 {
 	constexpr float OriginX = 496.f;

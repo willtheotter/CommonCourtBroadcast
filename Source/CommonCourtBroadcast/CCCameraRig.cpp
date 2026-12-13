@@ -1,6 +1,7 @@
 #include "CCCameraRig.h"
 
 #include "Camera/CameraActor.h"
+#include "CCBackdrop.h"
 #include "CCGraphicBase.h"
 #include "CCShotChart.h"
 #include "Components/SceneComponent.h"
@@ -79,6 +80,71 @@ ACameraActor* ACCCameraRig::FindProgramCamera() const
 		}
 	}
 	return nullptr;
+}
+
+ACCBackdrop* ACCCameraRig::FindOrSpawnBackdrop()
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return nullptr;
+	}
+	if (TActorIterator<ACCBackdrop> It(World); It)
+	{
+		return *It;
+	}
+	// It stands on the graphics plane like every graphic: copy a placed one's plane and facing.
+	TActorIterator<ACCGraphicBase> First(World);
+	const ACCGraphicBase* Placed = First ? *First : nullptr;
+	if (!Placed)
+	{
+		UE_LOG(LogCCCamera, Warning, TEXT("%s: no graphic placed in the level to take the graphics plane from"), *GetName());
+		return nullptr;
+	}
+	const float CentreX = ACCBackdrop::CanvasRight - ACCBackdrop::BoxW * 0.5f;
+	const float CentreY = ACCBackdrop::CanvasTop + ACCBackdrop::BoxH * 0.5f;
+	const FVector Location(CCCanvas::OriginX - CentreX, Placed->GetActorLocation().Y, CCCanvas::OriginZ - CentreY);
+	FActorSpawnParameters Params;
+	Params.ObjectFlags |= RF_Transient;
+	Params.Name = TEXT("CCBackdrop_0");
+	Params.NameMode = FActorSpawnParameters::ESpawnActorNameMode::Requested;
+	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	ACCBackdrop* Backdrop = World->SpawnActor<ACCBackdrop>(Location, Placed->GetActorRotation(), Params);
+	if (Backdrop)
+	{
+		UE_LOG(LogCCCamera, Log, TEXT("%s: spawned %s (transient) for the background photo"), *GetName(), *Backdrop->GetName());
+	}
+	return Backdrop;
+}
+
+void ACCCameraRig::SetBackground(const FString& File, const FString& Credit)
+{
+	ACCBackdrop* Backdrop = FindOrSpawnBackdrop();
+	if (!Backdrop)
+	{
+		UE_LOG(LogCCCamera, Warning, TEXT("%s: SetBackground refused: no backdrop"), *GetName());
+		return;
+	}
+	FString Why;
+	if (!Backdrop->ShowPhoto(File, Credit, Why))
+	{
+		UE_LOG(LogCCCamera, Warning, TEXT("%s: SetBackground refused: %s"), *GetName(), *Why);
+		return;
+	}
+	ShownBackground = Backdrop->ShownFile;
+	ShownPhotoCredit = Backdrop->ShownCredit;
+	UE_LOG(LogCCCamera, Log, TEXT("%s: SetBackground(%s)"), *GetName(), *ShownBackground);
+}
+
+void ACCCameraRig::ClearBackground()
+{
+	for (TActorIterator<ACCBackdrop> It(GetWorld()); It; ++It)
+	{
+		It->HidePhoto();
+	}
+	ShownBackground.Reset();
+	ShownPhotoCredit.Reset();
+	UE_LOG(LogCCCamera, Log, TEXT("%s: ClearBackground (plain black)"), *GetName());
 }
 
 void ACCCameraRig::Program()

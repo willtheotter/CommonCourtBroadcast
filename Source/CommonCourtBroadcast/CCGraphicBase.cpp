@@ -138,7 +138,7 @@ void ACCGraphicBase::AttachPartsToContent()
 	TInlineComponentArray<USceneComponent*> Parts(this);
 	for (USceneComponent* Part : Parts)
 	{
-		if (!Part || Part == Root || Part == Content)
+		if (!Part || Part == Root || Part == Content || Part->ComponentHasTag(CCOwnVisibilityTag))
 		{
 			continue;
 		}
@@ -157,7 +157,7 @@ void ACCGraphicBase::HideAllParts()
 	TInlineComponentArray<UPrimitiveComponent*> Parts(this);
 	for (UPrimitiveComponent* Part : Parts)
 	{
-		if (Part && Part->IsVisible())
+		if (Part && Part->IsVisible() && !Part->ComponentHasTag(CCOwnVisibilityTag))
 		{
 			Part->SetVisibility(false);
 		}
@@ -238,6 +238,7 @@ const TCHAR* ACCGraphicBase::SlotName(ECCSlot InSlot)
 	case ECCSlot::Ticker: return TEXT("ticker");
 	case ECCSlot::Tower: return TEXT("left");
 	case ECCSlot::Slate: return TEXT("slate");
+	case ECCSlot::Backdrop: return TEXT("backdrop");
 	}
 	return TEXT("?");
 }
@@ -307,6 +308,10 @@ void ACCGraphicBase::TakeIn()
 			{
 				SameSlot.Add(Other);
 				continue;
+			}
+			if (Other->Slot == ECCSlot::Backdrop || Slot == ECCSlot::Backdrop)
+			{
+				continue;   // the backdrop's credit hides itself under any graphic; it never blocks one
 			}
 			const FBox2D Theirs = Other->GetCanvasRect();
 			constexpr float Slack = 0.5f; // touching edges is not overlapping
@@ -806,6 +811,12 @@ void ACCGraphicBase::PlaceBox(UStaticMeshComponent* Box, float X, float Y, float
 	Box->SetVisibility(bHasSize && IsShowing());
 	if (!bHasSize)
 	{
+		// A plate hidden by size takes its depth edge with it.
+		ACCGraphicBase* Self = const_cast<ACCGraphicBase*>(this);
+		if (const TObjectPtr<UStaticMeshComponent>* Edge = Self->PlateEdges.Find(Box); Edge && Edge->Get())
+		{
+			(*Edge)->SetVisibility(false);
+		}
 		return;
 	}
 

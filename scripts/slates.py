@@ -4,6 +4,8 @@ only from the data files (data/classics/*.json, data/on_this_day.json, and Kobe'
 
     scripts/slates.py open g7|kobe|rams|sb51|ws|nlcs|daytona    # CLASSIC · <event> · <date> · <venue>, REPLAY tag
     scripts/slates.py credits                                   # DATA CREDITS: every credit line, in full
+    ... open <classic> --photos / credits --photos              # with the background photo credits
+                                                                # (scripts/backgrounds.py) as lines
     scripts/slates.py check                                     # prints each slate's one-line form; exits 1 on a problem
 """
 import datetime
@@ -12,6 +14,9 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import backgrounds  # noqa: E402
+
 DATA = os.path.join(HERE, "..", "data")
 KOBE = os.path.expanduser(os.environ.get("KOBE81_JSON", "~/WebStorm/common-court/src/features/broadcast/classics/kobe81.json"))
 
@@ -93,10 +98,18 @@ def credits():
 
 def main():
     a = sys.argv[1:]
+    photos = "--photos" in a
+    a = [x for x in a if x != "--photos"]
     if a[:1] == ["open"] and len(a) == 2:
-        print(json.dumps(opener(a[1]), ensure_ascii=False))
+        s = opener(a[1])
+        if photos:
+            s["Lines"] = [backgrounds.credit(backgrounds.entry_for(a[1]))]
+        print(json.dumps(s, ensure_ascii=False))
     elif a == ["credits"]:
-        print(json.dumps(credits(), ensure_ascii=False))
+        s = credits()
+        if photos:
+            s["Lines"] += backgrounds.credit_lines()
+        print(json.dumps(s, ensure_ascii=False))
     elif a == ["check"]:
         bad = 0
         for w in ("g7", "kobe", "rams", "sb51", "ws", "nlcs", "daytona"):
@@ -106,6 +119,7 @@ def main():
             bad += not ok
             print(("ok   " if ok else "FAIL ") + line)
         c = credits()
+        c["Lines"] += backgrounds.credit_lines()
         for line in c["Lines"]:
             ok = 0 < len(line) <= 200
             bad += not ok

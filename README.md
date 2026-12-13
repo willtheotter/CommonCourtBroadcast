@@ -379,6 +379,25 @@ checks in `demo_racing.sh`. A clean end-to-end rerun is listed in NEEDS_WILL.md.
   strikeouts and three home runs aren't in one game's events: they're quoted from Wikipedia's "2025 National
   League Championship Series" (revision 1388951658) and "Shohei Ohtani" (revision 1388975095), CC BY-SA 4.0,
   credited on their lower thirds.
+- **Background photos:** `data/backgrounds/`, one photo per Classic's venue or city from Wikimedia Commons, each
+  recorded in `data/backgrounds.json` with its Commons page, file revision, author, licence and the original's
+  SHA-1; `scripts/backgrounds.py check` refuses any licence but public domain, CC0, CC BY or CC BY-SA. Changed:
+  scaled to 2560 px wide and saved as JPEG (the Staples Center photo also cropped, to take two people at street
+  level out); blurred and darkened in Unreal when it loads. No players or identifiable people, no team or league
+  logos in frame. **On air**, "Photo: <author>, Wikimedia Commons, <licence>" sits bottom right whenever its photo
+  is up, and on the Classic's title slate; the end slate lists them all. Credits:
+
+  | Classic | Photo (Commons file) | Author | Licence |
+  |---|---|---|---|
+  | 2016 NBA Finals Game 7 | Oracle Arena ([File:Oakland Arena.jpg](https://commons.wikimedia.org/wiki/File:Oakland_Arena.jpg)) | Quintin Soloviev | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+  | Kobe's 81 | Staples Center ([File:The Staples Center sports arena 2013.jpg](https://commons.wikimedia.org/wiki/File:The_Staples_Center_sports_arena_2013.jpg)) | Carol M. Highsmith (Library of Congress) | Public domain |
+  | Rams 54, Chiefs 51 | Los Angeles Memorial Coliseum ([File:Los Angeles Memorial Coliseum.png](https://commons.wikimedia.org/wiki/File:Los_Angeles_Memorial_Coliseum.png)) | Quintin Soloviev | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+  | Super Bowl LI | Houston skyline ([File:Downtown Houston, TX Skyline - 2018.jpg](https://commons.wikimedia.org/wiki/File:Downtown_Houston,_TX_Skyline_-_2018.jpg)) | David Daniel Turner | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+  | World Series Game 1, NLCS Game 4 | Dodger Stadium ([File:Aerial view of Dodger Stadium, April 2024.JPG](https://commons.wikimedia.org/wiki/File:Aerial_view_of_Dodger_Stadium,_April_2024.JPG)) | Pi.1415926535 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+  | 2016 Daytona 500 | Daytona International Speedway ([File:Daytona Speedway Grandstand and Suites.jpg](https://commons.wikimedia.org/wiki/File:Daytona_Speedway_Grandstand_and_Suites.jpg)) | JazzyJoeyD | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+
+  The CC BY-SA photos as changed here (scaled; blurred and darkened on air) are shared under the same licence.
+  `BACKGROUND=0 scripts/demo.sh` runs on plain black, for overlays and keying.
 - **No logos.** No league, team or network logos anywhere; names are plain text.
 
 ## Security choices

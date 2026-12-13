@@ -11,7 +11,9 @@
 #   - plays its replay at 3x with --camera: slow push-ins on the key moments, which hold 11 s (Kobe's 81: the
 #     camera orbits the court on the final line);
 #   - ends on a frame check of its final state (scripts/check_frame.sh), held 6 s.
-# After the last segment, an end slate lists every data credit in full (held 6 s).
+# After the last segment, an end slate lists every data credit in full, and the background photo credits.
+# Backgrounds: each slate first puts up that Classic's photo (blurred, darkened, drifting; its credit bottom right,
+# and as a line on the slate); CLEAR fades it to black. BACKGROUND=0 runs on plain black (no photo credits).
 # run_demo dry-runs every replay it will use first, then CLEARs (scripts/clear_all.sh: everything off air,
 # DATA DELAYED off, camera to Program, empty-frame check) at the start, between segments and at the end. Any
 # failure stops the run. Every cue prints the elapsed time; frames go to Saved/CCChecks/demo-<name>.png.
@@ -27,6 +29,10 @@ HOLD=11          # seconds on each key moment
 END_HOLD=10      # seconds on each segment's final state
 BREATHE=2        # seconds of empty frame after each CLEAR, before the next title card
 VIEW_HOLD=9      # seconds a chart holds a view before and after it transforms
+# Background photos behind the graphics (venue or city, data/backgrounds.json): on by default; BACKGROUND=0 runs
+# on plain black, for overlays and keying.
+BACKGROUND="${BACKGROUND:-1}"
+PHOTOS=(); [ "$BACKGROUND" = 0 ] || PHOTOS=(--photos)
 
 # call <object> <function> <json>: stops the demo if anything is refused.
 call() {
@@ -71,7 +77,13 @@ section() { S0="$(now)"; cue "== $1"; }
 # slate <classic>: the full-frame title slate that opens a Classic (scripts/slates.py open <classic>), checked
 # (title safe, text size) while it's up, about 3 s in all.
 slate() {
-  local p; p="$(python3 -I "$HERE/slates.py" open "$1")"
+  if [ "$BACKGROUND" != 0 ]; then
+    local b; b="$(python3 -I "$HERE/backgrounds.py" args "$1")" || { echo "  The $1 background fails its check; stopping."; exit 1; }
+    call "$RIG" SetBackground "$b"
+    [ -n "$(read_prop "$RIG" ShownBackground)" ] || { echo "  SetBackground was refused (see the editor log); stopping."; exit 1; }
+    cue "Background: $(python3 -I "$HERE/backgrounds.py" credit "$1")"
+  fi
+  local p; p="$(python3 -I "$HERE/slates.py" open "$1" ${PHOTOS[@]+"${PHOTOS[@]}"})"
   cue "Slate: $(python3 -I -c 'import json,sys; s=json.loads(sys.argv[1]); print(" · ".join(x for x in (s["Kicker"], s["Title"], s["Subtitle"]) if x) + " [" + s["Tag"] + "]")' "$p")"
   call "$SLATE" UpdateSlate "$p"
   take "$SLATE" In
@@ -82,7 +94,7 @@ slate() {
 # end_slate: every data credit, in full, about 11 s.
 end_slate() {
   cue "End slate: DATA CREDITS, every credit line in full"
-  call "$SLATE" UpdateSlate "$(python3 -I "$HERE/slates.py" credits)"
+  call "$SLATE" UpdateSlate "$(python3 -I "$HERE/slates.py" credits ${PHOTOS[@]+"${PHOTOS[@]}"})"
   take "$SLATE" In
   checkpoint credits "$SLATE"
   sleep 9
@@ -243,6 +255,7 @@ run_demo() {
   rc_up || exit 1
   python3 -I "$HERE/verify_on_this_day.py" >/dev/null || { echo "The ON THIS DAY data fails its check; not starting." >&2; exit 1; }
   python3 -I "$HERE/slates.py" check >/dev/null || { echo "The slates fail their check (scripts/slates.py check); not starting." >&2; exit 1; }
+  [ "$BACKGROUND" = 0 ] || python3 -I "$HERE/backgrounds.py" check >/dev/null || { echo "The background photos fail their check (scripts/backgrounds.py check); not starting." >&2; exit 1; }
   local s
   for s in "$@"; do
     dry_run_for "$s" >/dev/null 2>&1 || { echo "The $s replay dry run failed; not starting." >&2; exit 1; }

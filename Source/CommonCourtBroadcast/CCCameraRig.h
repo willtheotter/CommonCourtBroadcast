@@ -37,6 +37,26 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "CameraRig")
 	void CameraMove(const FString& Preset, const FString& Focus);
 
+	/**
+	 * The photo behind the graphics: File is a file name in data/backgrounds (e.g. "oracle.jpg"), Credit its on-air
+	 * credit ("Photo: <author>, Wikimedia Commons, <licence>"; scripts/backgrounds.py builds both from
+	 * data/backgrounds.json). Spawns the CC Backdrop the first time (transient: never saved in the level). Refused
+	 * and logged, changing nothing, if the file can't be read or the credit isn't in that form.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "CameraRig")
+	void SetBackground(const FString& File, const FString& Credit);
+
+	/** Plain black behind the graphics again (the photo fades out; for overlays and keying). */
+	UFUNCTION(BlueprintCallable, Category = "CameraRig")
+	void ClearBackground();
+
+	/** Read-back: the photo file on air and its credit (empty: plain black). */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "CameraRig|State")
+	FString ShownBackground;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "CameraRig|State")
+	FString ShownPhotoCredit;
+
 	/** Back to the program frame at once (same as CameraMove("Program", "")). */
 	UFUNCTION(BlueprintCallable, CallInEditor, Category = "CameraRig")
 	void Program();
@@ -102,6 +122,7 @@ protected:
 
 private:
 	ACameraActor* FindProgramCamera() const;
+	class ACCBackdrop* FindOrSpawnBackdrop();
 	/** Puts the camera where the current move has it at Elapsed; returns false when the move is over. */
 	bool PlaceCamera();
 	bool OnTicker(float DeltaSeconds);

@@ -81,6 +81,12 @@ def main():
             fail(f"off air but rendering: {f[1]}.{f[2]} at {f[3]}")
         elif kind == "@overlap":
             fail(f"{f[1]} and {f[2]} overlap at {f[3]}")
+        elif kind == "@backdrop":
+            # The photo behind the graphics: darkened so white text and thin lines stay legible over it.
+            mean, top = float(f[2]), float(f[3])
+            print(f"INFO background photo {f[1]}: mean luma {mean:.0f}, brightest {top:.0f}, {f[4]}")
+            if mean > 70 or top > 140:
+                fail(f"background photo {f[1]} is too bright behind the graphics (mean {mean:.0f} > 70 or brightest {top:.0f} > 140)")
         elif kind == "@handoff":
             print(f"INFO {f[1]} is handing parts over to {f[2]} (a Transform), overlapping at {f[3]}: allowed")
         elif kind == "@emptyplate":

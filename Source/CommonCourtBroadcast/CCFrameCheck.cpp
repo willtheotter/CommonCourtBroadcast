@@ -2,6 +2,7 @@
 
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
+#include "CCBackdrop.h"
 #include "CCGraphicBase.h"
 #include "Components/SceneCaptureComponent2D.h"
 #include "Components/TextRenderComponent.h"
@@ -105,6 +106,19 @@ TArray<FString> UCCFrameCheck::CheckProgramText(const FString& ExpectOnAir, cons
 	FMinimalViewInfo View;
 	Camera->GetCameraComponent()->GetCameraView(0.f, View);
 
+	// The photo behind the graphics, if one is up: the frame is captured with it (what airs: every string's
+	// legibility and contrast is judged on top of it) and without it (stray ink, empty plates, off-air graphics).
+	ACCBackdrop* Backdrop = nullptr;
+	for (TActorIterator<ACCBackdrop> It(World); It; ++It)
+	{
+		if (It->bPhotoOn)
+		{
+			Backdrop = *It;
+		}
+	}
+	TArray<FColor> PixelsNoBackdrop;
+	auto Grab = [&](AActor* Hide, TArray<FColor>& Into) -> bool
+	{
 	UTextureRenderTarget2D* Target = NewObject<UTextureRenderTarget2D>(GetTransientPackage(), NAME_None, RF_Transient);
 	Target->ClearColor = FLinearColor::Black;
 	Target->InitCustomFormat(Width, Height, PF_B8G8R8A8, /*bForceLinearGamma*/ false);
@@ -122,23 +136,34 @@ TArray<FString> UCCFrameCheck::CheckProgramText(const FString& ExpectOnAir, cons
 	Capture->ShowFlags.SetTemporalAA(false);
 	Capture->ShowFlags.SetMotionBlur(false);
 	Capture->SetWorldLocationAndRotation(View.Location, View.Rotation);
+	if (Hide)
+	{
+		Capture->HiddenActors.Add(Hide);
+	}
 	Capture->RegisterComponentWithWorld(World);
 	Capture->CaptureScene();
 	FlushRenderingCommands();
 
-	TArray<FColor> Pixels;
 	FTextureRenderTargetResource* Resource = Target->GameThread_GetRenderTargetResource();
-	const bool bRead = Resource && Resource->ReadPixels(Pixels) && Pixels.Num() == Width * Height;
+	const bool bRead = Resource && Resource->ReadPixels(Into) && Into.Num() == Width * Height;
 	Capture->UnregisterComponent();
 	Capture->DestroyComponent();
-	if (!bRead)
+	for (FColor& P : Into)
+	{
+		P.A = 255;
+	}
+	return bRead;
+	};
+	TArray<FColor> Pixels;
+	if (!Grab(nullptr, Pixels) || (Backdrop && !Grab(Backdrop, PixelsNoBackdrop)))
 	{
 		Out.Add(TEXT("error|couldn't read the captured frame"));
 		return Out;
 	}
-	for (FColor& P : Pixels)
+	if (Backdrop)
 	{
-		P.A = 255;
+		Out.Add(FString::Printf(TEXT("@backdrop|%s|%.0f|%.0f|%s"), *Backdrop->ShownFile, Backdrop->MeanLuma, Backdrop->MaxLuma,
+			Backdrop->bCreditShown ? TEXT("credit shown") : TEXT("credit hidden under a graphic")));
 	}
 
 	const FString Dir = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("CCChecks"));
@@ -290,6 +315,11 @@ TArray<FString> UCCFrameCheck::CheckProgramText(const FString& ExpectOnAir, cons
 		}
 	}
 	// ---------- Whole frame: what is on air, what renders, where ----------
+	// Judged without the photo: what is lit outside the graphics must be nothing but the photo.
+	if (Backdrop)
+	{
+		Pixels = MoveTemp(PixelsNoBackdrop);
+	}
 	auto ProjectBox = [&](const FBox& Box, FBox2D& Rect)
 	{
 		Rect = FBox2D(ForceInit);
@@ -344,6 +374,10 @@ TArray<FString> UCCFrameCheck::CheckProgramText(const FString& ExpectOnAir, cons
 		int32 PlatesDrawn = 0, TextsDrawn = 0;
 		for (UPrimitiveComponent* Part : Parts)
 		{
+			if (Backdrop && Part == Backdrop->Photo)
+			{
+				continue;   // the photo fills the frame by design; only its credit counts as a drawn part
+			}
 			const UTextRenderComponent* Text = Cast<UTextRenderComponent>(Part);
 			if (!Part->IsVisible() || Part->bHiddenInGame || (Text && Text->Text.ToString().TrimStartAndEnd().IsEmpty()))
 			{
@@ -368,7 +402,7 @@ TArray<FString> UCCFrameCheck::CheckProgramText(const FString& ExpectOnAir, cons
 			++Problems;
 			Out.Add(FString::Printf(TEXT("@emptyplate|%s|%s"), *Graphic->GetName(), *RectText(Covered)));
 		}
-		if (Graphic->bOnAir)
+		if (Graphic->bOnAir && Graphic->Slot != ECCSlot::Backdrop)
 		{
 			int32 Index = Expected.IndexOfByPredicate([&](const FString& E) { return Matches(Graphic, E); });
 			if (Index != INDEX_NONE)

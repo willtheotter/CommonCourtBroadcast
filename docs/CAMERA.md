@@ -24,6 +24,8 @@ nothing and takes no slot.
 |---|---|---|
 | `CameraMove` | `Preset` (`PushIn`, `OrbitCourt`, `Program`), `Focus` (PushIn only; may be empty) | **Refused** (logged, nothing changes) if: no ProgramCamera in the level; an unknown preset; a focus that names no graphic, or one that isn't on air; OrbitCourt with the shot chart off air. Names in refusals are cut to 60 characters. |
 | `Program` | none | Same as `CameraMove("Program", "")`. |
+| `SetBackground` | `File` (a file name in `data/backgrounds/`), `Credit` ("Photo: <author>, Wikimedia Commons, <licence>", at most 72 characters) | The background photo behind the graphics ([GRAPHICS.md](GRAPHICS.md#background-photos)). **Refused** (logged, nothing changes) for a path or a name that isn't .jpg/.png, a credit not in that form or too long, a file that can't be read. Read-backs `ShownBackground`, `ShownPhotoCredit`. |
+| `ClearBackground` | none | Plain black again (the photo fades out). |
 
 Read-only properties for checks: `CurrentPreset` (`PushIn`, `OrbitCourt` or `Program` at rest), `CurrentFocus`,
 `bOnProgramFrame`, `ProgramLocation`, `ProgramRotation`. Settings in **Details → CameraRig**: `PushAmount` (0.07),
@@ -47,6 +49,8 @@ Read-only properties for checks: `CurrentPreset` (`PushIn`, `OrbitCourt` or `Pro
 |---|---|
 | `/Script/CommonCourtBroadcast.CCCameraRig` | `CameraMove` |
 | `/Script/CommonCourtBroadcast.CCCameraRig` | `Program` |
+| `/Script/CommonCourtBroadcast.CCCameraRig` | `SetBackground` |
+| `/Script/CommonCourtBroadcast.CCCameraRig` | `ClearBackground` |
 
 ## Test
 
