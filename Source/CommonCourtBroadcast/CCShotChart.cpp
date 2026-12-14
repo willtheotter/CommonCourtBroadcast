@@ -713,13 +713,13 @@ void ACCShotChart::ApplyLook()
 	FTLabel->SetHorizSpacingAdjust(2.f);
 	ReplayText->SetHorizSpacingAdjust(4.f);
 
-	LegendMadeText->SetText(FText::FromString(TEXT("Made")));
-	LegendMissText->SetText(FText::FromString(TEXT("Missed")));
-	LegendThreeText->SetText(FText::FromString(TEXT("3-pt attempt")));
+	LegendMadeText->SetText(FText::FromString(TEXT("MADE")));
+	LegendMissText->SetText(FText::FromString(TEXT("MISSED")));
+	LegendThreeText->SetText(FText::FromString(TEXT("3-PT ATTEMPT")));
 	FGLabel->SetText(FText::FromString(TEXT("FG")));
 	ThreeLabel->SetText(FText::FromString(TEXT("3PT")));
 	FTLabel->SetText(FText::FromString(TEXT("FT")));
-	FTNote->SetText(FText::FromString(TEXT("no court location")));
+	FTNote->SetText(FText::FromString(TEXT("NO COURT LOCATION")));
 	ReplayText->SetText(FText::FromString(ReplayTagText));
 
 	RebuildCourtLines();
@@ -945,7 +945,9 @@ void ACCShotChart::RebuildMarkers(float MarkerAmount)
 			Label->SetRelativeLocation(CourtToPivot(Spot.X, Spot.Y, Floor + MarkerHeight + 1.f) + FVector(0.f, -(R + RingGap + 10.f), 0.f));
 		}
 		Label->SetRelativeRotation(FRotator::ZeroRotator);
-		Label->SetWorldSize(FMath::Max(StackTextSize, MinTextPx));
+		// The label lies on the tilted floor: foreshortened (cos CourtTilt) and further off by perspective (measured
+		// 20-22 px for 24 on air), so it is drawn 1.2x larger to read at 24 px or more.
+		Label->SetWorldSize(FMath::Max(StackTextSize, MinTextPx) * 1.2f);
 		Label->SetHorizontalAlignment(EHTA_Left);
 		Label->SetVerticalAlignment(EVRTA_TextCenter);
 		Label->SetRelativeScale3D(FVector(1.f, 1.f, FMath::Max(MarkerAmount, CCShotChart::MinScale)));
@@ -1078,8 +1080,8 @@ void ACCShotChart::ApplyLayout()
 	PlaceTextStaged(LegendThreeText, Pad + 280.f, LegendY, LegendTextSize, TextAmt, true, EHTA_Left);
 	// Zones view: one key, for the areas' rings (switched at the morph's halfway point).
 	const bool bZoneKey = ViewAmount >= 0.5f;
-	LegendMadeText->SetText(FText::FromString(TEXT("Made")));
-	LegendThreeText->SetText(FText::FromString(bZoneKey ? TEXT("Area: made/attempted (ring grows with attempts)") : TEXT("3-pt attempt")));
+	LegendMadeText->SetText(FText::FromString(TEXT("MADE")));
+	LegendThreeText->SetText(FText::FromString(bZoneKey ? TEXT("AREA: MADE/ATTEMPTED (RING GROWS WITH ATTEMPTS)") : TEXT("3-PT ATTEMPT")));
 	if (bZoneKey)
 	{
 		LegendDisc->SetVisibility(false);
