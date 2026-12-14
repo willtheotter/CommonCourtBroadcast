@@ -49,7 +49,7 @@ SPEEDS = pacing.SPEEDS
 LOWER_THIRD_SECONDS = pacing.LOWER_THIRD_SECONDS
 CARD_AFTER_FLAG = 4.0     # real seconds: the first page change after the flag
 FLIGHT_SECONDS = 3.0      # real seconds: the card comes in (0.8 s), the top four fly into it (1.4 s), the tower goes
-PAGE_SECONDS = 9.0        # real seconds
+PAGE_SECONDS = 7.0        # real seconds
 TRUTH = vd.TRUTH
 
 

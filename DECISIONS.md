@@ -226,3 +226,8 @@ One line each: the decision, then why.
 ## Final round, 5: the left panel shrinks to its content
 
 - The panel is as tall as its heading, its rows and a 6 px pad (ShownHeight; 476 at most, as before), with its top kept on canvas y 256. Game 7's key moments after FINAL no longer sit over an empty half panel. The frame check uses the drawn size, so stray ink under a short panel still fails.
+
+## Final round, 6: slightly faster
+
+- Replays at 4x (was 3x); key-moment holds 8 s (was 11: the push-in's 4 s in, 2 s held and 2 s back still fit); final-state holds 8 s (10), chart views 7 s (9), the end slate about 9 s (11), cards at least 6.5 s before a swap (8), lower thirds 7 s (9), Game 7's opener 7 s (9), Daytona's tower pages 7 s (9), Kobe's last 13 shots 2.5 s apart (3).
+- Every graphic stays on air at least 6 s: the title slate, which a check alone kept up about 3 s, now waits out 6 s.

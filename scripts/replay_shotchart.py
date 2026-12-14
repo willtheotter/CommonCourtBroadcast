@@ -25,7 +25,7 @@ import urllib.request
 DEFAULT_JSON = os.path.expanduser("~/WebStorm/common-court/src/features/broadcast/classics/kobe81.json")
 RC = "http://127.0.0.1:30010"
 LEVEL_PREFIX = os.environ.get("LEVEL_PREFIX", "/Game/Main.Main:PersistentLevel")
-SPEEDS = (1, 2, 3, 5, 20)
+SPEEDS = (1, 2, 3, 4, 5, 20)
 
 # Box score (official): what the full replay must add up to. common-court's kobe81.truth.ts holds the same.
 FINAL = {"FG": "28-46", "ThreePT": "7-13", "FT": "18-20"}

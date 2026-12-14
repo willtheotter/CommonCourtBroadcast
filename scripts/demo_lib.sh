@@ -4,14 +4,14 @@
 #   run_demo g7 kobe            # CLEAR, Game 7, CLEAR, Kobe's 81, CLEAR
 #
 # Segments: g7 kobe rams brady ws ohtani daytona. Each one:
-#   - opens on a full-frame title slate, about 3 s: CLASSIC · <event> · <date> · <venue>, REPLAY tag, all from the
+#   - opens on a full-frame title slate, 6 s: CLASSIC · <event> · <date> · <venue>, REPLAY tag, all from the
 #     data files (scripts/slates.py); Game 7, Super Bowl LI and the NLCS then have their replay's own opener lower
 #     third with its data credit;
 #   - crawls that Classic's ON THIS DAY sports news on the ticker (data/on_this_day.json: the Sports section of
 #     Wikipedia's Current events page; no crawl on a date without sports items);
-#   - plays its replay at 3x with --camera: slow push-ins on the key moments, which hold 11 s (Kobe's 81: the
+#   - plays its replay at 4x with --camera: slow push-ins on the key moments, which hold 8 s (Kobe's 81: the
 #     camera orbits the court on the final line);
-#   - ends on a frame check of its final state (scripts/check_frame.sh), held 6 s.
+#   - ends on a frame check of its final state (scripts/check_frame.sh), held 8 s.
 # After the last segment, an end slate lists every data credit in full, and the background clip credits.
 # Backgrounds: each slate first puts up that Classic's clip (aerial video of the venue or city, or a slow push across
 # an aerial photo; blurred, darkened, looping; its credit in the credit strip, and as a line on the slate); CLEAR
@@ -27,11 +27,11 @@ set -euo pipefail
 HERE="${HERE:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
 . "$HERE/rc_lib.sh"
 
-REPLAY_SPEED=3   # replays at 3x (scripts/pacing.py: cards stay on 8 s or more, lower thirds 9 s)
-HOLD=11          # seconds on each key moment
-END_HOLD=10      # seconds on each segment's final state
+REPLAY_SPEED=4   # replays at 4x (scripts/pacing.py: cards stay on 6.5 s or more, lower thirds 7 s)
+HOLD=8           # seconds on each key moment
+END_HOLD=8       # seconds on each segment's final state
 BREATHE=2        # seconds of empty frame after each CLEAR, before the next title card
-VIEW_HOLD=9      # seconds a chart holds a view before and after it transforms
+VIEW_HOLD=7      # seconds a chart holds a view before and after it transforms
 # Background clips behind the graphics (venue or city, data/backgrounds.json): on by default; BACKGROUND=0 runs
 # on plain black, for overlays and keying.
 BACKGROUND="${BACKGROUND:-1}"
@@ -86,7 +86,7 @@ at() {
 front() { [ "$(uname)" = Darwin ] && osascript -e 'tell application "UnrealEditor" to activate' >/dev/null 2>&1 || true; }
 section() { front; S0="$(now)"; cue "== $1"; }
 # slate <classic>: the full-frame title slate that opens a Classic (scripts/slates.py open <classic>), checked
-# (title safe, text size) while it's up, about 3 s in all.
+# (title safe, text size) while it's up, 6 s in all.
 slate() {
   if [ "$BACKGROUND" != 0 ]; then
     local b; b="$(python3 -I "$HERE/backgrounds.py" args "$1")" || { echo "  The $1 background fails its check; stopping."; exit 1; }
@@ -97,8 +97,10 @@ slate() {
   local p; p="$(python3 -I "$HERE/slates.py" open "$1" ${PHOTOS[@]+"${PHOTOS[@]}"})"
   cue "Slate: $(python3 -I -c 'import json,sys; s=json.loads(sys.argv[1]); print(" · ".join(x for x in (s["Kicker"], s["Title"], s["Subtitle"]) if x) + " [" + s["Tag"] + "]")' "$p")"
   call "$SLATE" UpdateSlate "$p"
+  local up; up="$(now)"
   take "$SLATE" In
   checkpoint "slate-$1" "$SLATE"
+  python3 -I -c 'import sys,time; time.sleep(max(0.0, 6.0 - (time.monotonic() - float(sys.argv[1]))))' "$up"   # on air 6 s at least
   take "$SLATE" Out
   sleep 0.6
 }
@@ -110,13 +112,13 @@ seg_credits() {
     call "$(find_actor "$cls")" SetCredit "$j"
   done < <(python3 -I "$HERE/credits.py" "$1")
 }
-# end_slate: every data credit, in full, about 11 s.
+# end_slate: every data credit, in full, about 9 s.
 end_slate() {
   cue "End slate: DATA CREDITS, every credit line in full"
   call "$SLATE" UpdateSlate "$(python3 -I "$HERE/slates.py" credits ${PHOTOS[@]+"${PHOTOS[@]}"})"
   take "$SLATE" In
   checkpoint credits "$SLATE"
-  sleep 9
+  sleep 7
   take "$SLATE" Out
   sleep 0.6
 }
@@ -177,16 +179,16 @@ seg_kobe() {
     at "$t" "  Kobe shot $fga of 46"
     chart --payload-fga "$fga"
     kobe --fga "$fga"
-    t="$(python3 -I -c "print($t + 3)")"
+    t="$(python3 -I -c "print($t + 2.5)")"
   done
-  at 58 "  Final free throws: FG 28-46, 3PT 7-13, FT 18-20 (81 pts); the camera orbits the court"
+  at 50 "  Final free throws: FG 28-46, 3PT 7-13, FT 18-20 (81 pts); the camera orbits the court"
   chart --payload-period 4
   kobe --period 4
   call "$RIG" CameraMove '{"Preset": "OrbitCourt", "Focus": ""}'
   checkpoint kobe "$BUG" "$CHART" "$TK" "$PANEL"   # waits for the orbit to end on the program frame
   cue "  DATA DELAYED on the shot chart (and the ticker, if it has a crawl): each holds what it shows"
   [ -z "$TK" ] || delayed "$TK" true; delayed "$CHART" true
-  sleep 5
+  sleep 4
   cue "  Data restored"
   [ -z "$TK" ] || delayed "$TK" false; delayed "$CHART" false
   sleep "$VIEW_HOLD"
