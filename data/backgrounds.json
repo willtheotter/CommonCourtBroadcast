@@ -519,16 +519,17 @@
    ],
    "crop": 0.78,
    "changes": "seconds 38.5-43.75, cropped to the centre 78 % (losing the cabin window's edge), scaled to 1280x720, blurred, darkened, masked darker behind the graphics, played forward then backward",
-   "sha256": "7b2c6118831bcae2aaa8659cde52adc502d7afb57a904c94c462cb02ba64a456",
-   "bytes": 662268,
+   "sha256": "d21db69733426832731c37e6534cfe441f84b384d9c2cd20f46dd3e6c29e434d",
+   "bytes": 632452,
    "luma": {
-    "mean": 44,
-    "mean_min": 36,
-    "mean_max": 66,
+    "mean": 38,
+    "mean_min": 30,
+    "mean_max": 57,
     "max": 119,
     "frames": 21
    },
-   "treatment": "boxblur 7:3, 0.47 of the source; x0.5 more behind the graphics' areas (left panel, right card, bottom band), fading out over 60 px"
+   "treatment": "boxblur 7:3, 0.47 of the source; x0.35 more behind the graphics' areas (left panel, right card, bottom band), fading out over 60 px",
+   "under": 0.35
   }
  },
  "rejected": {

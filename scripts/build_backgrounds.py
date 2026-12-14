@@ -42,8 +42,8 @@ MASK_AREAS = [
 ]
 
 
-def write_mask(path):
-    """Grey PGM at W x H: MASK_UNDER inside the areas, rising smoothly to 1 within MASK_FADE px outside them."""
+def write_mask(path, under=MASK_UNDER):
+    """Grey PGM at W x H: `under` (MASK_UNDER unless the clip sets "under") inside the areas, rising smoothly to 1 within MASK_FADE px outside them."""
     sx, sy = W / 1920, H / 1080
     boxes = [(x0 * sx, y0 * sy, x1 * sx, y1 * sy) for x0, y0, x1, y1 in MASK_AREAS]
     rows = bytearray()
@@ -52,7 +52,7 @@ def write_mask(path):
             d = min(max(b[0] - x, 0, x - b[2]) ** 2 + max(b[1] - y, 0, y - b[3]) ** 2 for b in boxes) ** 0.5
             t = min(d / MASK_FADE, 1.0)
             t = t * t * (3 - 2 * t)
-            rows.append(round(255 * (MASK_UNDER + (1 - MASK_UNDER) * t)))
+            rows.append(round(255 * (under + (1 - under) * t)))
     with open(path, "wb") as f:
         f.write(f"P5 {W} {H} 255\n".encode() + bytes(rows))
 
@@ -78,7 +78,8 @@ def build(key, source):
         frame = (f"scale=3840:2160:force_original_aspect_ratio=increase,crop=3840:2160,"
                  f"zoompan=z='1+0.10*on/{n}':x='(iw-iw/zoom)*(0.33+0.33*on/{n})':y='(ih-ih/zoom)*0.5':d=1:s={W}x{H}:fps={FPS},setsar=1")
     mask = os.path.join(tempfile.mkdtemp(), "mask.pgm")
-    write_mask(mask)
+    under = e.get("under", MASK_UNDER)   # a clip with bright frames can be darker behind the graphics
+    write_mask(mask, under)
     graph = (f"[0:v]{frame},{TREAT},format=gbrp[c];[1:v]format=gbrp[m];[c][m]blend=all_mode=multiply:shortest=1,"
              f"format=yuv420p,split[f][r];[r]reverse[b];[f][b]concat=n=2:v=1:a=0[v]")
     cmd = [FFMPEG, "-y", "-loglevel", "error", *inputs, "-loop", "1", "-i", mask, "-filter_complex", graph, "-map", "[v]", "-an",
@@ -88,7 +89,7 @@ def build(key, source):
     e["sha256"] = hashlib.sha256(open(out, "rb").read()).hexdigest()
     e["bytes"] = os.path.getsize(out)
     e["luma"] = measure(out)
-    e["treatment"] = (f"boxblur 7:3, {TREAT.split('rr=')[1].split(':')[0]} of the source; x{MASK_UNDER} more behind the graphics' "
+    e["treatment"] = (f"boxblur 7:3, {TREAT.split('rr=')[1].split(':')[0]} of the source; x{under} more behind the graphics' "
                       f"areas (left panel, right card, bottom band), fading out over {MASK_FADE} px")
     with open(JSON, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=1, ensure_ascii=False)
