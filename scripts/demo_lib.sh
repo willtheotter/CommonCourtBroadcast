@@ -92,11 +92,11 @@ at() {
 # README "Time budgets". Key moments hold $HOLD s; every graphic stays on air 6 s or more (scripts/pacing.py).
 seg_pace() {
   case "$1" in
-    g7)      REPLAY_SPEED=20; BUDGET=100 ;;
-    kobe)    REPLAY_SPEED=4;  BUDGET=85 ;;
-    rams)    REPLAY_SPEED=10; BUDGET=66 ;;
-    brady)   REPLAY_SPEED=20; BUDGET=96 ;;
-    ws)      REPLAY_SPEED=10; BUDGET=86 ;;
+    g7)      REPLAY_SPEED=20; BUDGET=94 ;;
+    kobe)    REPLAY_SPEED=4;  BUDGET=75 ;;
+    rams)    REPLAY_SPEED=10; BUDGET=56 ;;
+    brady)   REPLAY_SPEED=20; BUDGET=97 ;;
+    ws)      REPLAY_SPEED=10; BUDGET=89 ;;
     ohtani)  REPLAY_SPEED=10; BUDGET=100 ;;
     daytona) REPLAY_SPEED=10; BUDGET=51 ;;
     *) echo "unknown segment $1" >&2; return 1 ;;
