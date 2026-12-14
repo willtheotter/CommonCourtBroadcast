@@ -17,7 +17,7 @@ on `127.0.0.1:30010`. First used for the Classic **2024 World Series Game 1** (D
 │                    \       /                            │
 │                       ⌂                                 │
 │ ■ 1B  ◆ 2B  ✦ 3B  ● HR  □ OUT                           │   legend: the same shapes
-│ Spots are zone centres from the play-by-play, not measured.
+│ Spots are play-by-play zone centres, not measured.
 │ BIP 5   H 2   1B 0  2B 0  3B 1  HR 1     NO LOCATION 0  │   totals; balls without a spot are counted here
 │ The information used here was obtained free of charge … │   Retrosheet's notice, in full, two lines
 │ … Retrosheet at "www.retrosheet.org".                    │
