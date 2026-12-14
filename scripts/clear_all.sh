@@ -16,37 +16,14 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 name="${1:-clear}"
 rc_up || exit 1
 
-GRAPHICS=(CCScoreBug CCTicker CCLowerThird CCStatCard CCShotChart CCFootballBug CCQBDuel CCPassChart
-          CCBaseballBug CCPitchSequence CCSprayChart CCLeaderTower CCPhotoFinish CCSlate CCLeftPanel)
-failed=0
-call() {
-  local out; out="$(rc_call "$1" "$2" "$3" 2>&1)" || true
-  grep -q '^HTTP 200$' <<<"$out" || { echo "  $2 on ${1##*.} failed:"; sed 's/^/    /' <<<"$out"; failed=1; }
-}
-found=0
-for g in "${GRAPHICS[@]}"; do
-  obj="$(OBJECT_PATH= find_actor "$g" 2>/dev/null)" || { echo "  (no $g placed; skipped)"; continue; }
-  found=$((found + 1))
-  call "$obj" SetDataDelayed '{"bDelayed": false}'
-  call "$obj" TakeOut '{}'
-  call "$obj" SetTeamAccent '{"Bar": "", "Ink": ""}'   # back to the palette accent (team colours: scripts/team_colors.py)
-  [ "$g" = CCSlate ] || call "$obj" SetCredit '{"Credit": ""}'   # no data credit in the strip (scripts/credits.py)
-  [ "$g" != CCScoreBug ] || call "$obj" SetTeamColors '{"AwayColor": "", "HomeColor": ""}'
-done
-if rig="$(OBJECT_PATH= find_actor CCCameraRig 2>/dev/null)"; then
-  call "$rig" Program '{}'
-  call "$rig" ClearBackground '{}'   # the photo fades to black (scripts/backgrounds.py)
-  camera="camera on Program, background black"
-else
-  camera="no CC Camera Rig placed"
-fi
+# One process makes the calls (scripts/clear_calls.py): about 2 s instead of 8.
+out="$(python3 -I "$HERE/clear_calls.py" off)" && failed=0 || failed=1
+grep -v '^found \|^camera: ' <<<"$out" || true
+found="$(sed -n 's/^found //p' <<<"$out")"; camera="$(sed -n 's/^camera: //p' <<<"$out")"
 [ "$failed" -eq 0 ] || { echo "CLEAR: a call was refused (above)."; exit 1; }
 sleep 1.2   # TakeOut animations (0.4-1 s) finish; check_frame.sh also waits for the camera to settle
 # The charts back to their first view (off air: no animation), so the next take-in starts from it.
-for pair in CCShotChart:Shots CCPassChart:Grid CCSprayChart:Balls CCLeaderTower:Rows; do
-  obj="$(OBJECT_PATH= find_actor "${pair%%:*}" 2>/dev/null)" || continue
-  call "$obj" Transform "{\"View\": \"${pair#*:}\"}"
-done
+python3 -I "$HERE/clear_calls.py" views || failed=1
 [ "$failed" -eq 0 ] || { echo "CLEAR: a Transform reset was refused (above)."; exit 1; }
 if "$HERE/check_frame.sh" "$name" none; then
   echo "CLEAR: $found graphics off air, DATA DELAYED off, $camera; frame empty (Saved/CCChecks/$name.png)."
