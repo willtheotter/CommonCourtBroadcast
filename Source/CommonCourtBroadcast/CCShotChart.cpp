@@ -967,7 +967,7 @@ void ACCShotChart::RebuildMarkers(float MarkerAmount)
 			Label->SetText(FText::FromString(FString::Printf(TEXT("%s %d/%d"), *Z.Name, M, A)));
 			const float RZ = R + 6.f * FMath::Sqrt(float(Z.Att));
 			const float PxPerFt = CourtWidthPx / CCShotChart::CourtWidthFt;
-			Label->SetWorldSize(FMath::Max(ZoneTextSize, MinTextPx));
+			Label->SetWorldSize(FMath::Max(ZoneTextSize, MinTextPx) * 1.2f);   // on the tilted floor, as the spot counts
 			if (Index == 3 || Index == 4)
 			{
 				// A corner's: under its ring, starting at its sideline (nothing else is near the corners).
