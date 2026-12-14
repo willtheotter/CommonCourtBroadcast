@@ -231,3 +231,8 @@ One line each: the decision, then why.
 
 - Replays at 4x (was 3x); key-moment holds 8 s (was 11: the push-in's 4 s in, 2 s held and 2 s back still fit); final-state holds 8 s (10), chart views 7 s (9), the end slate about 9 s (11), cards at least 6.5 s before a swap (8), lower thirds 7 s (9), Game 7's opener 7 s (9), Daytona's tower pages 7 s (9), Kobe's last 13 shots 2.5 s apart (3).
 - Every graphic stays on air at least 6 s: the title slate, which a check alone kept up about 3 s, now waits out 6 s.
+
+## After the World Series push-in: every push stays inside title safe
+
+- The World Series push grew the pitch card 7 % around 1824,549, and the frame check found it at 1138,128,700,604: past the right edge of title safe. The zoom and the anchor were solved for the card's canvas rect, but its parts sit in front of the canvas plane and grow a little more than the rect.
+- Now, before any push, the rig predicts the peak the way the frame check measures it (every visible part's bounds, projected from the peak camera position). If anything spills past title safe or into a neighbour's gap, it shrinks the room on that side by the spill and solves again: the anchor stays inside the room and the zoom comes down; after eight tries it doesn't zoom. A push with no focus (the whole frame grows) is solved the same way over every on-air graphic. The peak-frame check is unchanged.

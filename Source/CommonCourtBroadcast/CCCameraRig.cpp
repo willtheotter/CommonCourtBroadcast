@@ -1,6 +1,8 @@
 #include "CCCameraRig.h"
 
 #include "Camera/CameraActor.h"
+#include "Camera/CameraComponent.h"
+#include "Components/TextRenderComponent.h"
 #include "CCBackdrop.h"
 #include "CCCreditStrip.h"
 #include "CCGraphicBase.h"
@@ -35,6 +37,42 @@ namespace CCCameraRig
 		const float From = (S * Hi - Max) / (S - 1.f);
 		const float To = (S * Lo - Min) / (S - 1.f);
 		return From <= To ? FMath::Clamp(Centre, From, To) : (From + To) * 0.5f;
+	}
+
+	/** Where the frame check will find these graphics' parts (their bounds, projected) with the camera at Location
+	 *  and Rotation: the union, in canvas px. False if nothing visible projects. */
+	bool PredictCovered(const TArray<ACCGraphicBase*>& Graphics, const FVector& Location, const FRotator& Rotation, float FOV, FBox2D& Out)
+	{
+		const FRotationMatrix Axes(Rotation);
+		const FVector Fwd = Axes.GetUnitAxis(EAxis::X), Right = Axes.GetUnitAxis(EAxis::Y), Up = Axes.GetUnitAxis(EAxis::Z);
+		const float TanX = FMath::Tan(FMath::DegreesToRadians(FOV) * 0.5f);
+		const float TanY = TanX * CCCanvas::Height / CCCanvas::Width;
+		Out = FBox2D(ForceInit);
+		for (ACCGraphicBase* Graphic : Graphics)
+		{
+			TArray<UPrimitiveComponent*> Parts;
+			Graphic->GetComponents(Parts);
+			for (UPrimitiveComponent* Part : Parts)
+			{
+				const UTextRenderComponent* Text = Cast<UTextRenderComponent>(Part);
+				if (!Part->IsVisible() || Part->bHiddenInGame || (Text && Text->Text.ToString().TrimStartAndEnd().IsEmpty()))
+				{
+					continue;
+				}
+				const FBox Box = Part->Bounds.GetBox();
+				for (int32 C = 0; C < 8; ++C)
+				{
+					const FVector D = FVector(C & 1 ? Box.Max.X : Box.Min.X, C & 2 ? Box.Max.Y : Box.Min.Y, C & 4 ? Box.Max.Z : Box.Min.Z) - Location;
+					const float Z = FVector::DotProduct(D, Fwd);
+					if (Z > 1.f)
+					{
+						Out += FVector2D((FVector::DotProduct(D, Right) / Z / TanX + 1.f) * 0.5f * CCCanvas::Width,
+							(1.f - FVector::DotProduct(D, Up) / Z / TanY) * 0.5f * CCCanvas::Height);
+					}
+				}
+			}
+		}
+		return Out.bIsValid;
 	}
 
 	bool NameMatches(const AActor* Actor, const FString& Name)
@@ -204,8 +242,14 @@ void ACCCameraRig::CameraMove(const FString& Preset, const FString& Focus)
 	const FString F = Focus.TrimStartAndEnd();
 	if (bPush)
 	{
-		// The focus point on the canvas plane: a point on the named on-air graphic, or the frame centre.
 		FVector2D Centre(CCCanvas::Width * 0.5f, CCCanvas::Height * 0.5f);
+		// What grows: the named on-air graphic (every other graphic rides with the camera and stays put on
+		// screen), or with no focus every on-air graphic, around the frame centre.
+		TArray<ACCGraphicBase*> Growing;
+		FBox2D R(ForceInit);
+		// Its room: title safe, less a gap to every other on-air graphic beside it (they stay put on screen).
+		FVector2D RoomMin(CCCanvas::SafeX, CCCanvas::SafeY);
+		FVector2D RoomMax(CCCanvas::Width - CCCanvas::SafeX, CCCanvas::Height - CCCanvas::SafeY);
 		if (!F.IsEmpty())
 		{
 			ACCGraphicBase* Graphic = nullptr;
@@ -227,11 +271,9 @@ void ACCCameraRig::CameraMove(const FString& Preset, const FString& Focus)
 				UE_LOG(LogCCCamera, Warning, TEXT("%s: CameraMove refused: %s is not on air"), *GetName(), *F.Left(60));
 				return;
 			}
-			// Its room: title safe, less a gap to every other on-air graphic beside it (they stay put on screen).
-			const FBox2D R = Graphic->GetCanvasRect();
+			Growing.Add(Graphic);
+			R = Graphic->GetCanvasRect();
 			constexpr float Gap = 8.f;
-			FVector2D RoomMin(FMath::Min(CCCanvas::SafeX, R.Min.X), FMath::Min(CCCanvas::SafeY, R.Min.Y));
-			FVector2D RoomMax(FMath::Max(CCCanvas::Width - CCCanvas::SafeX, R.Max.X), FMath::Max(CCCanvas::Height - CCCanvas::SafeY, R.Max.Y));
 			for (TActorIterator<ACCGraphicBase> It(GetWorld()); It; ++It)
 			{
 				if (*It == Graphic || !It->bOnAir)
@@ -258,13 +300,69 @@ void ACCCameraRig::CameraMove(const FString& Preset, const FString& Focus)
 					else { RoomMax.X = FMath::Min(RoomMax.X, FMath::Max(O.Min.X - Gap, R.Max.X)); }
 				}
 			}
-			NewScale = FMath::Min3(NewScale, CCCameraRig::MaxScale(R.Min.X, R.Max.X, RoomMin.X, RoomMax.X),
-				CCCameraRig::MaxScale(R.Min.Y, R.Max.Y, RoomMin.Y, RoomMax.Y));
-			// Parts sit a little in front of the canvas plane and come out a hair larger: keep half a percent back.
-			NewScale = FMath::Max(1.f, NewScale - 0.005f);
-			NewTravel = 1.f - 1.f / NewScale;
-			Centre = FVector2D(CCCameraRig::Anchor(R.Min.X, R.Max.X, RoomMin.X, RoomMax.X, NewScale),
-				CCCameraRig::Anchor(R.Min.Y, R.Max.Y, RoomMin.Y, RoomMax.Y, NewScale));
+		}
+		else
+		{
+			for (TActorIterator<ACCGraphicBase> It(GetWorld()); It; ++It)
+			{
+				if (It->bOnAir)
+				{
+					Growing.Add(*It);
+					R += It->GetCanvasRect();
+				}
+			}
+		}
+		if (R.bIsValid)
+		{
+			// A graphic already past the edge at rest can't be brought back in by a push: its room starts where it is.
+			RoomMin = FVector2D(FMath::Min(RoomMin.X, R.Min.X), FMath::Min(RoomMin.Y, R.Min.Y));
+			RoomMax = FVector2D(FMath::Max(RoomMax.X, R.Max.X), FMath::Max(RoomMax.Y, R.Max.Y));
+
+			// Solve for the zoom and the anchor in the room, then check the peak the way the frame check will see it
+			// (every visible part's bounds, projected from the peak camera position: parts in front of the canvas
+			// plane grow a little more). If it spills, shrink the room on that side by the spill and solve again:
+			// the anchor stays inside the room and the zoom comes down. After eight tries it doesn't zoom at all.
+			FMinimalViewInfo View;
+			Cam->GetCameraComponent()->GetCameraView(0.f, View);
+			FVector2D InMin = RoomMin, InMax = RoomMax;
+			bool bFits = false;
+			for (int32 Try = 0; Try < 8 && !bFits; ++Try)
+			{
+				float S = FMath::Min3(1.f / (1.f - PushAmount), CCCameraRig::MaxScale(R.Min.X, R.Max.X, InMin.X, InMax.X),
+					CCCameraRig::MaxScale(R.Min.Y, R.Max.Y, InMin.Y, InMax.Y));
+				S = FMath::Max(1.f, S - 0.005f);   // parts sit a hair in front of the canvas plane: keep half a percent back
+				NewScale = S;
+				NewTravel = 1.f - 1.f / S;
+				Centre = FVector2D(CCCameraRig::Anchor(R.Min.X, R.Max.X, InMin.X, InMax.X, S), CCCameraRig::Anchor(R.Min.Y, R.Max.Y, InMin.Y, InMax.Y, S));
+				if (S <= 1.0001f)
+				{
+					bFits = true;
+					break;
+				}
+				const FVector Aim(CCCanvas::OriginX - Centre.X, 100.f, CCCanvas::OriginZ - Centre.Y);
+				FBox2D Peak;
+				if (!CCCameraRig::PredictCovered(Growing, FMath::Lerp(ProgramLocation, Aim, NewTravel), ProgramRotation, View.FOV, Peak))
+				{
+					bFits = true;
+					break;
+				}
+				const FVector2D SpillMin(FMath::Max(0.f, RoomMin.X - Peak.Min.X), FMath::Max(0.f, RoomMin.Y - Peak.Min.Y));
+				const FVector2D SpillMax(FMath::Max(0.f, Peak.Max.X - RoomMax.X), FMath::Max(0.f, Peak.Max.Y - RoomMax.Y));
+				bFits = SpillMin.IsNearlyZero(0.5f) && SpillMax.IsNearlyZero(0.5f);
+				if (!bFits)
+				{
+					UE_LOG(LogCCCamera, Log, TEXT("%s: PushIn at %.1f%% would spill %.0f/%.0f/%.0f/%.0f px (left/top/right/bottom); trying smaller"),
+						*GetName(), (S - 1.f) * 100.f, SpillMin.X, SpillMin.Y, SpillMax.X, SpillMax.Y);
+					InMin += SpillMin + FVector2D(SpillMin.X > 0.f ? 1.f : 0.f, SpillMin.Y > 0.f ? 1.f : 0.f);
+					InMax -= SpillMax + FVector2D(SpillMax.X > 0.f ? 1.f : 0.f, SpillMax.Y > 0.f ? 1.f : 0.f);
+				}
+			}
+			if (!bFits)
+			{
+				NewScale = 1.f;
+				NewTravel = 0.f;
+				Centre = R.GetCenter();
+			}
 		}
 		NewTarget = FVector(CCCanvas::OriginX - Centre.X, 100.f, CCCanvas::OriginZ - Centre.Y);
 	}
