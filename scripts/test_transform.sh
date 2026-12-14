@@ -44,6 +44,8 @@ morph() {
   expect "$(o "$c")" ViewAmount "0"
 }
 trap 'reset_views; clear_all' EXIT
+# Start from an empty frame: a graphic left on air by an earlier script (a score bug) would fail every check here.
+bash "$HERE/clear_all.sh" transform-start >/dev/null || { echo "clear_all.sh failed; not starting." >&2; exit 1; }
 clear_all
 reset_views
 
