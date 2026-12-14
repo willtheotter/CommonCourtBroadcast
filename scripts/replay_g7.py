@@ -243,6 +243,8 @@ def main():
     def last5_in(clock):
         """The chart on the right card after THE SHOT: in, then built shot by shot up to it, then checked."""
         upto = g7_last5.payload_until(g7_last5.until_clock(clock))
+        while camera_cue.peak_pending():   # THE SHOT's peak frame first: it never catches the chart staging in
+            time.sleep(0.05)
         call(chart_o, "SetDataDelayed", {"bDelayed": False})
         chart_update(g7_last5.payload_until(0))
         call(chart_o, "TakeIn", {})
