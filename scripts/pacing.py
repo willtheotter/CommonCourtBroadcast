@@ -7,9 +7,9 @@ the time instead, so every replay still ends on the card it should.
 import time
 
 MIN_ON = 6.5          # real seconds a card stays on before another replaces it (6 s at least, always)
-LOWER_THIRD_SECONDS = 7.0
+LOWER_THIRD_SECONDS = 6.5   # 6 s at least, always
 DEFAULT_SPEED = 4     # the demo's replay speed
-SPEEDS = (1, 2, 3, 4, 5, 20)
+SPEEDS = (1, 2, 3, 4, 5, 8, 10, 20)
 
 
 class Dwell:

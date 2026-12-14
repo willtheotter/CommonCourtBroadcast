@@ -9,9 +9,10 @@
 #     third with its data credit;
 #   - crawls that Classic's ON THIS DAY sports news on the ticker (data/on_this_day.json: the Sports section of
 #     Wikipedia's Current events page; no crawl on a date without sports items);
-#   - plays its replay at 4x with --camera: slow push-ins on the key moments, which hold 8 s (Kobe's 81: the
+#   - plays its replay at its own speed (seg_pace) with --camera: slow push-ins on the key moments, which hold 6 s (Kobe's 81: the
 #     camera orbits the court on the final line);
-#   - ends on a frame check of its final state (scripts/check_frame.sh), held 8 s.
+#   - ends on a frame check of its final state (scripts/check_frame.sh), held until the segment's time budget is up
+#     (seg_pace; 6 s at least). DEMO_TOTAL (demo.sh: 11:11) holds the end slate until the run ends on time.
 # After the last segment, an end slate lists every data credit in full, and the background clip credits.
 # Backgrounds: each slate first puts up that Classic's clip (aerial video of the venue or city, or a slow push across
 # an aerial photo; blurred, darkened, looping; its credit in the credit strip, and as a line on the slate); CLEAR
@@ -27,11 +28,12 @@ set -euo pipefail
 HERE="${HERE:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
 . "$HERE/rc_lib.sh"
 
-REPLAY_SPEED=4   # replays at 4x (scripts/pacing.py: cards stay on 6.5 s or more, lower thirds 7 s)
-HOLD=8           # seconds on each key moment
-END_HOLD=8       # seconds on each segment's final state
+REPLAY_SPEED=4   # each segment sets its own (seg_pace); scripts/pacing.py: cards and lower thirds stay on 6.5 s or more
+HOLD=6           # seconds on each key moment
+END_HOLD=6       # seconds at least on each segment's final state (held to its budget: hold_end)
 BREATHE=2        # seconds of empty frame after each CLEAR, before the next title card
-VIEW_HOLD=7      # seconds a chart holds a view before and after it transforms
+BUDGET=0         # the current segment's time budget (seg_pace)
+VIEW_HOLD=6      # seconds a chart holds a view before it transforms
 # Background clips behind the graphics (venue or city, data/backgrounds.json): on by default; BACKGROUND=0 runs
 # on plain black, for overlays and keying.
 BACKGROUND="${BACKGROUND:-1}"
@@ -82,6 +84,28 @@ at() {
   python3 -I -c 'import sys,time; d=float(sys.argv[1])-(time.monotonic()-float(sys.argv[2])); time.sleep(max(0.0,d))' "$1" "$S0"
   cue "$2"
 }
+# seg_pace <segment>: its replay speed and its time budget in seconds, from its first cue (the title slate) to the
+# end of its final hold (the CLEAR after it is not included). The same in demo.sh and the four sport videos.
+# README "Time budgets". Key moments hold $HOLD s; every graphic stays on air 6 s or more (scripts/pacing.py).
+seg_pace() {
+  case "$1" in
+    g7)      REPLAY_SPEED=20; BUDGET=100 ;;
+    kobe)    REPLAY_SPEED=4;  BUDGET=85 ;;
+    rams)    REPLAY_SPEED=10; BUDGET=66 ;;
+    brady)   REPLAY_SPEED=20; BUDGET=96 ;;
+    ws)      REPLAY_SPEED=10; BUDGET=86 ;;
+    ohtani)  REPLAY_SPEED=10; BUDGET=100 ;;
+    daytona) REPLAY_SPEED=10; BUDGET=51 ;;
+    *) echo "unknown segment $1" >&2; return 1 ;;
+  esac
+}
+# hold_end: the segment's final state stays on until its budget is up, $END_HOLD s at least.
+hold_end() {
+  local used; used="$(python3 -I -c 'import sys,time; print(f"{time.monotonic()-float(sys.argv[1]):.1f}")' "$S0")"
+  local wait; wait="$(python3 -I -c 'import sys; print(f"{max(float(sys.argv[3]), float(sys.argv[2]) - float(sys.argv[1])):.1f}")' "$used" "$BUDGET" "$END_HOLD")"
+  cue "  held ${wait} s: the segment used ${used} s of its ${BUDGET} s budget$(python3 -I -c 'import sys; o=float(sys.argv[1])+float(sys.argv[2])-float(sys.argv[3]); print(f" (OVER by {o:.1f} s)" if o > 0.5 else "")' "$used" "$wait" "$BUDGET")"
+  sleep "$wait"
+}
 # Unreal throttles when it isn't the front app (animations and the camera fall behind): each segment brings it back.
 front() { [ "$(uname)" = Darwin ] && osascript -e 'tell application "UnrealEditor" to activate' >/dev/null 2>&1 || true; }
 section() { front; S0="$(now)"; cue "== $1"; }
@@ -112,13 +136,17 @@ seg_credits() {
     call "$(find_actor "$cls")" SetCredit "$j"
   done < <(python3 -I "$HERE/credits.py" "$1")
 }
-# end_slate: every data credit, in full, about 9 s.
+# end_slate: every data credit, in full: 7 s at least, and with DEMO_TOTAL (seconds) until the run can end on time
+# (the final CLEAR takes about END_CLEAR s).
+END_CLEAR=6.5
 end_slate() {
   cue "End slate: DATA CREDITS, every credit line in full"
   call "$SLATE" UpdateSlate "$(python3 -I "$HERE/slates.py" credits ${PHOTOS[@]+"${PHOTOS[@]}"})"
   take "$SLATE" In
   checkpoint credits "$SLATE"
-  sleep 7
+  local wait; wait="$(python3 -I -c 'import sys,time; t0,total=float(sys.argv[1]),float(sys.argv[2]); print(f"{max(7.0, t0 + total - float(sys.argv[3]) - 0.6 - time.monotonic()) if total > 0 else 7.0:.1f}")' "$T0" "${DEMO_TOTAL:-0}" "$END_CLEAR")"
+  cue "  end slate held ${wait} s"
+  sleep "$wait"
   take "$SLATE" Out
   sleep 0.6
 }
@@ -150,7 +178,7 @@ seg_g7() {
   expect_shown_teams
   cue "HOLD: FINAL 93-89 and the stat card"
   checkpoint g7 "$BUG" "$CARD" "$TK" "$PANEL"
-  sleep "$END_HOLD"
+  hold_end
 }
 
 # expect_shown_teams: the chart's team rows, read back, are the data's (they add up: g7_last5.py check).
@@ -195,7 +223,7 @@ seg_kobe() {
   cue "  The same 46 shots by area: the markers glide to RIM, PAINT, MID-RANGE, CORNER 3, ABOVE THE BREAK 3"
   call "$CHART" Transform '{"View": "Zones"}'
   checkpoint kobe-zones "$BUG" "$CHART" "$TK" "$PANEL"
-  sleep "$VIEW_HOLD"
+  hold_end
 }
 
 seg_rams() {
@@ -215,7 +243,7 @@ seg_rams() {
   sleep "$VIEW_HOLD"
   call "$PASS" Transform '{"View": "Depth"}'
   checkpoint rams-depth "$FBUG" "$PASS" "$TK" "$PANEL"
-  sleep "$VIEW_HOLD"
+  hold_end
 }
 
 seg_brady() {
@@ -228,7 +256,7 @@ seg_brady() {
   replay replay_sb51.py --jump --hold "$HOLD" --camera
   cue "HOLD: FINAL/OT 34-28 and James White's line"
   checkpoint brady "$FBUG" "$CARD" "$TK" "$PANEL"
-  sleep "$END_HOLD"
+  hold_end
 }
 
 seg_ws() {
@@ -245,7 +273,7 @@ seg_ws() {
   cue "  The same balls in play by hit type: each flies into its column, the counts count up"
   call "$SPRAY" Transform '{"View": "Totals"}'
   checkpoint ws-totals "$BBUG" "$SPRAY" "$TK" "$PANEL"
-  sleep "$VIEW_HOLD"
+  hold_end
 }
 
 seg_ohtani() {
@@ -258,7 +286,7 @@ seg_ohtani() {
   replay replay_nlcs_g4.py --highlights --hold "$HOLD" --camera
   cue "HOLD: FINAL 5-1 and his two-way line"
   checkpoint ohtani "$BBUG" "$CARD" "$TK" "$PANEL"
-  sleep "$END_HOLD"
+  hold_end
 }
 
 seg_daytona() {
@@ -271,7 +299,7 @@ seg_daytona() {
   replay replay_daytona16.py --jump --camera
   cue "HOLD: the photo finish card, 0.010 SECONDS"
   checkpoint daytona "$PHOTO" "$TK"
-  sleep "$END_HOLD"
+  hold_end
 }
 
 # ---------- the run ----------
@@ -312,19 +340,20 @@ run_demo() {
   done
   [ -z "$away" ] || { echo "Facing away from ProgramCamera (Rotation Z must be -90):$away. Not starting." >&2; exit 1; }
   local n="${COUNTDOWN:-3}"
-  while [ "$n" -gt 0 ]; do echo "  starting in $n"; sleep 1; n=$((n - 1)); done
+  T0="$(now)"   # the run's clock starts at "starting in"
+  while [ "$n" -gt 0 ]; do cue "starting in $n"; sleep 1; n=$((n - 1)); done
   export CC_REQUIRE_CREDITS=1   # every graphic on air must list a data credit in the strip (scripts/frame_report.py)
-  T0="$(now)"
   section "Start: CLEAR"
   clear_all start; sleep "$BREATHE"
   local i=0
   for s in "$@"; do
     i=$((i + 1))
+    seg_pace "$s"
     "seg_$s"
     cue "CLEAR"; clear_all "clear-$s"; sleep "$BREATHE"
   done
   section "End: credits, CLEAR"
   end_slate
   clear_all end
-  cue "Done: everything is off air, data live, camera on Program."
+  cue "Done: everything is off air, data live, camera on Program.$([ -z "${DEMO_TOTAL:-}" ] || python3 -I -c 'import sys; t=int(sys.argv[1]); print(f" Target {t // 60}:{t % 60:02d}.")' "$DEMO_TOTAL")"
 }

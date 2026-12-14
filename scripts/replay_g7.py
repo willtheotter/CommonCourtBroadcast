@@ -48,7 +48,7 @@ import team_colors as tc  # noqa: E402
 RC = "http://127.0.0.1:30010"
 LEVEL_PREFIX = os.environ.get("LEVEL_PREFIX", "/Game/Main.Main:PersistentLevel")
 SPEEDS = pacing.SPEEDS
-OPENER_SECONDS = 7.0
+OPENER_SECONDS = 6.5
 QUARTER_SECONDS = 6.0
 MIN_GAP = 4.0
 LOWER_THIRD_SECONDS = pacing.LOWER_THIRD_SECONDS
