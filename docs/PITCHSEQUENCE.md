@@ -8,7 +8,7 @@ One at-bat, pitch by pitch, built entirely in code (`ACCPitchSequence`, on `ACCG
 called strike, swinging strike, foul, in play. It has no pitch location, speed or type (and Statcast's terms don't
 allow using MLB's), so the card shows the sequence and the count, never a dot in a zone or a number it would have
 to make up. The **count tracker** beside the rows draws a strike-zone outline that stays empty, with the ball /
-strike / out lights, the latest pitch's result and the note "Pitch locations not in the data." `ZoneMarks` reads 0
+strike / out lights, the latest pitch's result and the note "NO PITCH LOCATIONS IN DATA." `ZoneMarks` reads 0
 always.
 
 ```
@@ -24,7 +24,7 @@ always.
 │ └──────────────────────────┘  │        │  O ● ●          │   the newest pitch outlined. Right: the count
 │                               └────────┘  (plate)        │   tracker (zone outline, never filled; lights
 │                               LAST: IN PLAY              │   for the count after the latest pitch and the
-│                               Pitch locations not in the data.   outs when the at-bat began)
+│                               NO PITCH LOCATIONS IN DATA.   outs when the at-bat began)
 │                                                           │   Rows 9-16 take the 2nd column (no tracker then)
 │ HOME RUN · 4 RUNS SCORE                       COUNT 0-0   │   result (empty while the at-bat goes on)
 │ □ BALL  ■ CALLED STRIKE  ◆ SWINGING  ✕ FOUL  ● IN PLAY/HBP│   legend: the same shapes

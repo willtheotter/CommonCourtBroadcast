@@ -35,7 +35,7 @@ struct FCCBattedBall
  *                  \     ◇     /
  *                    \   ⌂   /
  *   ■ 1B  ◆ 2B  ✦ 3B  ● HR  □ OUT
- *   Spots are play-by-play zone centres, not measured.
+ *   SPOTS ARE PLAY-BY-PLAY ZONE CENTRES, NOT MEASURED.
  *   BIP 59   H 17   1B 10  2B 3  3B 2  HR 2       NO LOCATION 0
  *   The information used here was obtained free of charge from and is copyrighted by Retrosheet. ...
  *
@@ -210,7 +210,7 @@ public:
 	FString ScaleNote = TEXT("FIELD NOT TO SCALE");
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "SprayChart|Data")
-	FString LegendNote = TEXT("Spots are play-by-play zone centres, not measured.");
+	FString LegendNote = TEXT("SPOTS ARE PLAY-BY-PLAY ZONE CENTRES, NOT MEASURED.");
 
 	// ---------- Latest received (held while data is delayed) ----------
 

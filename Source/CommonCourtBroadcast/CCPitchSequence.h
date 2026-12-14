@@ -26,7 +26,7 @@ class UTextRenderComponent;
  *
  * Count tracker (right of the rows, while they fit one column: every at-bat in the data does): an empty strike-zone
  * outline, ball / strike / out lights (filled = on) for the count after the latest pitch and the outs when the at-bat
- * began, the latest pitch's result, and "Pitch locations not in the data." No dot or mark is ever drawn in the zone:
+ * began, the latest pitch's result, and "NO PITCH LOCATIONS IN DATA." No dot or mark is ever drawn in the zone:
  * Retrosheet records what each pitch was, not where it crossed the plate.
  *
  * Shapes, not only colours: open square = ball (B, and I, P, V), filled square = called strike (C, and A, K),

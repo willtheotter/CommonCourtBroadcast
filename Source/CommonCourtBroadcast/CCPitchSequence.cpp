@@ -358,7 +358,7 @@ void ACCPitchSequence::RefreshContent()
 		LastWhat = Parts.Num() == 4 ? Parts[2] : FString();
 	}
 	LastPitchText->SetText(FText::FromString(bTracker ? (LastWhat.IsEmpty() ? FString(TEXT("FIRST PITCH TO COME")) : TEXT("LAST: ") + LastWhat) : FString()));
-	LocationSourceNote->SetText(FText::FromString(bTracker ? TEXT("Pitch locations not in the data.") : TEXT("")));
+	LocationSourceNote->SetText(FText::FromString(bTracker ? TEXT("NO PITCH LOCATIONS IN DATA.") : TEXT("")));
 	ApplyLook();
 	ApplyLayout();
 }
