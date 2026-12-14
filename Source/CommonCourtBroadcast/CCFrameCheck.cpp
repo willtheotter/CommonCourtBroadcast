@@ -213,8 +213,21 @@ TArray<FString> UCCFrameCheck::CheckProgramText(const FString& ExpectOnAir, cons
 			Backdrop->MeanLuma = float(Sum / Lumas.Num());
 			Backdrop->MaxLuma = Lumas[FMath::Min(Lumas.Num() - 1, int32(Lumas.Num() * 0.999))];   // ignore single hot pixels
 		}
+		// The clip fills the frame (cover): the outermost columns are never pure black bars while it is up.
+		if (Backdrop->bPhotoOn)
+		{
+			int32 BlackL = 0, BlackR = 0;
+			for (int32 Y = 0; Y < Height; ++Y)
+			{
+				const FColor& L = Pixels[Y * Width];
+				const FColor& R = Pixels[Y * Width + Width - 1];
+				BlackL += (L.R + L.G + L.B) <= 1;
+				BlackR += (R.R + R.G + R.B) <= 1;
+			}
+			Out.Add(FString::Printf(TEXT("@edges|%.2f|%.2f"), float(BlackL) / Height, float(BlackR) / Height));
+		}
 		Out.Add(FString::Printf(TEXT("@backdrop|%s|%.0f|%.0f|%s|%.0f"), *Backdrop->ShownFile, Backdrop->MeanLuma, Backdrop->MaxLuma,
-			*Backdrop->ShownCredit, AllCount > 0 ? AllSum / AllCount : -1.0));
+			*Backdrop->ShownCredit.Replace(TEXT("\n"), TEXT(" ;; ")), AllCount > 0 ? AllSum / AllCount : -1.0));
 	}
 
 	const FString Dir = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("CCChecks"));
@@ -433,7 +446,7 @@ TArray<FString> UCCFrameCheck::CheckProgramText(const FString& ExpectOnAir, cons
 		int32 PlatesDrawn = 0, TextsDrawn = 0;
 		for (UPrimitiveComponent* Part : Parts)
 		{
-			if (Backdrop && Part == Backdrop->Photo)
+			if (Backdrop && Backdrop->IsLayer(Part))
 			{
 				continue;   // the photo fills the frame by design; only its credit counts as a drawn part
 			}

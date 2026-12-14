@@ -106,6 +106,12 @@ def main():
                 fail(f"background {f[1]} is too bright behind the graphics' areas (mean {mean:.0f} > 70 or brightest {top:.0f} > 140)")
             if 0 <= mean < 5 and os.environ.get("CC_FADING") != "1":
                 fail(f"background {f[1]} is black on air (mean luma {mean:.0f}): the clip isn't playing")
+        elif kind == "@edges":
+            # A background fills the 16:9 frame: a left or right edge column of pure black is a bar.
+            left, right = float(f[1]), float(f[2])
+            if left > 0.9 or right > 0.9:
+                fail(f"black bar at the frame's {'left' if left > 0.9 else 'right'} edge while a background is on "
+                     f"(pure black: left column {left:.0%}, right {right:.0%})")
         elif kind == "@handoff":
             print(f"INFO {f[1]} is handing parts over to {f[2]} (a Transform), overlapping at {f[3]}: allowed")
         elif kind == "@emptyplate":
