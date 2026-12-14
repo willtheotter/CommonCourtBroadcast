@@ -119,6 +119,27 @@ def payload(upto=None):
     }
 
 
+def until_clock(clock):
+    """The sequence number of the last play (shot or free throw) at or before this game clock (seconds left, whole
+    seconds: the bug's 10.6 is ESPN's 10.0)."""
+    d, _ = load()
+    rows = d["shots"] + d["free_throws"]
+    return max(r["seq"] for r in rows if secs(r["clock"]) >= int(clock))
+
+
+def payload_until(seq):
+    """UpdateTeamShotChart parameters for every play up to this sequence number; the latest shot is ringed."""
+    d, facts = load()
+    shots = [r for r in d["shots"] if r["seq"] <= seq]
+    fts = [r for r in d["free_throws"] if r["seq"] <= seq]
+    return {
+        "Title": TITLE,
+        "Teams": teams(d, facts, shots, fts),
+        "Shots": [f"{r['x']}|{r['y']}|{int(r['made'])}|{r['value']}|{r['seq']}|{0 if r['team'] == 'away' else 1}" for r in shots],
+        "Latest": shots[-1]["seq"] if shots else 0,
+    }
+
+
 def checks():
     d, facts = load()
     out = []

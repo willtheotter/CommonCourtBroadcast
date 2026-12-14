@@ -142,23 +142,12 @@ seg_g7() {
   seg_credits g7
   cue "ON THIS DAY · JUNE 19, 2016 (sports, if any)"
   otd 06-19; take_tk
-  cue "Replay: opener lower third (Wikipedia credit), the bug through the quarters, then the 4th; push-ins and ${HOLD} s on THE BLOCK and THE SHOT; FINAL with the stat card"
-  replay replay_g7.py --hold "$HOLD" --camera
+  python3 -I "$HERE/g7_last5.py" check >/dev/null || { echo "  The last-5:00 shots fail their check (scripts/g7_last5.py check); stopping."; exit 1; }
+  cue "Replay: opener lower third (Wikipedia credit), the bug through the quarters, then the 4th; push-ins and ${HOLD} s on THE BLOCK and THE SHOT; after THE SHOT both teams' last-5:00 shots on the right card (ESPN play-by-play; Cavaliers wine, Warriors blue), checked as g7-last5; FINAL with the stat card"
+  replay replay_g7.py --hold "$HOLD" --camera --last5 --check-name demo-g7-last5 --ticker "$TK"
+  expect_shown_teams
   cue "HOLD: FINAL 93-89 and the stat card"
   checkpoint g7 "$BUG" "$CARD" "$TK" "$PANEL"
-  sleep "$END_HOLD"
-  cue "Shot chart: both teams' shots in the last 5:00 (ESPN play-by-play), in game order; Cavaliers wine, Warriors blue"
-  python3 -I "$HERE/g7_last5.py" check >/dev/null || { echo "  The last-5:00 shots fail their check (scripts/g7_last5.py check); stopping."; exit 1; }
-  take "$CARD" Out; sleep 1
-  call "$CHART" SetDataDelayed '{"bDelayed": false}'
-  call "$CHART" UpdateTeamShotChart "$(python3 -I "$HERE/g7_last5.py" payload --upto 0)"
-  take "$CHART" In; sleep 1.5
-  local n; for n in $(seq 1 "$(python3 -I "$HERE/g7_last5.py" payload | python3 -I -c 'import json,sys; print(len(json.load(sys.stdin)["Shots"]))')"); do
-    call "$CHART" UpdateTeamShotChart "$(python3 -I "$HERE/g7_last5.py" payload --upto "$n")"; sleep 0.7
-  done
-  cue "HOLD: CAVALIERS FG 2-9, 3PT 2-2, FT 1-2 (7 pts); WARRIORS FG 1-10, 3PT 0-7, FT 0-0 (2 pts): 86-87 to 93-89"
-  checkpoint g7-last5 "$BUG" "$CHART" "$TK" "$PANEL"
-  expect_shown_teams
   sleep "$END_HOLD"
 }
 
@@ -287,7 +276,7 @@ seg_daytona() {
 
 dry_run_for() {
   case "$1" in
-    g7) python3 -I "$HERE/replay_g7.py" --dry-run ;;
+    g7) python3 -I "$HERE/replay_g7.py" --dry-run --last5 && python3 -I "$HERE/g7_last5.py" check >/dev/null ;;
     kobe) python3 -I "$HERE/replay_shotchart.py" --dry-run && python3 -I "$HERE/left_panel.py" check ;;
     rams) python3 -I "$HERE/replay_rams_chiefs.py" --dry-run --jump ;;
     brady) python3 -I "$HERE/replay_sb51.py" --dry-run --jump ;;
