@@ -136,8 +136,12 @@ public:
 	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "LeftPanel|On Screen")
 	FString ShownCredit;
 
+	/** The panel's drawn height: its heading and rows, no empty space under the last row (PanelHeight at most). */
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "LeftPanel|On Screen")
+	float ShownHeight = 476.f;
+
 protected:
-	virtual FVector2D GetGraphicSize() const override { return FVector2D(PanelWidth, PanelHeight); }
+	virtual FVector2D GetGraphicSize() const override { return FVector2D(PanelWidth, ShownHeight); }
 	virtual void CommitLatestToShown() override;
 	virtual void ApplyLook() override;
 	virtual void ApplyLayout() override;

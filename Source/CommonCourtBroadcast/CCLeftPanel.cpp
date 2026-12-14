@@ -36,6 +36,7 @@ namespace CCLeftPanel
 ACCLeftPanel::ACCLeftPanel()
 {
 	// The placed centre is canvas y 521; 476 px tall and 27 px up: 256 to 732, clear of the lower third (740).
+	// Shorter content keeps the top on 256 (CommitLatestToShown).
 	LayoutOffset = FVector2D(0.f, -27.f);
 	Slot = ECCSlot::Tower;   // the left side: shared with the leader tower, so only one of them is ever on air
 	TransitionStyle = ECCTransitionStyle::WipeAndSlide;
@@ -245,6 +246,16 @@ void ACCLeftPanel::CommitLatestToShown()
 	ShownTag = LatestTag;
 	ShownCredit = LatestCredit;
 	ShownRows.Reset();
+	// Shrink to the content: the heading, every row, the bottom pad. The top edge stays on canvas y 256 (the
+	// actor's centre is 521 for the full 476: offset = height / 2 - 265).
+	float Height = CCLeftPanel::FirstRowY + CCLeftPanel::BottomPad;
+	for (const FRow& R : Rows)
+	{
+		Height += RowHeight(R);
+	}
+	ShownHeight = FMath::Min(Height, PanelHeight);
+	LayoutOffset = FVector2D(0.f, ShownHeight * 0.5f - (PanelHeight * 0.5f + 27.f));
+	UpdateCanvasRect();
 	for (const FRow& R : Rows)
 	{
 		ShownRows.Add(FString::Printf(TEXT("%s%s|%s|%s"), R.bHeading ? TEXT("=") : TEXT(""), *R.Label, R.Value.IsEmpty() ? CCLeftPanel::NotYet : *R.Value,
@@ -354,7 +365,7 @@ void ACCLeftPanel::ApplyLayout()
 {
 	using namespace CCLeftPanel;
 	const float W = PanelWidth;
-	const float H = PanelHeight;
+	const float H = ShownHeight;
 	const bool bTag = !ShownTag.IsEmpty();
 	PlaceBox(Panel, 0.f, 0.f, W, H, LayerPanel);
 	PlaceBox(TopEdge, 0.f, 0.f, W, EdgeHeight, LayerBlocks);

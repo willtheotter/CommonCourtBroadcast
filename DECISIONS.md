@@ -222,3 +222,7 @@ One line each: the decision, then why.
 
 - The both-teams chart now comes on the right card when THE SHOT's hold ends (replay_g7.py --last5), built shot by shot up to Irving's three (ESPN seq 480, 0:53: CAVALIERS 2-8 FG, 2-2 3PT; WARRIORS 1-7, 0-4), and frame-checked there (demo-g7-last5). It stays through THE STOP; the free throw adds the plays up to it (ESPN's clock says 10.0 where the bug, from Wikipedia, says 10.6: cut at whole seconds); FINAL adds the last two Warriors misses, then the chart goes out and the stat card takes the slot. The replay checks the chart's team rows, read back, at THE SHOT and at FINAL; the demo checks them again after the replay.
 - The chart has coordinates for every shot, so the summary version ("no court spots in the data") is not needed.
+
+## Final round, 5: the left panel shrinks to its content
+
+- The panel is as tall as its heading, its rows and a 6 px pad (ShownHeight; 476 at most, as before), with its top kept on canvas y 256. Game 7's key moments after FINAL no longer sit over an empty half panel. The frame check uses the drawn size, so stray ink under a short panel still fails.

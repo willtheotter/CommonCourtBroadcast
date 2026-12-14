@@ -26,7 +26,7 @@ GRAPHICS=(
   "CCSprayChart|card|1224,56,600,804"
   "CCPitchSequence|card|1184,156,640,564"
   "CCLeaderTower|left|96,256,400,476"
-  "CCLeftPanel|left|96,256,400,476"
+  "CCLeftPanel|left|96,256,400,shown"   # as tall as its rows (ShownHeight, 476 at most); the top stays on 256
   "CCSlate|slate|96,54,1728,972"
   "CCPhotoFinish|card|1184,156,640,564"
   "CCPassChart|card|1224,56,600,804"
@@ -56,6 +56,7 @@ for g in "${GRAPHICS[@]}"; do
   IFS='|' read -r cls slot rect <<<"$g"
   [ -n "$(obj $cls)" ] || continue
   expect "$(obj $cls)" Slot "$(python3 -I -c 'import sys; print({"bug":"Bug","lower-third":"Lower Third","card":"Card","ticker":"Ticker","left":"Tower","slate":"Slate"}[sys.argv[1]])' "$slot")"
+  [ "${rect##*,}" != shown ] || rect="${rect%,*},$(printf '%.0f' "$(read_prop "$(obj $cls)" ShownHeight)")"
   expect "$(obj $cls)" CanvasRect "$rect"
   expect "$(obj $cls)" bInTitleSafe True
   expect "$(obj $cls)" bFacesCamera True
