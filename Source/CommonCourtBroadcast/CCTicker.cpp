@@ -657,3 +657,9 @@ void ACCTicker::LayoutCrawl()
 		UE_LOG(LogCCTicker, Warning, TEXT("%d letter(s) didn't fit the pool of %d; raise GlyphPoolSize or use smaller text."), Dropped, GlyphPoolSize);
 	}
 }
+
+bool ACCTicker::MayOverhang(const UTextRenderComponent* Text) const
+{
+	// The crawl's glyphs run in from the right edge and out at the left (clipped there by design); Measure is never drawn.
+	return Glyphs.Contains(Text) || Text == Measure;
+}

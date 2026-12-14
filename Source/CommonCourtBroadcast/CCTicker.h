@@ -241,6 +241,7 @@ protected:
 	virtual void ApplyLook() override;
 	virtual void ApplyLayout() override;
 	virtual void RefreshContent() override;
+	virtual bool MayOverhang(const UTextRenderComponent* Text) const override;
 	virtual bool TickAnimation(float DeltaSeconds) override;
 
 private:

@@ -355,6 +355,9 @@ protected:
 
 	/** The graphic's extent in its own px (origin top-left), for slots and overlap. Default: the box. */
 	virtual FBox2D GetLayoutBounds() const { return FBox2D(FVector2D::ZeroVector, GetGraphicSize()); }
+
+	/** Text the fit audit leaves alone: it is meant to run past the graphic's edges (a crawl). */
+	virtual bool MayOverhang(const UTextRenderComponent* Text) const { return false; }
 	virtual void CommitLatestToShown() {}
 	virtual void ApplyLook() {}
 	virtual void ApplyLayout() {}
@@ -514,6 +517,15 @@ private:
 	FTSTicker::FDelegateHandle TransitionTicker;
 	FTSTicker::FDelegateHandle AnimationTicker;
 	bool OnAnimationTicker(float DeltaSeconds);
+
+	// Text fit audit: every visible text inside the graphic's own box, checked once per settled state on air
+	// (the same texts in the same places two ticks running, no transition under way). Overflows go to the log
+	// as "TEXTFIT|graphic|part|text|left/top/right/bottom px" (scripts/check_text_fit.sh reads them).
+	FTSTicker::FDelegateHandle AuditTicker;
+	bool OnAuditTicker(float DeltaSeconds);
+	uint32 AuditLastSignature = 0;
+	uint32 AuditDoneSignature = 0;
+	TSet<FString> AuditReported;
 
 	bool bWarnedFallbackMaterial = false;
 	bool bWarnedRuntimeFont = false;

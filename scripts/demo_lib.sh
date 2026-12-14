@@ -33,6 +33,9 @@ HOLD=6           # seconds on each key moment
 END_HOLD=6       # seconds at least on each segment's final state (held to its budget: hold_end)
 BREATHE=2        # seconds of empty frame after each CLEAR, before the next title card
 BUDGET=0         # the current segment's time budget (seg_pace)
+# FIT_PASS=1 (scripts/check_text_fit.sh): every segment at 20x, no budgets, short holds, and a failed check
+# doesn't stop the run, so one pass collects every text the editor finds outside its plate.
+if [ "${FIT_PASS:-0}" = 1 ]; then HOLD=2; END_HOLD=1; VIEW_HOLD=3; fi
 VIEW_HOLD=6      # seconds a chart holds a view before it transforms
 # Background clips behind the graphics (venue or city, data/backgrounds.json): on by default; BACKGROUND=0 runs
 # on plain black, for overlays and keying.
@@ -69,7 +72,7 @@ checkpoint() {
   local name="$1"; shift
   local a keep=(); for a in "$@"; do [ -z "$a" ] || keep+=("$a"); done; set -- ${keep[@]+"${keep[@]}"}   # an empty TK: no ticker
   sleep 1.2   # a settled frame: TakeIn / TakeOut animations (0.4-1 s) have finished
-  "$HERE/check_frame.sh" "demo-$name" "$@" | grep -v "INFO frame" || { echo "  Checkpoint $name failed (Saved/CCChecks/demo-$name.png); stopping."; exit 1; }
+  "$HERE/check_frame.sh" "demo-$name" "$@" | grep -v "INFO frame" || { echo "  Checkpoint $name failed (Saved/CCChecks/demo-$name.png); stopping."; [ "${FIT_PASS:-0}" = 1 ] || exit 1; }
 }
 clear_all() {
   "$HERE/clear_all.sh" "demo-$1" | grep -v "INFO frame" || { echo "  CLEAR failed; stopping."; exit 1; }
@@ -98,6 +101,7 @@ seg_pace() {
     daytona) REPLAY_SPEED=10; BUDGET=51 ;;
     *) echo "unknown segment $1" >&2; return 1 ;;
   esac
+  if [ "${FIT_PASS:-0}" = 1 ]; then REPLAY_SPEED=20; BUDGET=0; fi
 }
 # hold_end: the segment's final state stays on until its budget is up, $END_HOLD s at least.
 hold_end() {
@@ -161,7 +165,7 @@ replay() {
   sed -n '/Ground truth/,$p' <<<"$out" | sed 's/^/        /'
   [ "$rc" -eq 0 ] || { echo "  $script failed (exit $rc):"; tail -5 <<<"$out" | sed 's/^/    /'; exit 1; }
   if grep -qE "camera: .*(refused|failed)|no CC Camera Rig" <<<"$out"; then echo "  A camera cue didn't land (above); stopping."; exit 1; fi
-  if [ -s "$peaks" ]; then echo "  A push-in's peak frame failed (above, Saved/CCChecks/peak-*.png); stopping."; exit 1; fi
+  if [ -s "$peaks" ]; then echo "  A push-in's peak frame failed (above, Saved/CCChecks/peak-*.png); stopping."; [ "${FIT_PASS:-0}" = 1 ] || exit 1; fi
 }
 
 # ---------- segments ----------

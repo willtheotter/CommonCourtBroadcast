@@ -12,5 +12,5 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 . "$HERE/demo_lib.sh"
-DEMO_TOTAL=671   # 11:11 from "starting in" to "Done" (seg_pace budgets; the end slate takes up the rest)
+DEMO_TOTAL=671; [ "${FIT_PASS:-0}" = 1 ] && DEMO_TOTAL=0   # 11:11 from "starting in" to "Done" (seg_pace budgets; the end slate takes up the rest)
 run_demo g7 kobe rams brady ws ohtani daytona

@@ -83,10 +83,81 @@ void ACCGraphicBase::OnConstruction(const FTransform& Transform)
 	}
 
 	RefreshGraphic();
+	if (!AuditTicker.IsValid())
+	{
+		AuditTicker = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateUObject(this, &ACCGraphicBase::OnAuditTicker), 0.25f);
+	}
+}
+
+bool ACCGraphicBase::OnAuditTicker(float)
+{
+	if (!IsValid(this) || !Content || !bOnAir || !IsShowing() || TransitionTicker.IsValid())
+	{
+		AuditLastSignature = 0;
+		return true;
+	}
+	TArray<UTextRenderComponent*> Texts;
+	GetComponents(Texts);
+	uint32 Sig = 17;
+	for (const UTextRenderComponent* T : Texts)
+	{
+		if (T->IsVisible() && !T->bHiddenInGame)
+		{
+			const FVector L = T->GetRelativeLocation();
+			Sig = HashCombine(Sig, HashCombine(GetTypeHash(T->Text.ToString()), HashCombine(GetTypeHash(FMath::RoundToInt(L.Y)),
+				HashCombine(GetTypeHash(FMath::RoundToInt(L.Z)), GetTypeHash(FMath::RoundToInt(T->WorldSize))))));
+		}
+	}
+	if (Sig != AuditLastSignature)
+	{
+		AuditLastSignature = Sig;   // still changing: wait for it to settle
+		return true;
+	}
+	if (Sig == AuditDoneSignature)
+	{
+		return true;
+	}
+	AuditDoneSignature = Sig;
+	const FBox2D Box = GetLayoutBounds();
+	const FVector2D Size = GetGraphicSize();
+	const FTransform Frame = Content->GetComponentTransform();
+	for (const UTextRenderComponent* T : Texts)
+	{
+		const FString S = T->Text.ToString().TrimStartAndEnd();
+		if (!T->IsVisible() || T->bHiddenInGame || S.IsEmpty() || MayOverhang(T))
+		{
+			continue;
+		}
+		// Its bounds in the graphic's own px (as ToLocal places parts: origin top-left, y down).
+		const FBox B = T->Bounds.GetBox();
+		FBox2D Px(ForceInit);
+		for (int32 C = 0; C < 8; ++C)
+		{
+			const FVector L = Frame.InverseTransformPosition(FVector(C & 1 ? B.Max.X : B.Min.X, C & 2 ? B.Max.Y : B.Min.Y, C & 4 ? B.Max.Z : B.Min.Z));
+			Px += FVector2D(Size.X * 0.5f - L.Y - LayoutOffset.X, Size.Y * 0.5f - L.Z - LayoutOffset.Y);
+		}
+		const float Left = Box.Min.X - Px.Min.X, Top = Box.Min.Y - Px.Min.Y, Right = Px.Max.X - Box.Max.X, Bottom = Px.Max.Y - Box.Max.Y;
+		if (FMath::Max(FMath::Max(Left, Top), FMath::Max(Right, Bottom)) > 1.f)
+		{
+			const FString Line = FString::Printf(TEXT("TEXTFIT|%s|%s|%s|%.0f/%.0f/%.0f/%.0f"), *GetName(), *T->GetName(), *S.Left(80),
+				FMath::Max(0.f, Left), FMath::Max(0.f, Top), FMath::Max(0.f, Right), FMath::Max(0.f, Bottom));
+			if (!AuditReported.Contains(Line))
+			{
+				AuditReported.Add(Line);
+				UE_LOG(LogCCGraphics, Warning, TEXT("%s"), *Line);
+			}
+		}
+	}
+	return true;
 }
 
 void ACCGraphicBase::BeginDestroy()
 {
+	if (AuditTicker.IsValid())
+	{
+		FTSTicker::RemoveTicker(AuditTicker);
+		AuditTicker.Reset();
+	}
 	if (TransitionTicker.IsValid())
 	{
 		FTSTicker::RemoveTicker(TransitionTicker);
