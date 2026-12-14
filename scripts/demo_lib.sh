@@ -97,7 +97,7 @@ seg_pace() {
     rams)    REPLAY_SPEED=10; BUDGET=57 ;;
     brady)   REPLAY_SPEED=20; BUDGET=96 ;;
     ws)      REPLAY_SPEED=10; BUDGET=88 ;;
-    ohtani)  REPLAY_SPEED=10; BUDGET=121 ;;
+    ohtani)  REPLAY_SPEED=20; BUDGET=112 ;;
     daytona) REPLAY_SPEED=10; BUDGET=63 ;;
     *) echo "unknown segment $1" >&2; return 1 ;;
   esac
