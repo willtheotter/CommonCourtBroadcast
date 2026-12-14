@@ -254,9 +254,11 @@ def check():
         problems.append(f"sb51 rows {s['Rows']}")
     t = load("ws_2024_g1.json")
     s = ws_state(t, len(t["plays"]) - 1)
-    for row, side in zip(s["Rows"], ("away", "home")):
+    if s["Rows"][0] != "=|R|=" + " ".join(str(i) for i in range(1, 11)) + "|":
+        problems.append(f"ws heading row {s['Rows'][0]}")
+    for row, side in zip(s["Rows"][1:], ("away", "home")):
         label, total, line, _ = row.split("|")
-        if sum(int(x) for x in line.split() if x != "-") != int(total) or int(total) != t["plays"][-1][side + "_after"]:
+        if sum(int(x) for x in line.lstrip("=").split() if x != "-") != int(total) or int(total) != t["plays"][-1][side + "_after"]:
             problems.append(f"ws line {row}")
     n = load("nlcs_2025_g4.json")
     s = ohtani_state(n, len(n["plays"]) - 1)
