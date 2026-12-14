@@ -172,10 +172,25 @@ TArray<FString> UCCFrameCheck::CheckProgramText(const FString& ExpectOnAir, cons
 	}
 	if (Backdrop)
 	{
-		// The clip's brightness as it airs: every pixel that is black without the backdrop shows only the clip.
+		// The clip's brightness as it airs: every pixel that is black without the backdrop shows only the clip. It is
+		// judged where the graphics are (the left panel, the right card and the bottom band, 40 px around each), the
+		// areas the clip is darkened behind; the whole frame's mean is reported too.
+		auto NearGraphics = [](int32 X, int32 Y)
+		{
+			static const int32 Areas[][4] = { { 96, 256, 496, 732 }, { 1224, 56, 1824, 860 }, { 96, 740, 1824, 1022 } };
+			for (const auto& A : Areas)
+			{
+				if (X >= A[0] - 40 && X < A[2] + 40 && Y >= A[1] - 40 && Y < A[3] + 40)
+				{
+					return true;
+				}
+			}
+			return false;
+		};
 		TArray<uint8> Lumas;
 		Lumas.Reserve(Pixels.Num());
-		double Sum = 0.0;
+		double Sum = 0.0, AllSum = 0.0;
+		int32 AllCount = 0;
 		for (int32 i = 0; i < Pixels.Num(); ++i)
 		{
 			const FColor& Bare = PixelsNoBackdrop[i];
@@ -183,8 +198,13 @@ TArray<FString> UCCFrameCheck::CheckProgramText(const FString& ExpectOnAir, cons
 			{
 				const FColor& P = Pixels[i];
 				const uint8 L = uint8(FMath::Clamp(0.299f * P.R + 0.587f * P.G + 0.114f * P.B, 0.f, 255.f));
-				Lumas.Add(L);
-				Sum += L;
+				AllSum += L;
+				++AllCount;
+				if (NearGraphics(i % Width, i / Width))
+				{
+					Lumas.Add(L);
+					Sum += L;
+				}
 			}
 		}
 		if (Lumas.Num() > 0)
@@ -193,8 +213,8 @@ TArray<FString> UCCFrameCheck::CheckProgramText(const FString& ExpectOnAir, cons
 			Backdrop->MeanLuma = float(Sum / Lumas.Num());
 			Backdrop->MaxLuma = Lumas[FMath::Min(Lumas.Num() - 1, int32(Lumas.Num() * 0.999))];   // ignore single hot pixels
 		}
-		Out.Add(FString::Printf(TEXT("@backdrop|%s|%.0f|%.0f|%s"), *Backdrop->ShownFile, Backdrop->MeanLuma, Backdrop->MaxLuma,
-			*Backdrop->ShownCredit));
+		Out.Add(FString::Printf(TEXT("@backdrop|%s|%.0f|%.0f|%s|%.0f"), *Backdrop->ShownFile, Backdrop->MeanLuma, Backdrop->MaxLuma,
+			*Backdrop->ShownCredit, AllCount > 0 ? AllSum / AllCount : -1.0));
 	}
 
 	const FString Dir = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("CCChecks"));

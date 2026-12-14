@@ -100,9 +100,10 @@ def main():
         elif kind == "@backdrop":
             # The clip behind the graphics, measured on air: darkened so white text and thin lines stay legible over it.
             mean, top = float(f[2]), float(f[3])
-            print(f"INFO background {f[1]}: mean luma {mean:.0f}, brightest {top:.0f}, credit {f[4]}")
+            whole = f", whole frame mean {float(f[5]):.0f}" if len(f) > 5 and f[5] else ""
+            print(f"INFO background {f[1]}: behind the graphics' areas mean luma {mean:.0f}, brightest {top:.0f}{whole}; credit {f[4]}")
             if mean > 70 or top > 140:
-                fail(f"background {f[1]} is too bright behind the graphics (mean {mean:.0f} > 70 or brightest {top:.0f} > 140)")
+                fail(f"background {f[1]} is too bright behind the graphics' areas (mean {mean:.0f} > 70 or brightest {top:.0f} > 140)")
             if 0 <= mean < 5 and os.environ.get("CC_FADING") != "1":
                 fail(f"background {f[1]} is black on air (mean luma {mean:.0f}): the clip isn't playing")
         elif kind == "@handoff":
