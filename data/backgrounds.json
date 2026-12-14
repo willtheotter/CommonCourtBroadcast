@@ -213,6 +213,322 @@
     "frames": 30
    },
    "treatment": "boxblur 7:3, 0.47 of the source; x0.5 more behind the graphics' areas (left panel, right card, bottom band), fading out over 60 px"
+  },
+  "oak_skyline": {
+   "shows": "Downtown Oakland's skyline: Game 7, 2016 NBA Finals (Oracle Arena, Oakland)",
+   "commons_page": "https://commons.wikimedia.org/wiki/File:Oakland,_CA_skyline_banner_(2025).jpg",
+   "commons_title": "File:Oakland, CA skyline banner (2025).jpg",
+   "revision": 1166966905,
+   "revision_time": "2026-02-16T13:11:27Z",
+   "original_sha1": "58e07c1c30d20818504616bbe53dacbdb5f455c7",
+   "original_size": [
+    3117,
+    761
+   ],
+   "author": "Ligocsicnarf89",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "credit_line": "Own work",
+   "changes": "scaled to 2560 px wide by Wikimedia (the source file); the clip is a 20 s push and pan across it, blurred, darkened, masked darker behind the graphics, played forward then backward",
+   "kind": "photo",
+   "source_file": "data/backgrounds/oak_skyline.jpg",
+   "source_sha256": "e30f358ce45c5c3107ecb7dadca9552914f796d5617681911cbc829a23f10dc4",
+   "source_size": [
+    3117,
+    761
+   ],
+   "file": "data/backgrounds/oak_skyline.mp4",
+   "sha256": "260963bc4b2c7d973a0a3ccdab6b9737d72e64948c88b9cd4e956fe733a75cff",
+   "bytes": 531631,
+   "luma": {
+    "mean": 35,
+    "mean_min": 35,
+    "mean_max": 35,
+    "max": 94,
+    "frames": 80
+   },
+   "treatment": "boxblur 7:3, 0.47 of the source; x0.5 more behind the graphics' areas (left panel, right card, bottom band), fading out over 60 px"
+  },
+  "oak_lake": {
+   "shows": "Downtown Oakland over Lake Merritt: Game 7, 2016 NBA Finals",
+   "commons_page": "https://commons.wikimedia.org/wiki/File:Oakland_Skyline_-_Lake_Merritt.jpg",
+   "commons_title": "File:Oakland Skyline - Lake Merritt.jpg",
+   "revision": 1190778711,
+   "revision_time": "2026-04-03T11:20:39Z",
+   "original_sha1": "098bb9f544863d75f66bbccddaf1895188ce80a8",
+   "original_size": [
+    2271,
+    800
+   ],
+   "author": "Daniel Ramirez",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "credit_line": "Oakland Skyline - Lake Merritt",
+   "changes": "scaled to 2560 px wide by Wikimedia (the source file); the clip is a 20 s push and pan across it, blurred, darkened, masked darker behind the graphics, played forward then backward",
+   "kind": "photo",
+   "source_file": "data/backgrounds/oak_lake.jpg",
+   "source_sha256": "2f622d54f2f4e30ed22f156059c6d2fec3ddb7f624a2ca44822e0dd532e3307c",
+   "source_size": [
+    2271,
+    800
+   ],
+   "file": "data/backgrounds/oak_lake.mp4",
+   "sha256": "fc49c70eb12545b045d332750090c8e6d69b2bce8a58687462555d5d3c26e6f5",
+   "bytes": 593039,
+   "luma": {
+    "mean": 44,
+    "mean_min": 43,
+    "mean_max": 44,
+    "max": 106,
+    "frames": 80
+   },
+   "treatment": "boxblur 7:3, 0.47 of the source; x0.5 more behind the graphics' areas (left panel, right card, bottom band), fading out over 60 px"
+  },
+  "la_griffith": {
+   "shows": "Downtown Los Angeles from Griffith Observatory: Kobe's 81 (Staples Center, downtown)",
+   "commons_page": "https://commons.wikimedia.org/wiki/File:Los_Angeles_skyline_from_Griffith_Observatory.jpg",
+   "commons_title": "File:Los Angeles skyline from Griffith Observatory.jpg",
+   "revision": 1308106541,
+   "revision_time": "2026-11-28T22:17:05Z",
+   "original_sha1": "07c18400379e0c8504dcd5811d1a22f06f255c19",
+   "original_size": [
+    4000,
+    3000
+   ],
+   "author": "Prymden",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "credit_line": "Own work",
+   "changes": "scaled to 2560 px wide by Wikimedia (the source file); the clip is a 20 s push and pan across it, blurred, darkened, masked darker behind the graphics, played forward then backward",
+   "kind": "photo",
+   "source_file": "data/backgrounds/la_griffith.jpg",
+   "source_sha256": "89341e0c420984e80564ced43fdd857f822b40a843c84c1e65d875cf18f4e7a1",
+   "source_size": [
+    3840,
+    2880
+   ],
+   "file": "data/backgrounds/la_griffith.mp4",
+   "sha256": "4118f4ce74cbef731346e4cda540334d2ec8f7962f92d5a8ed209de91cbbe46c",
+   "bytes": 597284,
+   "luma": {
+    "mean": 44,
+    "mean_min": 44,
+    "mean_max": 45,
+    "max": 90,
+    "frames": 80
+   },
+   "treatment": "boxblur 7:3, 0.47 of the source; x0.5 more behind the graphics' areas (left panel, right card, bottom band), fading out over 60 px"
+  },
+  "la_griffith2": {
+   "shows": "Downtown Los Angeles from Griffith Observatory: Rams-Chiefs (Los Angeles Memorial Coliseum)",
+   "commons_page": "https://commons.wikimedia.org/wiki/File:Griffith_Observatory_Views,_Downtown_Los_Angeles_-_54084191764.jpg",
+   "commons_title": "File:Griffith Observatory Views, Downtown Los Angeles - 54084191764.jpg",
+   "revision": 1285281946,
+   "revision_time": "2026-10-10T04:31:35Z",
+   "original_sha1": "7480662d2162d0a8ce9fe728d79b70dfd0a1e417",
+   "original_size": [
+    2147,
+    1426
+   ],
+   "author": "The Fun Chronicles",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0",
+   "credit_line": "https://www.flickr.com/photos/196406308@N04/54084191764/",
+   "changes": "scaled to 2560 px wide by Wikimedia (the source file); the clip is a 20 s push and pan across it, blurred, darkened, masked darker behind the graphics, played forward then backward",
+   "kind": "photo",
+   "source_file": "data/backgrounds/la_griffith2.jpg",
+   "source_sha256": "8ecc2b342ce2ddbca5e6fe7e242484b43c287dec402f9e55af71c178c59fcdb9",
+   "source_size": [
+    2147,
+    1426
+   ],
+   "file": "data/backgrounds/la_griffith2.mp4",
+   "sha256": "26a73f1253b009cdda70b99332438db0d14ea204a2786d96ba6bfe2f6286c08c",
+   "bytes": 511971,
+   "luma": {
+    "mean": 49,
+    "mean_min": 49,
+    "mean_max": 49,
+    "max": 96,
+    "frames": 80
+   },
+   "treatment": "boxblur 7:3, 0.47 of the source; x0.5 more behind the graphics' areas (left panel, right card, bottom band), fading out over 60 px"
+  },
+  "la_dllu": {
+   "shows": "Los Angeles from Griffith Observatory: World Series Game 1 (Dodger Stadium)",
+   "commons_page": "https://commons.wikimedia.org/wiki/File:Skyline_of_Los_Angeles_from_Griffith_Observatory_dllu.jpg",
+   "commons_title": "File:Skyline of Los Angeles from Griffith Observatory dllu.jpg",
+   "revision": 1091433012,
+   "revision_time": "2025-09-27T00:22:06Z",
+   "original_sha1": "c8793ff0f1c6dc83c29762c3080ab68a4ce7c472",
+   "original_size": [
+    7323,
+    3064
+   ],
+   "author": "Daniel L. Lu",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "credit_line": "Own work",
+   "changes": "scaled to 2560 px wide by Wikimedia (the source file); the clip is a 20 s push and pan across it, blurred, darkened, masked darker behind the graphics, played forward then backward",
+   "kind": "photo",
+   "source_file": "data/backgrounds/la_dllu.jpg",
+   "source_sha256": "301bc85fd104dd7cf0ce4de88f823f939ac3e4f78b28ecc0e20216090b4e24a2",
+   "source_size": [
+    3840,
+    1607
+   ],
+   "file": "data/backgrounds/la_dllu.mp4",
+   "sha256": "510fc423d11a4a22f81e88714b08ae5008fe0b03c70a4a80e9960173f8eb28d5",
+   "bytes": 643482,
+   "luma": {
+    "mean": 35,
+    "mean_min": 35,
+    "mean_max": 35,
+    "max": 73,
+    "frames": 80
+   },
+   "treatment": "boxblur 7:3, 0.47 of the source; x0.5 more behind the graphics' areas (left panel, right card, bottom band), fading out over 60 px"
+  },
+  "coliseum_1987": {
+   "shows": "Los Angeles Memorial Coliseum from the air, 1987: Rams-Chiefs, played there",
+   "commons_page": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Los_Angeles_Memorial_Coliseum,_1987.jpg",
+   "commons_title": "File:Aerial view of Los Angeles Memorial Coliseum, 1987.jpg",
+   "revision": 1087802018,
+   "revision_time": "2025-09-19T15:02:29Z",
+   "original_sha1": "c51c55db1a33faab4e323cb1689485fc4c305d0b",
+   "original_size": [
+    3930,
+    2604
+   ],
+   "author": "Thomas Kelsey, Los Angeles Times",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "credit_line": "https://digital.library.ucla.edu/catalog/ark:/21198/zz0002q783",
+   "changes": "scaled to 2560 px wide by Wikimedia (the source file); the clip is a 20 s push and pan across it, blurred, darkened, masked darker behind the graphics, played forward then backward",
+   "kind": "photo",
+   "source_file": "data/backgrounds/coliseum_1987.jpg",
+   "source_sha256": "3a6d0672ad7de1e8cc9187c934f4b4f521ffa506b57232d577d478e5978c63d4",
+   "source_size": [
+    3840,
+    2544
+   ],
+   "file": "data/backgrounds/coliseum_1987.mp4",
+   "sha256": "835c675b392dfdc38d087170f86d5b6165427c1c6190ce689daf85930b4b7d4c",
+   "bytes": 668329,
+   "luma": {
+    "mean": 35,
+    "mean_min": 35,
+    "mean_max": 35,
+    "max": 98,
+    "frames": 80
+   },
+   "treatment": "boxblur 7:3, 0.47 of the source; x0.5 more behind the graphics' areas (left panel, right card, bottom band), fading out over 60 px"
+  },
+  "dodger_ravine": {
+   "shows": "Dodger Stadium in Chavez Ravine from the air: World Series Game 1 and the NLCS Game 4",
+   "commons_page": "https://commons.wikimedia.org/wiki/File:Dodger_Stadium,_also_sometimes_called_Chavez_Ravine,_is_a_stadium_in_Los_Angeles,_California_LCCN2013632695.tif",
+   "commons_title": "File:Dodger Stadium, also sometimes called Chavez Ravine, is a stadium in Los Angeles, California LCCN2013632695.tif",
+   "revision": 1161271980,
+   "revision_time": "2026-02-07T18:28:05Z",
+   "original_sha1": "98576fb8b6a0012f43afd4eaf56db50d9ab14b22",
+   "original_size": [
+    5214,
+    2904
+   ],
+   "author": "Carol M. Highsmith",
+   "licence": "Public domain",
+   "licence_url": "",
+   "credit_line": "Library of Congress Catalog: http://lccn.loc.gov/2013632695 Image download: https://cdn.loc.gov/master/pnp/highsm/22200/22238a.tif Original url: http://hdl.loc.gov/loc.pnp/highsm.22238",
+   "changes": "scaled to 2560 px wide by Wikimedia (the source file); the clip is a 20 s push and pan across it, blurred, darkened, masked darker behind the graphics, played forward then backward",
+   "kind": "photo",
+   "source_file": "data/backgrounds/dodger_ravine.jpg",
+   "source_sha256": "b9ef6c0fb43ddf89aa3ee6f334a49d063d7e983ea9e569caf522975b482457bf",
+   "source_size": [
+    3840,
+    2139
+   ],
+   "file": "data/backgrounds/dodger_ravine.mp4",
+   "sha256": "ac55b0bacedc23da4df3845e068ddfd70892535e8b698877f8599ea9c7086d40",
+   "bytes": 880101,
+   "luma": {
+    "mean": 36,
+    "mean_min": 36,
+    "mean_max": 36,
+    "max": 95,
+    "frames": 80
+   },
+   "treatment": "boxblur 7:3, 0.47 of the source; x0.5 more behind the graphics' areas (left panel, right card, bottom band), fading out over 60 px"
+  },
+  "houston_bayou": {
+   "shows": "Downtown Houston over Buffalo Bayou: Super Bowl LI (NRG Stadium, Houston)",
+   "commons_page": "https://commons.wikimedia.org/wiki/File:Houston_Texas_Skyline_and_the_Buffalo_Bayou_(54182707440).jpg",
+   "commons_title": "File:Houston Texas Skyline and the Buffalo Bayou (54182707440).jpg",
+   "revision": 1119494235,
+   "revision_time": "2025-11-21T18:30:50Z",
+   "original_sha1": "6a2ae1fe73f9a88a93bc19e3bb44a8bf5885dca5",
+   "original_size": [
+    7952,
+    5304
+   ],
+   "author": "Tony Webster",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0",
+   "credit_line": "Houston Texas Skyline and the Buffalo Bayou",
+   "changes": "scaled to 2560 px wide by Wikimedia (the source file); the clip is a 20 s push and pan across it, blurred, darkened, masked darker behind the graphics, played forward then backward",
+   "kind": "photo",
+   "source_file": "data/backgrounds/houston_bayou.jpg",
+   "source_sha256": "bfe72ccee95e8276e9c654cb46ce1ee4fbbc36c12c494bb72e1648599a883d9d",
+   "source_size": [
+    3840,
+    2561
+   ],
+   "file": "data/backgrounds/houston_bayou.mp4",
+   "sha256": "733429e39e81e0ed8861b6922249583908838619bb99220dd7434e83cdf68a1c",
+   "bytes": 729272,
+   "luma": {
+    "mean": 49,
+    "mean_min": 49,
+    "mean_max": 49,
+    "max": 112,
+    "frames": 80
+   },
+   "treatment": "boxblur 7:3, 0.47 of the source; x0.5 more behind the graphics' areas (left panel, right card, bottom band), fading out over 60 px"
+  },
+  "daytona_top": {
+   "kind": "video",
+   "file": "data/backgrounds/daytona_top.mp4",
+   "shows": "Daytona International Speedway and the airport beside it, straight down from the blimp (seconds 38.5-43.75): the Daytona 500",
+   "commons_page": "https://commons.wikimedia.org/wiki/File:Blimp_over_DIS.webm",
+   "commons_title": "File:Blimp over DIS.webm",
+   "revision": 1052881062,
+   "revision_time": "2025-07-06T02:29:41Z",
+   "original_sha1": "9909b08302f0943fc76cc600ca6e1e4c16f0d510",
+   "original_size": [
+    1280,
+    720
+   ],
+   "original_seconds": 64.8,
+   "author": "Tom Williams",
+   "licence": "CC BY 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by/3.0",
+   "credit_line": "Filmed from a blimp, 25 February 2014 (YouTube: Blimp over DIS); the blimp itself is never in the chosen seconds",
+   "source": "the file's 720p VP9 transcode from upload.wikimedia.org (not kept in the repo)",
+   "seconds": [
+    38.5,
+    43.75
+   ],
+   "crop": 0.78,
+   "changes": "seconds 38.5-43.75, cropped to the centre 78 % (losing the cabin window's edge), scaled to 1280x720, blurred, darkened, masked darker behind the graphics, played forward then backward",
+   "sha256": "7b2c6118831bcae2aaa8659cde52adc502d7afb57a904c94c462cb02ba64a456",
+   "bytes": 662268,
+   "luma": {
+    "mean": 44,
+    "mean_min": 36,
+    "mean_max": 66,
+    "max": 119,
+    "frames": 21
+   },
+   "treatment": "boxblur 7:3, 0.47 of the source; x0.5 more behind the graphics' areas (left panel, right card, bottom band), fading out over 60 px"
   }
  },
  "rejected": {
@@ -220,6 +536,10 @@
   "File:AMO Black Hawk conducts a flyover of NRG Stadium in advance of Super Bowl LI.webm": "public domain, but the stadium's nrg sponsor lettering, the Super Bowl LI banners and an agency logo fill the frame",
   "File:Houston Be Someone Bridge Drone Aerial Video.webm / HOUSTON TEXAS WINTER SNOW STORM OF 2021 DJI MAVIC MINI 2.webm": "neither shows the venue or the skyline as the subject (a graffiti bridge; snow); their transcodes were also unavailable",
   "Downtown Los Angeles video, seconds 60-125 and 430-502": "the arena's video boards, an L.A. Care building sign and billboards with people",
-  "Blimp over DIS, outside seconds 26-33.5": "the cabin and its window frame are in shot"
+  "Blimp over DIS, outside seconds 26-33.5": "the cabin and its window frame are in shot",
+  "Daytona International Speedway photos (Commons search, 2026-12-13)": "every usable-licence photo shows spectators who can be recognised, sponsor boards (Valvoline) or the WORLD CENTER OF RACING lettering",
+  "File:LA Memorial Coliseum aerial view, August 2017.jpg": "the field's end-zone lettering (a team's name)",
+  "File:Downtown Los Angeles skyline from the Griffith Observatory terrace (2024).jpg": "visitors at the observatory wall in shot",
+  "File:Dodger Stadium field from upper deck 2015-10-04.jpg": "a game-day crowd and sponsor boards"
  }
 }

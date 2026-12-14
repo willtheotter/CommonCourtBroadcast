@@ -22,9 +22,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
 JSON = os.path.join(ROOT, "data", "backgrounds.json")
 
-# Each Classic's clip: video of its venue or city where Commons has a usable one, else its aerial photo, pushed.
-CLASSIC = {"g7": "oracle", "kobe": "la_b", "rams": "la_a", "sb51": "houston", "ws": "dodger",
-           "nlcs": "dodger", "daytona": "daytona"}
+# Each Classic's clips, played in turn (CC Backdrop crossfades every 25 s): video of its venue or city where Commons
+# has a usable one, else an aerial photo, pushed; then its city's skyline or another view of the venue.
+CLASSIC = {"g7": ["oracle", "oak_skyline", "oak_lake"], "kobe": ["la_b", "la_griffith"],
+           "rams": ["la_a", "coliseum_1987", "la_griffith2"], "sb51": ["houston", "houston_bayou"],
+           "ws": ["dodger", "dodger_ravine", "la_dllu"], "nlcs": ["dodger", "dodger_ravine"],
+           "daytona": ["daytona", "daytona_top"]}
 LICENCE = re.compile(r"^(Public domain|CC0 1\.0|CC BY(-SA)? [1-4]\.0)$")
 MAX_CREDIT = 72   # CC Backdrop refuses longer credits (they are never cut)
 
@@ -41,24 +44,32 @@ def credit(entry):
     return f"{kind}: {entry['author']}, Wikimedia Commons, {shown}"
 
 
-def entry_for(classic):
+def entries_for(classic):
     if classic not in CLASSIC:
         raise SystemExit(f"unknown Classic {classic!r} (one of {', '.join(CLASSIC)})")
-    return load()[CLASSIC[classic]]
+    data = load()
+    return [(key, data[key]) for key in CLASSIC[classic]]
 
 
 def credit_lines():
-    """The end slate's background credits, two lines: each author once, with their licence and how many clips."""
+    """The end slate's background credits: every author once, grouped by licence, packed whole into lines."""
     data = load()
     by = {}
-    for key in dict.fromkeys(CLASSIC.values()):
+    for key in dict.fromkeys(k for keys in CLASSIC.values() for k in keys):
         e = data[key]
         lic = "public domain" if e["licence"] == "Public domain" else e["licence"]
-        by.setdefault((e["author"], lic, e.get("kind", "photo")), []).append(key)
-    parts = [f"{author} ({'video' if kind == 'video' else 'photo'}{', ' + str(len(keys)) + ' clips' if len(keys) > 1 else ''}), {lic}"
-             for (author, lic, kind), keys in by.items()]
-    half = (len(parts) + 1) // 2
-    return ["Backgrounds, Wikimedia Commons — " + "; ".join(parts[:half]) + ";", "; ".join(parts[half:])]
+        names = by.setdefault(lic, [])
+        name = e["author"] + (" (video)" if e.get("kind") == "video" else "")
+        if name not in names:
+            names.append(name)
+    parts = [f"{lic}: {', '.join(names)}" for lic, names in by.items()]
+    lines, cur = [], "Backgrounds, Wikimedia Commons — "
+    for i, part in enumerate(parts):
+        part += ";" if i < len(parts) - 1 else ""
+        if len(cur) + len(part) + 1 > 125 and cur.strip():
+            lines.append(cur.rstrip()); cur = ""
+        cur += part + " "
+    return lines + [cur.rstrip()]
 
 
 def problems(key, e):
@@ -100,13 +111,16 @@ def problems(key, e):
 def main():
     a = sys.argv[1:]
     if a[:1] == ["args"] and len(a) == 2:
-        e = entry_for(a[1])
-        bad = problems(CLASSIC[a[1]], e)
-        if bad:
-            raise SystemExit(f"{CLASSIC[a[1]]}: " + "; ".join(bad))
-        print(json.dumps({"File": os.path.basename(e["file"]), "Credit": credit(e)}, ensure_ascii=False))
+        # SetBackground's set: files joined by ";", one credit per line.
+        items = entries_for(a[1])
+        for key, e in items:
+            bad = problems(key, e)
+            if bad:
+                raise SystemExit(f"{key}: " + "; ".join(bad))
+        print(json.dumps({"File": ";".join(os.path.basename(e["file"]) for _, e in items),
+                          "Credit": "\n".join(credit(e) for _, e in items)}, ensure_ascii=False))
     elif a[:1] == ["credit"] and len(a) == 2:
-        print(credit(entry_for(a[1])))
+        print(" / ".join(credit(e) for _, e in entries_for(a[1])))
     elif a == ["credits"]:
         print("\n".join(credit_lines()))
     elif a == ["check"]:
@@ -117,10 +131,18 @@ def main():
             bad += bool(p)
             print(("ok   " if not p else "FAIL ") + f"{key}: {credit(e)} ({e['commons_title']}, rev {e['revision']})"
                   + ("" if not p else " — " + "; ".join(p)))
-        for classic, key in CLASSIC.items():
-            if key not in data:
+        for classic, keys in CLASSIC.items():
+            for key in keys:
+                if key not in data:
+                    bad += 1
+                    print(f"FAIL {classic}: no {key} in data/backgrounds.json")
+            if not 2 <= len(keys) <= 3:
                 bad += 1
-                print(f"FAIL {classic}: no {key} in data/backgrounds.json")
+                print(f"FAIL {classic}: {len(keys)} backgrounds (2-3 per Classic)")
+        for key, e in data.items():
+            if os.path.isfile(os.path.join(ROOT, e["file"])) and os.path.getsize(os.path.join(ROOT, e["file"])) >= 50e6:
+                bad += 1
+                print(f"FAIL {key}: {e['file']} is 50 MB or more")
         print("PASS" if not bad else f"FAILED: {bad}")
         sys.exit(1 if bad else 0)
     else:

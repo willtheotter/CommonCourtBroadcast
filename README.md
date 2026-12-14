@@ -379,24 +379,39 @@ checks in `demo_racing.sh`. A clean end-to-end rerun is listed in NEEDS_WILL.md.
   strikeouts and three home runs aren't in one game's events: they're quoted from Wikipedia's "2025 National
   League Championship Series" (revision 1388951658) and "Shohei Ohtani" (revision 1388975095), CC BY-SA 4.0,
   credited on their lower thirds.
-- **Background photos:** `data/backgrounds/`, one photo per Classic's venue or city from Wikimedia Commons, each
-  recorded in `data/backgrounds.json` with its Commons page, file revision, author, licence and the original's
-  SHA-1; `scripts/backgrounds.py check` refuses any licence but public domain, CC0, CC BY or CC BY-SA. Changed:
-  scaled to 2560 px wide and saved as JPEG (the Staples Center photo also cropped, to take two people at street
-  level out); blurred and darkened in Unreal when it loads. No players or identifiable people, no team or league
-  logos in frame. **On air**, "Photo: <author>, Wikimedia Commons, <licence>" sits bottom right whenever its photo
-  is up, and on the Classic's title slate; the end slate lists them all. Credits:
+- **Backgrounds:** `data/backgrounds/`, two or three looping clips per Classic from Wikimedia Commons (its venue
+  from the air, then its city's skyline or another view of the venue), each recorded in `data/backgrounds.json`
+  with its Commons page, file revision, author, licence and the original's SHA-1. `scripts/backgrounds.py check`
+  refuses any licence but public domain, CC0, CC BY or CC BY-SA, a clip of 50 MB or more, or a Classic with fewer
+  than two or more than three. Built by `scripts/build_backgrounds.py`: video cut to seconds without people, cabin
+  or signs, or a photo given a slow push and pan; blurred, darkened to 0.47 of the source and to half that again
+  behind the left panel, the right card and the bottom band; H.264, played forward then backward. No players or
+  identifiable people, no team, league or sponsor logos or signs in frame. **On air** the clip is locked to the
+  camera and fills the 16:9 frame; a Classic's clips crossfade every 25 s, and "Video/Photo: <author>, Wikimedia
+  Commons, <licence>" is in the credit strip whenever its clip is on screen (both during a crossfade), on the
+  Classic's title slate, and on the end slate. Credits:
 
-  | Classic | Photo (Commons file) | Author | Licence |
+  | Classic | Clip (Commons file) | Author | Licence |
   |---|---|---|---|
-  | 2016 NBA Finals Game 7 | Oracle Arena ([File:Oakland Arena.jpg](https://commons.wikimedia.org/wiki/File:Oakland_Arena.jpg)) | Quintin Soloviev | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-  | Kobe's 81 | Staples Center ([File:The Staples Center sports arena 2013.jpg](https://commons.wikimedia.org/wiki/File:The_Staples_Center_sports_arena_2013.jpg)) | Carol M. Highsmith (Library of Congress) | Public domain |
-  | Rams 54, Chiefs 51 | Los Angeles Memorial Coliseum ([File:Los Angeles Memorial Coliseum.png](https://commons.wikimedia.org/wiki/File:Los_Angeles_Memorial_Coliseum.png)) | Quintin Soloviev | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-  | Super Bowl LI | Houston skyline ([File:Downtown Houston, TX Skyline - 2018.jpg](https://commons.wikimedia.org/wiki/File:Downtown_Houston,_TX_Skyline_-_2018.jpg)) | David Daniel Turner | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-  | World Series Game 1, NLCS Game 4 | Dodger Stadium ([File:Aerial view of Dodger Stadium, April 2024.JPG](https://commons.wikimedia.org/wiki/File:Aerial_view_of_Dodger_Stadium,_April_2024.JPG)) | Pi.1415926535 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
-  | 2016 Daytona 500 | Daytona International Speedway ([File:Daytona Speedway Grandstand and Suites.jpg](https://commons.wikimedia.org/wiki/File:Daytona_Speedway_Grandstand_and_Suites.jpg)) | JazzyJoeyD | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+  | 2016 NBA Finals Game 7 | Oracle Arena (renamed Oakland Arena in 2019), Oakland (photo, pushed; [File:Oakland Arena.jpg](https://commons.wikimedia.org/wiki/File:Oakland_Arena.jpg)) | Quintin Soloviev | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
+  |  | Downtown Oakland's skyline (photo, pushed; [File:Oakland, CA skyline banner (2025).jpg](https://commons.wikimedia.org/wiki/File:Oakland,_CA_skyline_banner_(2025).jpg)) | Ligocsicnarf89 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
+  |  | Downtown Oakland over Lake Merritt (photo, pushed; [File:Oakland Skyline - Lake Merritt.jpg](https://commons.wikimedia.org/wiki/File:Oakland_Skyline_-_Lake_Merritt.jpg)) | Daniel Ramirez | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
+  | Kobe's 81 | Downtown Los Angeles from a drone (video, s 128-146; [File:Aerial views in the morning of Downtown Los Angeles, California, USA.webm](https://commons.wikimedia.org/wiki/File:Aerial_views_in_the_morning_of_Downtown_Los_Angeles,_California,_USA.webm)) | the Dronalist | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) |
+  |  | Downtown Los Angeles from Griffith Observatory (photo, pushed; [File:Los Angeles skyline from Griffith Observatory.jpg](https://commons.wikimedia.org/wiki/File:Los_Angeles_skyline_from_Griffith_Observatory.jpg)) | Prymden | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+  | Rams 54, Chiefs 51 | Downtown Los Angeles from a drone (video, s 30-52; [File:Aerial views in the morning of Downtown Los Angeles, California, USA.webm](https://commons.wikimedia.org/wiki/File:Aerial_views_in_the_morning_of_Downtown_Los_Angeles,_California,_USA.webm)) | the Dronalist | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) |
+  |  | Los Angeles Memorial Coliseum from the air, 1987 (photo, pushed; [File:Aerial view of Los Angeles Memorial Coliseum, 1987.jpg](https://commons.wikimedia.org/wiki/File:Aerial_view_of_Los_Angeles_Memorial_Coliseum,_1987.jpg)) | Thomas Kelsey, Los Angeles Times | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
+  |  | Downtown Los Angeles from Griffith Observatory (photo, pushed; [File:Griffith Observatory Views, Downtown Los Angeles - 54084191764.jpg](https://commons.wikimedia.org/wiki/File:Griffith_Observatory_Views,_Downtown_Los_Angeles_-_54084191764.jpg)) | The Fun Chronicles | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0) |
+  | Super Bowl LI | Downtown Houston from the air (2014) (photo, pushed; [File:Aerial views of the Houston, Texas, 28005u.jpg](https://commons.wikimedia.org/wiki/File:Aerial_views_of_the_Houston,_Texas,_28005u.jpg)) | Carol M. Highsmith | Public domain |
+  |  | Downtown Houston over Buffalo Bayou (photo, pushed; [File:Houston Texas Skyline and the Buffalo Bayou (54182707440).jpg](https://commons.wikimedia.org/wiki/File:Houston_Texas_Skyline_and_the_Buffalo_Bayou_(54182707440).jpg)) | Tony Webster | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
+  | World Series Game 1 | Dodger Stadium, Los Angeles (photo, pushed; [File:Aerial view of Dodger Stadium, April 2024.JPG](https://commons.wikimedia.org/wiki/File:Aerial_view_of_Dodger_Stadium,_April_2024.JPG)) | Pi.1415926535 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+  |  | Dodger Stadium in Chavez Ravine from the air (photo, pushed; [File:Dodger Stadium, also sometimes called Chavez Ravine, is a stadium in Los Angeles, California LCCN2013632695.tif](https://commons.wikimedia.org/wiki/File:Dodger_Stadium,_also_sometimes_called_Chavez_Ravine,_is_a_stadium_in_Los_Angeles,_California_LCCN2013632695.tif)) | Carol M. Highsmith | Public domain |
+  |  | Los Angeles from Griffith Observatory (photo, pushed; [File:Skyline of Los Angeles from Griffith Observatory dllu.jpg](https://commons.wikimedia.org/wiki/File:Skyline_of_Los_Angeles_from_Griffith_Observatory_dllu.jpg)) | Daniel L. Lu | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+  | NLCS Game 4 | Dodger Stadium, Los Angeles (photo, pushed; [File:Aerial view of Dodger Stadium, April 2024.JPG](https://commons.wikimedia.org/wiki/File:Aerial_view_of_Dodger_Stadium,_April_2024.JPG)) | Pi.1415926535 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+  |  | Dodger Stadium in Chavez Ravine from the air (photo, pushed; [File:Dodger Stadium, also sometimes called Chavez Ravine, is a stadium in Los Angeles, California LCCN2013632695.tif](https://commons.wikimedia.org/wiki/File:Dodger_Stadium,_also_sometimes_called_Chavez_Ravine,_is_a_stadium_in_Los_Angeles,_California_LCCN2013632695.tif)) | Carol M. Highsmith | Public domain |
+  | 2016 Daytona 500 | Daytona International Speedway from the air (video, s 26-33.5; [File:Blimp over DIS.webm](https://commons.wikimedia.org/wiki/File:Blimp_over_DIS.webm)) | Tom Williams | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) |
+  |  | Daytona International Speedway and the airport beside it, straight down from the blimp (video, s 38.5-43.75; [File:Blimp over DIS.webm](https://commons.wikimedia.org/wiki/File:Blimp_over_DIS.webm)) | Tom Williams | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) |
 
-  The CC BY-SA photos as changed here (scaled; blurred and darkened on air) are shared under the same licence.
+  The CC BY-SA files as changed here (cut, scaled, blurred, darkened) are shared under the same licence.
   `BACKGROUND=0 scripts/demo.sh` runs on plain black, for overlays and keying.
 - **No logos.** No league, team or network logos anywhere; names are plain text.
 

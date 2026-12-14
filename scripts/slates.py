@@ -83,9 +83,8 @@ def credits():
     wiki_nlcs = sorted({f["credit"] for f in nl["facts"].values() if isinstance(f, dict) and "credit" in f})
     lines = [
         f"2016 NBA Finals Game 7 — {g7['credit']}",
-        f"Kobe's 81 — {k['source']['name']}",
         f"Rams 54, Chiefs 51 and Super Bowl LI — {rc['source']['credit']}",
-        f"Super Bowl LI — {sb['facts']['source']['credit']}",
+        f"Kobe's 81 — {k['source']['name']}; Super Bowl LI — {sb['facts']['source']['credit']}",
         "World Series Game 1, NLCS Game 4 and ballparks — Retrosheet:",
         first + ".",
         second,
@@ -103,7 +102,7 @@ def main():
     if a[:1] == ["open"] and len(a) == 2:
         s = opener(a[1])
         if photos:
-            s["Lines"] = [backgrounds.credit(backgrounds.entry_for(a[1]))]
+            s["Lines"] = [backgrounds.credit(e) for _, e in backgrounds.entries_for(a[1])]
         print(json.dumps(s, ensure_ascii=False))
     elif a == ["credits"]:
         s = credits()
