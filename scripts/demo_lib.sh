@@ -92,13 +92,13 @@ at() {
 # README "Time budgets". Key moments hold $HOLD s; every graphic stays on air 6 s or more (scripts/pacing.py).
 seg_pace() {
   case "$1" in
-    g7)      REPLAY_SPEED=20; BUDGET=94 ;;
-    kobe)    REPLAY_SPEED=4;  BUDGET=75 ;;
-    rams)    REPLAY_SPEED=10; BUDGET=56 ;;
-    brady)   REPLAY_SPEED=20; BUDGET=97 ;;
-    ws)      REPLAY_SPEED=10; BUDGET=89 ;;
-    ohtani)  REPLAY_SPEED=10; BUDGET=100 ;;
-    daytona) REPLAY_SPEED=10; BUDGET=51 ;;
+    g7)      REPLAY_SPEED=20; BUDGET=97 ;;
+    kobe)    REPLAY_SPEED=4;  BUDGET=78 ;;
+    rams)    REPLAY_SPEED=10; BUDGET=57 ;;
+    brady)   REPLAY_SPEED=20; BUDGET=96 ;;
+    ws)      REPLAY_SPEED=10; BUDGET=88 ;;
+    ohtani)  REPLAY_SPEED=10; BUDGET=121 ;;
+    daytona) REPLAY_SPEED=10; BUDGET=63 ;;
     *) echo "unknown segment $1" >&2; return 1 ;;
   esac
   if [ "${FIT_PASS:-0}" = 1 ]; then REPLAY_SPEED=20; BUDGET=0; fi
@@ -142,7 +142,7 @@ seg_credits() {
 }
 # end_slate: every data credit, in full: 7 s at least, and with DEMO_TOTAL (seconds) until the run can end on time
 # (the final CLEAR takes about END_CLEAR s).
-END_CLEAR=6.5
+END_CLEAR=4.5
 end_slate() {
   cue "End slate: DATA CREDITS, every credit line in full"
   call "$SLATE" UpdateSlate "$(python3 -I "$HERE/slates.py" credits ${PHOTOS[@]+"${PHOTOS[@]}"})"
@@ -354,10 +354,10 @@ run_demo() {
     i=$((i + 1))
     seg_pace "$s"
     "seg_$s"
-    cue "CLEAR"; clear_all "clear-$s"; sleep "$BREATHE"
+    front; cue "CLEAR"; clear_all "clear-$s"; sleep "$BREATHE"
   done
   section "End: credits, CLEAR"
   end_slate
-  clear_all end
+  front; clear_all end
   cue "Done: everything is off air, data live, camera on Program.$([ -z "${DEMO_TOTAL:-}" ] || python3 -I -c 'import sys; t=int(sys.argv[1]); print(f" Target {t // 60}:{t % 60:02d}.")' "$DEMO_TOTAL")"
 }
