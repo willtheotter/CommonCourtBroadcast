@@ -8,22 +8,23 @@
 class UMaterialInstanceDynamic;
 class UStaticMeshComponent;
 class UTextRenderComponent;
-class UTexture2D;
+class UFileMediaSource;
+class UMediaPlayer;
+class UMediaTexture;
 
 /**
- * The full-frame photo behind the graphics (a venue or its city, data/backgrounds.json) and its on-air credit.
- * Not placed in the level: CC Camera Rig spawns one (transient) the first time SetBackground is called, and every
- * call goes through the rig (scripts/backgrounds.py builds them).
+ * The full-frame clip behind the graphics (aerial video of a venue or its city, or a slow push across an aerial
+ * photo; data/backgrounds.json) whose credit the credit strip lists. Not placed in the level: CC Camera Rig spawns
+ * one (transient) the first time SetBackground is called, and every call goes through the rig (scripts/backgrounds.py
+ * builds them).
  *
- * The photo is read from data/backgrounds/<File> only, scaled to 1280 px wide, blurred (three box passes) and
- * darkened when it loads, and drawn unlit on a plane far behind the graphics plane, sized to cover the frame with
- * room for the drift, a push-in and the court orbit. It fades in from black, drifts slowly (a few px of the frame
- * over DriftSeconds), and fades out to black. The credit ("Photo: <author>, Wikimedia Commons, <licence>", 15 px,
- * on a dark plate) sits bottom right above the ticker, inside title safe; it hides itself while any on-air
- * graphic covers its spot (a slate: the opener slates carry the photo credit as a line instead).
+ * The clip is read from data/backgrounds/<File> only (H.264 MP4, already blurred and darkened by
+ * scripts/build_backgrounds.py), played through Media Framework on a loop, and drawn unlit on a plane far behind
+ * the graphics plane, sized to cover the frame with room for the drift, a push-in and the court orbit. It fades in
+ * from black, drifts slowly (a few px of the frame over DriftSeconds), and fades out to black.
  *
- * The frame check knows it: the photo's frame is captured twice, with it (text and contrast of every graphic over
- * the photo, and the credit itself) and without it (stray ink, empty plates, off-air graphics, as before).
+ * The frame check knows it: the frame is captured twice, with it (text and contrast of every graphic over the clip,
+ * and the clip's brightness where nothing covers it) and without it (stray ink, empty plates, off-air graphics).
  */
 UCLASS(NotPlaceable, meta = (DisplayName = "CC Backdrop"))
 class COMMONCOURTBROADCAST_API ACCBackdrop : public ACCGraphicBase
@@ -33,11 +34,11 @@ class COMMONCOURTBROADCAST_API ACCBackdrop : public ACCGraphicBase
 public:
 	ACCBackdrop();
 
-	/** Loads data/backgrounds/<File> and shows it with Credit; false (and Why) if the file or credit isn't usable. */
-	bool ShowPhoto(const FString& File, const FString& Credit, FString& Why);
+	/** Opens data/backgrounds/<File> and plays it on a loop with Credit; false (and Why) if the file or credit isn't usable. */
+	bool ShowClip(const FString& File, const FString& Credit, FString& Why);
 
-	/** Fades the photo out to black and takes the credit off. */
-	void HidePhoto();
+	/** Fades the clip out to black (its credit leaves the strip) and closes it. */
+	void HideClip();
 
 	/** Where the photo plane sits: from ProgramCamera's view at rest (the rig calls it after a move ends too). */
 	void PlacePhoto();
@@ -45,19 +46,6 @@ public:
 	UPROPERTY(VisibleAnywhere, Category = "Backdrop|Components")
 	TObjectPtr<UStaticMeshComponent> Photo;
 
-	UPROPERTY(VisibleAnywhere, Category = "Backdrop|Components")
-	TObjectPtr<UStaticMeshComponent> CreditPlate;
-
-	UPROPERTY(VisibleAnywhere, Category = "Backdrop|Components")
-	TObjectPtr<UTextRenderComponent> PhotoCreditText;
-
-	/** Blur radius of each of the three box passes, in px of the 1280-px working copy. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Backdrop", meta = (ClampMin = "0", ClampMax = "40"))
-	int32 BlurRadius = 7;
-
-	/** Brightness kept after darkening (0-1). */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Backdrop", meta = (ClampMin = "0.05", ClampMax = "1"))
-	float Brightness = 0.42f;
 
 	/** How far behind the graphics plane the photo stands, in multiples of the camera's distance to that plane. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Backdrop", meta = (ClampMin = "0.5"))
@@ -85,15 +73,19 @@ public:
 	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "Backdrop|State")
 	FString ShownCredit;
 
-	/** True while a photo is up (fading in, shown or drifting); false once faded out. */
+	/** True while a clip is up (fading in, shown or drifting); false once faded out. */
 	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "Backdrop|State")
 	bool bPhotoOn = false;
 
-	/** True while the credit is drawn (false while a graphic covers its spot). */
+	/** The player is playing, and where it is in the clip (s): moves, and wraps at the loop. */
 	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "Backdrop|State")
-	bool bCreditShown = false;
+	bool bClipPlaying = false;
 
-	/** The drift right now, "x,y" in px of the frame, and the loaded photo's mean and brightest luma (0-255). */
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "Backdrop|State")
+	float ClipSeconds = 0.f;
+
+
+	/** The drift right now, "x,y" in px of the frame; the clip's mean and brightest luma (0-255) as the last frame check measured it on air. */
 	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "Backdrop|State")
 	FString DriftPx;
 
@@ -103,16 +95,14 @@ public:
 	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "Backdrop|State")
 	float MaxLuma = 0.f;
 
-	/** Room for the credit (px): it is right-aligned to the title-safe edge. */
-	static constexpr float BoxW = 640.f;
-	static constexpr float BoxH = 30.f;
-	/** Its canvas box: right edge at the title-safe margin, bottom 30 px above the ticker. */
+	/** A token box (the backdrop draws no plate or text of its own): bottom right of title safe. */
+	static constexpr float BoxW = 1.f;
+	static constexpr float BoxH = 1.f;
 	static constexpr float CanvasRight = 1824.f;
-	static constexpr float CanvasTop = 906.f;
+	static constexpr float CanvasTop = 960.f;
 
 protected:
 	virtual FVector2D GetGraphicSize() const override { return FVector2D(BoxW, BoxH); }
-	virtual FBox2D GetLayoutBounds() const override;
 	virtual void ApplyLook() override;
 	virtual void ApplyLayout() override;
 	virtual void RefreshContent() override;
@@ -121,16 +111,19 @@ protected:
 private:
 	bool OnTicker(float DeltaSeconds);
 	void SetTint(float Amount);
-	bool CreditCovered() const;
 
 	UPROPERTY(Transient)
 	TObjectPtr<UMaterialInstanceDynamic> PhotoMID;
 
-	UPROPERTY(Transient)
-	TObjectPtr<UMaterialInstanceDynamic> PlateMID;
 
 	UPROPERTY(Transient)
-	TObjectPtr<UTexture2D> PhotoTexture;
+	TObjectPtr<UMediaPlayer> Player;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UMediaTexture> ClipTexture;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UFileMediaSource> ClipSource;
 
 	float Aspect = 16.f / 9.f;
 	float Fade = 0.f;          // 0 black .. 1 shown

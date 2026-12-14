@@ -23,6 +23,8 @@ namespace CCLowerThird
 
 ACCLowerThird::ACCLowerThird()
 {
+	// The placed centre is canvas y 870; 120 px tall and 70 px up: 740 to 860, clear of the credit strip (868 at most).
+	LayoutOffset = FVector2D(0.f, -70.f);
 	Slot = ECCSlot::LowerThird;
 	// Off-air look of the web template: staged in from the left, about 450 ms.
 	TransitionStyle = ECCTransitionStyle::Staged;

@@ -343,27 +343,9 @@ void ACCPitchSequence::RefreshContent()
 	static const TCHAR* LegendLabels[] = { TEXT("BALL"), TEXT("CALLED STRIKE"), TEXT("SWINGING"), TEXT("FOUL"), TEXT("IN PLAY / HBP") };
 	for (int32 i = 0; i < 5; ++i) { LegendTexts[i]->SetText(FText::FromString(LegendLabels[i])); }
 
-	// The notice on two lines, split at the space nearest the middle.
-	FString L1 = ShownCredit, L2;
-	if (ShownCredit.Len() > 90)
-	{
-		const int32 Mid = ShownCredit.Len() / 2;
-		int32 Best = INDEX_NONE;
-		for (int32 i = 0; i < ShownCredit.Len(); ++i)
-		{
-			if (ShownCredit[i] == ' ' && (Best == INDEX_NONE || FMath::Abs(i - Mid) < FMath::Abs(Best - Mid)))
-			{
-				Best = i;
-			}
-		}
-		if (Best != INDEX_NONE)
-		{
-			L1 = ShownCredit.Left(Best);
-			L2 = ShownCredit.Mid(Best + 1);
-		}
-	}
-	CreditText1->SetText(FText::FromString(L1));
-	CreditText2->SetText(FText::FromString(L2));
+	// The credit is listed in the credit strip above the ticker, not on the card.
+	CreditText1->SetText(FText::GetEmpty());
+	CreditText2->SetText(FText::GetEmpty());
 	ReplayText->SetText(FText::FromString(ReplayTagText));
 	const bool bTracker = bHasShown && ShownPitches.Num() <= RowsPerColumn;
 	static const TCHAR* LightNames[] = { TEXT("B"), TEXT("S"), TEXT("O") };

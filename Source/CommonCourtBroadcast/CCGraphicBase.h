@@ -53,8 +53,10 @@ enum class ECCSlot : uint8
 	Tower,
 	/** Full-frame slate (title card, credits): alone on air. */
 	Slate,
-	/** The photo behind everything and its small credit (CC Backdrop): never counted against other graphics. */
+	/** The photo or video behind everything (CC Backdrop): never counted against other graphics. */
 	Backdrop,
+	/** The credit strip above the ticker (CC Credit Strip): lists the credits of what is on air; hides under a slate. */
+	CreditStrip,
 };
 
 /**
@@ -122,6 +124,26 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Graphic")
 	void SetTeamAccent(const FString& Bar, const FString& Ink);
 
+	/**
+	 * The credit for the data this graphic shows (e.g. "PLAY-BY-PLAY DATA: NFLVERSE ..., CC BY 4.0"), listed in the
+	 * credit strip above the ticker while the graphic is on air. Graphics whose update already takes a Credit use
+	 * that one; this is for the rest (bugs, stat card, shot chart, lower thirds). Empty: none set. Up to three
+	 * credits, one per line ("\n" between); each at most 200 characters, since credits are never cut (a longer one
+	 * is refused: logged, nothing changes).
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Graphic")
+	void SetCredit(const FString& Credit);
+
+	/** Read-back: the credit set with SetCredit. */
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "Graphic|Data")
+	FString DataCredit;
+
+	/** What the credit strip lists for this graphic: DataCredit, else the credit its own update carried (ShownCredit). */
+	virtual FString GetOnAirCredit() const;
+
+	/** Backdrop and credit strip: never block or take out a graphic, never counted as on air in checks. */
+	static bool IsFurniture(ECCSlot InSlot) { return InSlot == ECCSlot::Backdrop || InSlot == ECCSlot::CreditStrip; }
+
 	/** Read-back: "bar|ink" of the team accent in use, or empty for the palette accent. */
 	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "Graphic|Data")
 	FString ShownTeamAccent;
@@ -129,6 +151,9 @@ public:
 	/** Contrast floors for a team accent against the panel. */
 	static constexpr float MinBarContrast = 3.f;
 	static constexpr float MinInkContrast = 4.5f;
+	/** House style: every on-air letter is at least this tall at 1920x1080 (PlaceText raises smaller sizes; the
+	 *  frame check fails anything under it), and every string is upper case (PlaceText makes it so). */
+	static constexpr float MinTextPx = 24.f;
 
 	/** The slot's name as the docs and logs use it: bug, lower-third, card, ticker. */
 	static const TCHAR* SlotName(ECCSlot InSlot);
@@ -224,6 +249,13 @@ public:
 
 	// ---------- Layout shared by all graphics (px) ----------
 
+	/**
+	 * Moves everything the graphic draws by this much on the canvas (px, + = right / down) without moving the actor,
+	 * so a placed graphic can make room (the lower third and the left slot sit higher to clear the credit strip).
+	 */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Transient, Category = "Graphic|Layout")
+	FVector2D LayoutOffset = FVector2D::ZeroVector;
+
 	/** Vertical nudge for all text (px, + = down), to correct for a font's baseline. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Graphic|Layout")
 	float TextVerticalOffset = 0.f;
@@ -316,6 +348,9 @@ public:
 protected:
 	// ---------- Subclass hooks ----------
 
+	/** Refreshes the CanvasRect / bInTitleSafe / bFacesCamera read-backs (a graphic whose size changes calls it). */
+	void UpdateCanvasRect();
+
 	virtual FVector2D GetGraphicSize() const { return FVector2D(100.f, 100.f); }
 
 	/** The graphic's extent in its own px (origin top-left), for slots and overlap. Default: the box. */
@@ -348,6 +383,8 @@ protected:
 
 	/** Resets the text's horizontal scale, then narrows it to fit Room px if needed. Returns the drawn width. */
 	static float FitTextWidth(UTextRenderComponent* Text, float Room);
+	/** Upper-cases the text if it has any lower-case letter (house style). */
+	static void EnforceCaps(UTextRenderComponent* Text);
 
 	/**
 	 * Per-frame animation besides TakeIn/TakeOut (value highlights, pop-ins, crawls): StartAnimation()
@@ -400,7 +437,6 @@ protected:
 
 private:
 	void ResolveLook();
-	void UpdateCanvasRect();
 	void StartTransition(float Target);
 	bool TickTransition(float DeltaSeconds);
 	void ApplyTransition();

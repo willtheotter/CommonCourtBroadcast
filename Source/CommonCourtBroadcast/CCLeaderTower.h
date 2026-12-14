@@ -144,7 +144,7 @@ public:
 	float TowerWidth = 400.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "LeaderTower|Layout", meta = (ClampMin = "100"))
-	float TowerHeight = 530.f;
+	float TowerHeight = 476.f;
 
 	// ---------- Data ----------
 

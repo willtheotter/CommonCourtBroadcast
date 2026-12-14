@@ -21,14 +21,14 @@ py() { python3 -I "$HERE/$1" "${@:2}"; }
 up() { check_call "$(o "$1")" "$2" "$3"; }
 clear_all() { bash "$HERE/clear_all.sh" leftpanel-clear >/dev/null || bad "CLEAR"; }
 # four <name> <bug> <card>: the four on air, checked; then a lower third as well, checked.
-four() {
-  local name="$1" bug="$2" card="$3"
-  for c in "$bug" "$card" CCTicker CCLeftPanel; do check_call "$(o "$c")" TakeIn '{}'; done
+four() {   # four <name> <bug> <card> [CCTicker]: the ticker only where that date has an ON THIS DAY crawl
+  local name="$1" bug="$2" card="$3" tick=("${@:4}")
+  for c in "$bug" "$card" ${tick[@]+"${tick[@]}"} CCLeftPanel; do check_call "$(o "$c")" TakeIn '{}'; done
   sleep 1.6
-  bash "$HERE/check_frame.sh" "panel-$name" "$bug" "$card" CCTicker CCLeftPanel || bad "$name: four on air"
+  bash "$HERE/check_frame.sh" "panel-$name" "$bug" "$card" ${tick[@]+"${tick[@]}"} CCLeftPanel || bad "$name: on air"
   check_call "$(o CCLowerThird)" TakeIn '{}'
   sleep 1.2
-  bash "$HERE/check_frame.sh" "panel-$name-lt" "$bug" "$card" CCTicker CCLeftPanel CCLowerThird || bad "$name: with a lower third"
+  bash "$HERE/check_frame.sh" "panel-$name-lt" "$bug" "$card" ${tick[@]+"${tick[@]}"} CCLeftPanel CCLowerThird || bad "$name: with a lower third"
   clear_all
 }
 trap clear_all EXIT
@@ -43,16 +43,15 @@ up CCLeftPanel UpdateLeftPanel "$(py left_panel.py g7 --moment final)"
 up CCLowerThird UpdateLowerThird '{"Headline": "THE SHOT", "Subtitle": "KYRIE IRVING THREE OVER STEPHEN CURRY", "Tag": "REPLAY", "AccentColor": ""}'
 four g7 CCScoreBug CCStatCard
 up CCLeftPanel UpdateLeftPanel "$(py left_panel.py g7 --moment "THE BLOCK")"
-expect "$(o CCLeftPanel)" ShownRows "$(python3 -I -c 'import json; print(json.dumps(["THE BLOCK|89-89|1:50 \u00b7 James on Iguodala", "THE SHOT|\u2014|", "THE STOP|\u2014|", "FINAL|\u2014|"]))')"
+expect "$(o CCLeftPanel)" ShownRows "$(python3 -I -c 'import json; print(json.dumps(["THE BLOCK|89-89|1:50 \u00b7 JAMES ON IGUODALA"]))')"
 
-step "2/8 Kobe's 81: points by quarter (81), shot chart, ticker"
+step "2/8 Kobe's 81: points by quarter (81), shot chart (no sports crawl on Jan. 22, 2006)"
 up CCScoreBug UpdateScoreBug "$(py g7.py bug --moment 9)"
 up CCShotChart UpdateShotChart "$(py replay_shotchart.py --payload-period 4)"
-up CCTicker UpdateCrawl "$(py on_this_day.py 01-22)"
 up CCLeftPanel UpdateLeftPanel "$(py left_panel.py kobe --period 4)"
-for c in CCShotChart CCTicker CCLeftPanel; do check_call "$(o "$c")" TakeIn '{}'; done
+for c in CCShotChart CCLeftPanel; do check_call "$(o "$c")" TakeIn '{}'; done
 sleep 1.6
-bash "$HERE/check_frame.sh" panel-kobe CCShotChart CCTicker CCLeftPanel || bad "kobe: panel, chart, ticker"
+bash "$HERE/check_frame.sh" panel-kobe CCShotChart CCLeftPanel || bad "kobe: panel, chart"
 clear_all
 
 step "3/8 Rams-Chiefs: touchdowns, football bug, QB duel, ticker"
@@ -60,26 +59,25 @@ up CCFootballBug UpdateFootballBug "$(py rams_chiefs.py bug --final)"
 up CCQBDuel UpdateQBDuel "$(py rams_chiefs.py duel --final)"
 up CCTicker UpdateCrawl "$(py on_this_day.py 11-19)"
 up CCLeftPanel UpdateLeftPanel "$(py left_panel.py rams)"
-four rams CCFootballBug CCQBDuel
+four rams CCFootballBug CCQBDuel CCTicker
 
 step "4/8 Super Bowl LI: the comeback, football bug, pass chart, ticker"
 up CCFootballBug UpdateFootballBug "$(py sb51.py bug --final)"
 up CCPassChart UpdatePassChart "$(py sb51.py pass --final)"
 up CCTicker UpdateCrawl "$(py on_this_day.py 02-05)"
 up CCLeftPanel UpdateLeftPanel "$(py left_panel.py sb51)"
-four sb51 CCFootballBug CCPassChart
+four sb51 CCFootballBug CCPassChart CCTicker
 
 step "5/8 World Series Game 1: line score, baseball bug, spray chart, ticker"
 up CCBaseballBug UpdateBaseballBug "$(py ws_g1.py bug --final)"
 up CCSprayChart UpdateSprayChart "$(py ws_g1.py spray --team both)"
 up CCTicker UpdateCrawl "$(py on_this_day.py 10-25)"
 up CCLeftPanel UpdateLeftPanel "$(py left_panel.py ws)"
-four ws CCBaseballBug CCSprayChart
+four ws CCBaseballBug CCSprayChart CCTicker
 
-step "6/8 Ohtani: two-way by inning (four-line Retrosheet credit), baseball bug, pitch card, ticker"
+step "6/8 Ohtani: two-way by inning, baseball bug, pitch card (no sports crawl on Oct. 17, 2025)"
 up CCBaseballBug UpdateBaseballBug "$(py nlcs_g4.py bug --final)"
 up CCPitchSequence UpdatePitchSequence "$(py ws_g1.py pitches --at "Freddie Freeman" --inning 10)"
-up CCTicker UpdateCrawl "$(py on_this_day.py 10-17)"
 up CCLeftPanel UpdateLeftPanel "$(py left_panel.py ohtani)"
 four ohtani CCBaseballBug CCPitchSequence
 

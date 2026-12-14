@@ -49,7 +49,7 @@ reset_views
 
 step "1/5 Shot chart, Kobe's 81 (the full game): Shots -> Zones -> Shots"
 up CCShotChart UpdateShotChart "$(py replay_shotchart.py --payload-period 4)"
-up CCTicker UpdateCrawl "$(py on_this_day.py 01-22)"
+up CCTicker UpdateCrawl "$(py on_this_day.py 06-19)"   # any crawl: the ticker under a transforming chart
 check_call "$(o CCShotChart)" TakeIn '{}'
 check_call "$(o CCTicker)" TakeIn '{}'
 sleep 1.6

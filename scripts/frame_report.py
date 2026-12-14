@@ -4,8 +4,9 @@ OK / FAIL / INFO, then END. Exits 1 if anything failed.
 
     rc_call "$CHECK" CheckProgramText '{...}' | sed '$d' | python3 -I scripts/frame_report.py
 
-Strings: every judged string must be drawn as letters (OK), and every string on air at least 18 px (credit and
-source lines 15 px); SMALL ones (below that, or too short to judge) fail; NARROW ones (one thin letter) aren't judged. Whole frame (the "@" lines):
+Strings: every judged string must be drawn as letters (OK), in capitals, and every string on air at least 24 px
+tall (the house minimum at 1920x1080, credits included); SMALL ones (below that, or too short to judge) fail; CASE
+ones (a lower-case letter on air) fail; NARROW ones (one thin letter) aren't judged. Whole frame (the "@" lines):
 an off-air graphic with a visible part, a graphic drawing plates with no text on them, two graphics drawing in the same place, an on-air graphic drawn outside title safe, lit pixels outside every on-air
 graphic, and the on-air set against ExpectOnAir all fail.
 
@@ -47,7 +48,7 @@ def main():
         x, _, w, _ = (int(v) for v in r[2].split(","))
         return x < clip[r[0]][0] or x + w > clip[r[0]][1]
 
-    # Too small to read: below the minimum size (credits 15 px, everything else 18 px) or too short to judge.
+    # Too small to read: below the minimum size (24 px, credits included) or too short to judge.
     # A crawl letter half under the ticker's label block is measured, not judged.
     small = [r for r in rows if r[5] == "SMALL" and not clipped(r)]
     for r in small:
@@ -57,7 +58,9 @@ def main():
     partial = [r for r in rows if r[5] not in ("SMALL", "NARROW") and clipped(r)]
     judged = [r for r in rows if r[5] not in ("SMALL", "NARROW") and not clipped(r)]
     for r in judged:
-        if r[5] != "OK":
+        if r[5] == "CASE":
+            fail(f"{r[0]}.{r[1]} at {r[2]}: lower-case letters on air (house style is all caps)")
+        elif r[5] != "OK":
             fail(f"{r[0]}.{r[1]} at {r[2]}: {r[5]} (ink {r[3]}, switches {r[4]})")
     good = sum(r[5] == "OK" for r in judged)
     if good == len(judged):
@@ -81,12 +84,27 @@ def main():
             fail(f"off air but rendering: {f[1]}.{f[2]} at {f[3]}")
         elif kind == "@overlap":
             fail(f"{f[1]} and {f[2]} overlap at {f[3]}")
+        elif kind == "@strip":
+            print(f"INFO credit strip ({f[1]} line{'s' if f[1] != '1' else ''}): {f[2]}")
+            if len(f) > 3 and f[3]:
+                fail(f"credits don't fit the strip: {f[3]}")
+        elif kind == "@credit":
+            strip = " // ".join(x[2] for x in frame if x[0] == "@strip")
+            if not f[2]:
+                if os.environ.get("CC_REQUIRE_CREDITS") == "1":
+                    fail(f"{f[1]} is on air with no credit for its data (SetCredit, or the credit in its update)")
+            elif strip and any(c.strip().upper() not in strip for c in f[2].split(" ;; ") if c.strip()):
+                fail(f"{f[1]}'s credit isn't in the credit strip: {f[2]}")
+            elif not strip and any(x[0] == "@graphic" for x in frame):
+                fail(f"{f[1]} has a credit but no credit strip is on air: {f[2]}")
         elif kind == "@backdrop":
-            # The photo behind the graphics: darkened so white text and thin lines stay legible over it.
+            # The clip behind the graphics, measured on air: darkened so white text and thin lines stay legible over it.
             mean, top = float(f[2]), float(f[3])
-            print(f"INFO background photo {f[1]}: mean luma {mean:.0f}, brightest {top:.0f}, {f[4]}")
+            print(f"INFO background {f[1]}: mean luma {mean:.0f}, brightest {top:.0f}, credit {f[4]}")
             if mean > 70 or top > 140:
-                fail(f"background photo {f[1]} is too bright behind the graphics (mean {mean:.0f} > 70 or brightest {top:.0f} > 140)")
+                fail(f"background {f[1]} is too bright behind the graphics (mean {mean:.0f} > 70 or brightest {top:.0f} > 140)")
+            if 0 <= mean < 5 and os.environ.get("CC_FADING") != "1":
+                fail(f"background {f[1]} is black on air (mean luma {mean:.0f}): the clip isn't playing")
         elif kind == "@handoff":
             print(f"INFO {f[1]} is handing parts over to {f[2]} (a Transform), overlapping at {f[3]}: allowed")
         elif kind == "@emptyplate":

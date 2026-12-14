@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Check data/on_this_day.json: every ON THIS DAY news item is sourced and fits the ticker's crawl.
+"""Check data/on_this_day.json: every ON THIS DAY item is sports news, sourced, verified and fits the ticker's crawl.
 
     python3 -I scripts/verify_on_this_day.py
 
 For each of the seven Classic dates (2016 Jun 19, 2006 Jan 22, 2018 Nov 19, 2017 Feb 5, 2024 Oct 25,
 2025 Oct 17, 2016 Feb 21): the
-source is that day's "Portal:Current events/YYYY Month D" page at a fixed revision (oldid in the URL); 1-6 items
-(fewer than 4 must say why in "skipped"); each item has its stored source text, its section, and the tag for that
-section; the headline is 1-90 characters with no "|"; every number in the headline is in the source text and every
+source is that day's "Portal:Current events/YYYY Month D" page at a fixed revision (oldid in the URL); 0-6 items,
+all from its Sports (or Sport) section, tagged SPORTS (fewer than 3 must say why in "why_fewer"); each item has its
+stored source text and at least one verification (this project's Classic data, or a Wikipedia article at a fixed
+revision); the headline is 1-90 characters with no "|"; every number in the headline is in the source text and every
 other word is in it or its topic line (a few joining words aside); no opinion words the source doesn't use; nothing from the skipped sections (attacks, disasters) and no words about
 deaths, attacks or crimes in the headline or its source text; the label is "ON THIS DAY · <date>" within 28
 characters; the credit is exact. Prints each check and PASS or FAIL (exit 0 / 1).
@@ -26,7 +27,7 @@ DATES = {"06-19": ("2016 June 19", "JUNE 19, 2016"), "01-22": ("2006 January 22"
          "11-19": ("2018 November 19", "NOV. 19, 2018"), "10-25": ("2024 October 25", "OCT. 25, 2024"),
          "02-05": ("2017 February 5", "FEB. 5, 2017"), "10-17": ("2025 October 17", "OCT. 17, 2025"),
          "02-21": ("2016 February 21", "FEB. 21, 2016")}
-SKIPPED_SECTIONS = {"Armed conflicts and attacks", "Disasters and accidents"}
+SPORTS_SECTIONS = {"Sport", "Sports"}
 TONE = re.compile(r"\b(kill\w*|dead|deaths?|died|dies|attack\w*|shoot\w*|shot|bomb\w*|murder\w*|arrest\w*|sentenc\w*|"
                   r"stab\w*|terror\w*|victim\w*|injur\w*|wound\w*|crash\w*)\b", re.I)
 OPINION = re.compile(r"\b(major|historic|shocking|stunning|controversial|best|worst|great|huge|massive|"
@@ -47,15 +48,19 @@ def checks(d):
         yield f"{mmdd}: label", f"ON THIS DAY · {label_date}", day["label"]
         yield f"{mmdd}: label fits (28)", True, len(day["label"]) <= 28
         items = day["items"]
-        yield f"{mmdd}: 1-6 items", True, 1 <= len(items) <= 6
-        if len(items) < 4:
-            yield f"{mmdd}: fewer than 4, and says why", True, bool(day.get("skipped"))
+        yield f"{mmdd}: 0-6 items", True, 0 <= len(items) <= 6
+        if len(items) < 3:
+            yield f"{mmdd}: fewer than 3, and says why", True, bool(day.get("why_fewer"))
         for n, i in enumerate(items, 1):
             tag = f"{mmdd} #{n}"
             src, text = i["source_text"], i["text"]
             yield f"{tag}: source text stored", True, len(src) > 10
-            yield f"{tag}: tag is the section's", d["tags"].get(i["section"]), i["tag"]
-            yield f"{tag}: not from a skipped section", True, i["section"] not in SKIPPED_SECTIONS
+            yield f"{tag}: from the Sports section", True, i["section"] in SPORTS_SECTIONS
+            yield f"{tag}: tagged SPORTS", "SPORTS", i["tag"]
+            v = i.get("verified") or []
+            yield f"{tag}: verified", True, bool(v) and all(
+                (x.get("data") and os.path.isfile(os.path.join(HERE, "..", x["data"])) and x.get("says"))
+                or (x.get("article") and isinstance(x.get("revid"), int) and x.get("says")) for x in v)
             yield f"{tag}: headline fits (90)", True, 1 <= len(text) <= 90 and "|" not in text
             yield f"{tag}: tone (no deaths, attacks, crimes)", [], TONE.findall(text + " " + src)
             # An opinion word passes only where the source itself uses it (a golf "major").
@@ -66,8 +71,9 @@ def checks(d):
             low = (src + " " + i["topic"]).upper()
             missing = [w for w in words if w.strip(".'").rstrip("'S") not in low and w.strip(".") not in low]
             yield f"{tag}: headline words are in the source", [], missing
-        p = otd.payload(d, mmdd)
-        yield f"{mmdd}: payload", (day["label"], len(items), CREDIT), (p["Label"], len(p["Items"]), p["Credit"])
+        if items:
+            p = otd.payload(d, mmdd)
+            yield f"{mmdd}: payload", (day["label"], len(items), CREDIT), (p["Label"], len(p["Items"]), p["Credit"])
 
 
 def main():

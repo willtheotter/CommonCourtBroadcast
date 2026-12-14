@@ -38,7 +38,8 @@ namespace CCShotChart
 	enum EMid
 	{
 		MidCard, MidTopEdge, MidDivider, MidFloor, MidLines, MidMade, MidMiss, MidMadeRing, MidMissRing, MidPulse,
-		MidLegendDisc, MidLegendMiss, MidLegendRing, MidReplayPlate, MidReplayFrame, MidReplayDot, MidCount
+		MidLegendDisc, MidLegendMiss, MidLegendRing, MidReplayPlate, MidReplayFrame, MidReplayDot,
+		MidMadeB, MidMissB, MidMadeRingB, MidMissRingB, MidSwatch0, MidSwatch1, MidCount
 	};
 
 	static FString FeetToString(float V)
@@ -55,6 +56,8 @@ namespace CCShotChart
 
 ACCShotChart::ACCShotChart()
 {
+	// Placed at canvas y 86 to 890; 30 px up (56 to 860, still in title safe) to clear the credit strip (868 at most).
+	LayoutOffset = FVector2D(0.f, -30.f);
 	Slot = ECCSlot::Card;
 	using namespace CCShotChart;
 
@@ -114,6 +117,17 @@ ACCShotChart::ACCShotChart()
 	ReplayFrame = MakeISM(TEXT("ReplayFrame"), Cube, Content);
 	ReplayDot = MakeMesh(TEXT("ReplayDot"), CylinderMesh, Content);
 	ReplayText = MakeText(TEXT("Replay"));
+
+	MadeDiscsB = MakeISM(TEXT("MadeDiscsB"), CylinderMesh, CourtPivot);
+	MissBarsB = MakeISM(TEXT("MissBarsB"), Cube, CourtPivot);
+	MadeRingsB = MakeISM(TEXT("MadeRingsB"), Cube, CourtPivot);
+	MissRingsB = MakeISM(TEXT("MissRingsB"), Cube, CourtPivot);
+	for (int32 Index = 0; Index < 2; ++Index)
+	{
+		TeamSwatches.Add(MakeMesh(*FString::Printf(TEXT("TeamSwatch%d"), Index), CylinderMesh, Content));
+		TeamNameTexts.Add(MakeText(*FString::Printf(TEXT("TeamName%d"), Index)));
+		TeamStatTexts.Add(MakeText(*FString::Printf(TEXT("TeamStats%d"), Index)));
+	}
 }
 
 UInstancedStaticMeshComponent* ACCShotChart::MakeISM(const TCHAR* Name, UStaticMesh* Mesh, USceneComponent* Parent)
@@ -165,7 +179,7 @@ bool ACCShotChart::ParseMadeAtt(const FString& In, int32& Made, int32& Att)
 	return Made <= Att;
 }
 
-TArray<FCCShot> ACCShotChart::ParseShots(const TArray<FString>& In, bool bLog) const
+TArray<FCCShot> ACCShotChart::ParseShots(const TArray<FString>& In, bool bLog, bool bTeams) const
 {
 	using namespace CCShotChart;
 
@@ -186,9 +200,9 @@ TArray<FCCShot> ACCShotChart::ParseShots(const TArray<FString>& In, bool bLog) c
 		const FString& Item = In[Index];
 		TArray<FString> P;
 		Item.ParseIntoArray(P, TEXT("|"), /*bCullEmpty*/ false);
-		if (P.Num() != 5)
+		if (P.Num() != (bTeams ? 6 : 5))
 		{
-			Drop(Index, Item, TEXT("is not x|y|made|value|seq"));
+			Drop(Index, Item, bTeams ? TEXT("is not x|y|made|value|seq|team") : TEXT("is not x|y|made|value|seq"));
 			continue;
 		}
 		bool bNumeric = true;
@@ -209,6 +223,15 @@ TArray<FCCShot> ACCShotChart::ParseShots(const TArray<FString>& In, bool bLog) c
 		const FString& Made = P[2];
 		Shot.Value = FCString::Atoi(*P[3]);
 		Shot.Seq = FCString::Atoi(*P[4]);
+		if (bTeams)
+		{
+			if (P[5] != TEXT("0") && P[5] != TEXT("1"))
+			{
+				Drop(Index, Item, TEXT("has a team other than 0 or 1"));
+				continue;
+			}
+			Shot.Team = FCString::Atoi(*P[5]);
+		}
 
 		if (Made != TEXT("0") && Made != TEXT("1"))
 		{
@@ -310,6 +333,7 @@ void ACCShotChart::UpdateShotChart(const FString& Player, const TArray<FString>&
 			*CleanPlayer, CleanPlayer.Len(), *Trimmed, FMath::Max(1, MaxPlayerLength));
 	}
 	PlayerValue = Trimmed;
+	TeamsValue.Reset();
 
 	ShotsValue.Reset();
 	for (const FCCShot& Shot : Parsed)
@@ -333,14 +357,116 @@ void ACCShotChart::UpdateShotChart(const FString& Player, const TArray<FString>&
 	RefreshContent();
 }
 
+void ACCShotChart::UpdateTeamShotChart(const FString& Title, const TArray<FString>& Teams, const TArray<FString>& Shots, int32 Latest)
+{
+	const FString CleanTitle = Title.TrimStartAndEnd();
+	if (CleanTitle.IsEmpty())
+	{
+		UE_LOG(LogCCShotChart, Warning, TEXT("UpdateTeamShotChart refused: Title is empty; keeping the current values."));
+		return;
+	}
+	if (Teams.Num() != 2)
+	{
+		UE_LOG(LogCCShotChart, Warning, TEXT("UpdateTeamShotChart refused: %d team(s) sent; exactly two \"NAME|#RRGGBB|FG|3PT|FT\". Keeping the current values."), Teams.Num());
+		return;
+	}
+
+	const TArray<FCCShot> Parsed = ParseShots(Shots, /*bLog*/ true, /*bTeams*/ true);
+	TArray<FString> CleanTeams;
+	int32 Total[6] = { 0, 0, 0, 0, 0, 0 };   // FG made/att, 3PT made/att, FT made/att
+	for (int32 T = 0; T < 2; ++T)
+	{
+		TArray<FString> P;
+		Teams[T].ParseIntoArray(P, TEXT("|"), /*bCullEmpty*/ false);
+		for (FString& Part : P)
+		{
+			Part.TrimStartAndEndInline();
+		}
+		FColor Color;
+		int32 C[6];
+		if (P.Num() != 5 || P[0].IsEmpty() || P[0].Len() > 16 || !CCColor::ParseHex(P[1], Color)
+			|| !ParseMadeAtt(P[2], C[0], C[1]) || !ParseMadeAtt(P[3], C[2], C[3]) || !ParseMadeAtt(P[4], C[4], C[5]))
+		{
+			UE_LOG(LogCCShotChart, Warning, TEXT("UpdateTeamShotChart refused: team %d \"%s\" is not NAME (16 characters at most)|#RRGGBB|FG|3PT|FT (made-attempted). Keeping the current values."), T + 1, *Teams[T].Left(80));
+			return;
+		}
+		const float Contrast = CCColor::ContrastRatio(Color, Palette().Panel);
+		if (Contrast < MinBarContrast)
+		{
+			UE_LOG(LogCCShotChart, Warning, TEXT("UpdateTeamShotChart refused: %s's colour %s is %.2f:1 against the panel, under %.1f:1. Keeping the current values."), *P[0], *CCColor::ToHex(Color), Contrast, MinBarContrast);
+			return;
+		}
+		int32 Made = 0, Att = 0, ThreeMade = 0, ThreeAtt = 0;
+		for (const FCCShot& Shot : Parsed)
+		{
+			if (Shot.Team == T)
+			{
+				Made += Shot.bMade ? 1 : 0;
+				Att += 1;
+				ThreeMade += (Shot.bMade && Shot.Value == 3) ? 1 : 0;
+				ThreeAtt += Shot.Value == 3 ? 1 : 0;
+			}
+		}
+		if (C[0] != Made || C[1] != Att || C[2] != ThreeMade || C[3] != ThreeAtt)
+		{
+			UE_LOG(LogCCShotChart, Warning, TEXT("UpdateTeamShotChart refused: %s's FG %d-%d / 3PT %d-%d don't match its plotted shots (FG %d-%d, 3PT %d-%d). Keeping the current values."),
+				*P[0], C[0], C[1], C[2], C[3], Made, Att, ThreeMade, ThreeAtt);
+			return;
+		}
+		for (int32 i = 0; i < 6; ++i)
+		{
+			Total[i] += C[i];
+		}
+		CleanTeams.Add(FString::Printf(TEXT("%s|%s|%d-%d|%d-%d|%d-%d"), *P[0].ToUpper(), *CCColor::ToHex(Color), C[0], C[1], C[2], C[3], C[4], C[5]));
+	}
+	if (Total[1] != Parsed.Num())
+	{
+		UE_LOG(LogCCShotChart, Warning, TEXT("UpdateTeamShotChart refused: the teams' FG attempts (%d) don't add up to the %d shot(s) plotted. Keeping the current values."), Total[1], Parsed.Num());
+		return;
+	}
+	if (Latest > 0 && !Parsed.ContainsByPredicate([Latest](const FCCShot& S) { return S.Seq == Latest; }))
+	{
+		UE_LOG(LogCCShotChart, Warning, TEXT("Latest %d is not one of the shots sent; nothing pops in."), Latest);
+	}
+
+	PlayerValue = CleanTitle.Left(FMath::Max(1, MaxPlayerLength));
+	TeamsValue = CleanTeams;
+	ShotsValue.Reset();
+	for (const FCCShot& Shot : Parsed)
+	{
+		ShotsValue.Add(FString::Printf(TEXT("%s|%s|%d|%d|%d|%d"), *CCShotChart::FeetToString(Shot.X), *CCShotChart::FeetToString(Shot.Y), Shot.bMade ? 1 : 0, Shot.Value, Shot.Seq, Shot.Team));
+	}
+	LatestValue = Latest;
+	FGValue = FString::Printf(TEXT("%d-%d"), Total[0], Total[1]);
+	ThreePTValue = FString::Printf(TEXT("%d-%d"), Total[2], Total[3]);
+	FTValue = FString::Printf(TEXT("%d-%d"), Total[4], Total[5]);
+	UE_LOG(LogCCShotChart, Log, TEXT("%s: UpdateTeamShotChart(%s; %s; %s; %d shots)"), *GetName(), *PlayerValue, *CleanTeams[0], *CleanTeams[1], Parsed.Num());
+
+	if (bDataDelayed)
+	{
+		UE_LOG(LogCCShotChart, Log, TEXT("UpdateTeamShotChart received while data is delayed: holding the shown values until SetDataDelayed(false)."));
+	}
+	else
+	{
+		CommitLatestToShown();
+	}
+	RefreshContent();
+}
+
 void ACCShotChart::ApplyDataFromDetails()
 {
+	if (TeamsValue.Num() == 2)
+	{
+		UpdateTeamShotChart(PlayerValue, TeamsValue, ShotsValue, LatestValue);
+		return;
+	}
 	UpdateShotChart(PlayerValue, ShotsValue, LatestValue, FGValue, ThreePTValue, FTValue);
 }
 
 void ACCShotChart::CommitLatestToShown()
 {
-	const TArray<FCCShot> NewShots = ParseShots(ShotsValue, /*bLog*/ false);
+	const bool bTeams = TeamsValue.Num() == 2;
+	const TArray<FCCShot> NewShots = ParseShots(ShotsValue, /*bLog*/ false, bTeams);
 	const bool bLatestFound = LatestValue > 0 && NewShots.ContainsByPredicate([this](const FCCShot& S) { return S.Seq == LatestValue; });
 
 	// A new newest shot pops in (taking the chart to air doesn't: that's not a new shot).
@@ -361,6 +487,19 @@ void ACCShotChart::CommitLatestToShown()
 	ShownFG = FGValue;
 	ShownThreePT = ThreePTValue;
 	ShownFT = FTValue;
+	ShownTeams = bTeams ? TeamsValue : TArray<FString>();
+	for (int32 T = 0; T < ShownTeams.Num(); ++T)
+	{
+		TArray<FString> P;
+		ShownTeams[T].ParseIntoArray(P, TEXT("|"), false);
+		CCColor::ParseHex(P[1], ShownTeamColors[T]);
+	}
+	if (bTeams && (ViewTarget != 0.f || ViewAmount != 0.f))
+	{
+		// The areas are one player's view; two teams' shots are always shown where they were taken.
+		ViewTarget = ViewAmount = 0.f;
+		CurrentView = TEXT("Shots");
+	}
 
 	// Several attempts on one spot (the source puts every layup and dunk on the rim): made/attempted beside it.
 	TArray<FVector2D> Order;
@@ -381,7 +520,7 @@ void ACCShotChart::CommitLatestToShown()
 	for (const FVector2D& Spot : Order)
 	{
 		const FIntPoint G = Groups[Spot];
-		if (G.Y > 1)
+		if (G.Y > 1 && !bTeams)   // two teams: a stacked spot could mix them, so no counts beside spots
 		{
 			const FString Label = FString::Printf(TEXT("%d/%d"), G.X, G.Y);
 			StackSpots.Add({ Spot, Label });
@@ -444,6 +583,11 @@ void ACCShotChart::Transform(const FString& View)
 		Target = 0.f;
 		CurrentView = TEXT("Shots");
 	}
+	else if (V.Equals(TEXT("Zones"), ESearchCase::IgnoreCase) && IsTeamMode())
+	{
+		UE_LOG(LogCCShotChart, Warning, TEXT("Transform refused: the Zones view is for one player's chart, not two teams'; keeping Shots."));
+		return;
+	}
 	else if (V.Equals(TEXT("Zones"), ESearchCase::IgnoreCase))
 	{
 		Target = 1.f;
@@ -476,6 +620,18 @@ void ACCShotChart::RefreshContent()
 	if (MIDs.Num() == CCShotChart::MidCount)
 	{
 		ApplyShapeColor(TopEdge, MIDs[CCShotChart::MidTopEdge], bDataDelayed ? P.Delayed : P.Accent);
+	}
+
+	ApplyMarkerColors();
+	for (int32 T = 0; T < 2; ++T)
+	{
+		TArray<FString> P;
+		if (ShownTeams.IsValidIndex(T))
+		{
+			ShownTeams[T].ParseIntoArray(P, TEXT("|"), false);
+		}
+		TeamNameTexts[T]->SetText(FText::FromString(P.Num() == 5 ? P[0] : FString()));
+		TeamStatTexts[T]->SetText(FText::FromString(P.Num() == 5 ? FString::Printf(TEXT("FG %s   3PT %s   FT %s"), *P[2], *P[3], *P[4]) : FString()));
 	}
 
 	FGText->SetText(FText::FromString(ShownFG));
@@ -520,14 +676,7 @@ void ACCShotChart::ApplyLook()
 	ApplyShapeColor(StatDivider, MIDs[MidDivider], P.Edge);
 	ApplyShapeColor(CourtFloor, MIDs[MidFloor], P.PanelDeep);
 	ApplyShapeColor(CourtLines, MIDs[MidLines], P.CourtLine);
-	ApplyShapeColor(MadeDiscs, MIDs[MidMade], P.Accent);
-	ApplyShapeColor(MissBars, MIDs[MidMiss], P.Miss);
-	ApplyShapeColor(MadeRings, MIDs[MidMadeRing], P.Accent);
-	ApplyShapeColor(MissRings, MIDs[MidMissRing], P.Miss);
-	ApplyShapeColor(PulseRing, MIDs[MidPulse], P.Accent);
-	ApplyShapeColor(LegendDisc, MIDs[MidLegendDisc], P.Accent);
-	ApplyShapeColor(LegendMiss, MIDs[MidLegendMiss], P.Miss);
-	ApplyShapeColor(LegendRing, MIDs[MidLegendRing], P.TextDim);
+	ApplyMarkerColors();
 	ApplyShapeColor(ReplayPlate, MIDs[MidReplayPlate], P.Panel);
 	ApplyShapeColor(ReplayFrame, MIDs[MidReplayFrame], P.Accent);
 	ApplyShapeColor(ReplayDot, MIDs[MidReplayDot], P.Accent);
@@ -545,6 +694,11 @@ void ACCShotChart::ApplyLook()
 	for (UTextRenderComponent* Label : StackLabels)
 	{
 		ApplyTextStyle(Label, P.Text);
+	}
+	for (int32 T = 0; T < 2; ++T)
+	{
+		ApplyTextStyle(TeamNameTexts[T], P.Text);
+		ApplyTextStyle(TeamStatTexts[T], P.Text);
 	}
 	for (UTextRenderComponent* Label : ZoneLabels)
 	{
@@ -569,6 +723,37 @@ void ACCShotChart::ApplyLook()
 	ReplayText->SetText(FText::FromString(ReplayTagText));
 
 	RebuildCourtLines();
+}
+
+void ACCShotChart::ApplyMarkerColors()
+{
+	using namespace CCShotChart;
+	if (MIDs.Num() != MidCount)
+	{
+		return;
+	}
+	const FCCPalette& P = Palette();
+	const bool bTeams = IsTeamMode();
+	// One player: made in the accent, missed in the miss colour. Two teams: each team's markers in its colour
+	// (made = disc, missed = X either way), and the shape key in plain text colour.
+	const FColor A = bTeams ? ShownTeamColors[0] : P.Accent;
+	const FColor AMiss = bTeams ? ShownTeamColors[0] : P.Miss;
+	const FColor B = bTeams ? ShownTeamColors[1] : P.Accent;
+	const FColor BMiss = bTeams ? ShownTeamColors[1] : P.Miss;
+	ApplyShapeColor(MadeDiscs, MIDs[MidMade], A);
+	ApplyShapeColor(MissBars, MIDs[MidMiss], AMiss);
+	ApplyShapeColor(MadeRings, MIDs[MidMadeRing], A);
+	ApplyShapeColor(MissRings, MIDs[MidMissRing], AMiss);
+	ApplyShapeColor(MadeDiscsB, MIDs[MidMadeB], B);
+	ApplyShapeColor(MissBarsB, MIDs[MidMissB], BMiss);
+	ApplyShapeColor(MadeRingsB, MIDs[MidMadeRingB], B);
+	ApplyShapeColor(MissRingsB, MIDs[MidMissRingB], BMiss);
+	ApplyShapeColor(PulseRing, MIDs[MidPulse], bTeams ? P.Text : P.Accent);
+	ApplyShapeColor(LegendDisc, MIDs[MidLegendDisc], bTeams ? P.Text : P.Accent);
+	ApplyShapeColor(LegendMiss, MIDs[MidLegendMiss], bTeams ? P.Text : P.Miss);
+	ApplyShapeColor(LegendRing, MIDs[MidLegendRing], P.TextDim);
+	ApplyShapeColor(TeamSwatches[0], MIDs[MidSwatch0], ShownTeamColors[0]);
+	ApplyShapeColor(TeamSwatches[1], MIDs[MidSwatch1], ShownTeamColors[1]);
 }
 
 // ---------------------------------------------------------------------------
@@ -677,6 +862,10 @@ void ACCShotChart::RebuildMarkers(float MarkerAmount)
 	MadeRings->ClearInstances();
 	MissRings->ClearInstances();
 	PulseRing->ClearInstances();
+	MadeDiscsB->ClearInstances();
+	MissBarsB->ClearInstances();
+	MadeRingsB->ClearInstances();
+	MissRingsB->ClearInstances();
 
 	const float R = MarkerRadius;
 	const float Floor = 0.5f;
@@ -704,20 +893,21 @@ void ACCShotChart::RebuildMarkers(float MarkerAmount)
 			const FVector2D To = Zones.IsValidIndex(ZoneOf(Shot)) ? Zones[ZoneOf(Shot)].Spot : FVector2D(Shot.X, Shot.Y);
 			const FVector2D At = FMath::Lerp(FVector2D(Shot.X, Shot.Y), To, V);
 
+			const bool bB = Shot.Team == 1;
 			if (Shot.bMade)
 			{
 				const FVector Centre = CourtToPivot(At.X, At.Y, Floor + MarkerHeight * 0.5f);
 				const FVector DiscScale(2.f * R * Scale / CCShotChart::CubeSize, 2.f * R * Scale / CCShotChart::CubeSize, FMath::Max(MarkerHeight, 0.1f) / CCShotChart::CubeSize);
-				MadeDiscs->AddInstance(FTransform(CCShotChart::CylinderFacingViewer(), Centre, DiscScale));
+				(bB ? MadeDiscsB : MadeDiscs)->AddInstance(FTransform(CCShotChart::CylinderFacingViewer(), Centre, DiscScale));
 			}
 			else
 			{
-				AddCross(MissBars, CourtToPivot(At.X, At.Y, Floor + MarkerHeight * 0.5f), R * Scale, MissStroke, FMath::Max(MarkerHeight, 0.1f));
+				AddCross(bB ? MissBarsB : MissBars, CourtToPivot(At.X, At.Y, Floor + MarkerHeight * 0.5f), R * Scale, MissStroke, FMath::Max(MarkerHeight, 0.1f));
 			}
 
 			if (Shot.Value == 3)
 			{
-				AddRing(Shot.bMade ? MadeRings : MissRings, CourtToPivot(At.X, At.Y, Floor + 0.5f), (R + RingGap) * Scale, RingStroke, 1.f);
+				AddRing(Shot.bMade ? (bB ? MadeRingsB : MadeRings) : (bB ? MissRingsB : MissRings), CourtToPivot(At.X, At.Y, Floor + 0.5f), (R + RingGap) * Scale, RingStroke, 1.f);
 			}
 		}
 		// The areas: a ring sized by attempts grows at each area's spot.
@@ -755,7 +945,7 @@ void ACCShotChart::RebuildMarkers(float MarkerAmount)
 			Label->SetRelativeLocation(CourtToPivot(Spot.X, Spot.Y, Floor + MarkerHeight + 1.f) + FVector(0.f, -(R + RingGap + 10.f), 0.f));
 		}
 		Label->SetRelativeRotation(FRotator::ZeroRotator);
-		Label->SetWorldSize(StackTextSize);
+		Label->SetWorldSize(FMath::Max(StackTextSize, MinTextPx));
 		Label->SetHorizontalAlignment(EHTA_Left);
 		Label->SetVerticalAlignment(EVRTA_TextCenter);
 		Label->SetRelativeScale3D(FVector(1.f, 1.f, FMath::Max(MarkerAmount, CCShotChart::MinScale)));
@@ -774,14 +964,25 @@ void ACCShotChart::RebuildMarkers(float MarkerAmount)
 			const int32 M = FMath::RoundToInt(Z.Made * V), A = FMath::RoundToInt(Z.Att * V);
 			Label->SetText(FText::FromString(FString::Printf(TEXT("%s %d/%d"), *Z.Name, M, A)));
 			const float RZ = R + 6.f * FMath::Sqrt(float(Z.Att));
-			// Under its ring (further from the baseline); a corner's starts at its sideline.
-			const float Below = (RZ + 16.f) / (CourtWidthPx / CCShotChart::CourtWidthFt);
-			const float LX = Index == 3 ? 1.5f : Index == 4 ? 48.5f : Z.Spot.X;
-			Label->SetRelativeLocation(CourtToPivot(LX, Z.Spot.Y + Below, Floor + MarkerHeight + 1.f));
+			const float PxPerFt = CourtWidthPx / CCShotChart::CourtWidthFt;
+			Label->SetWorldSize(FMath::Max(ZoneTextSize, MinTextPx));
+			if (Index == 3 || Index == 4)
+			{
+				// A corner's: under its ring, starting at its sideline (nothing else is near the corners).
+				const float Below = (RZ + 16.f) / PxPerFt;
+				Label->SetRelativeLocation(CourtToPivot(Index == 3 ? 1.5f : 48.5f, Z.Spot.Y + Below, Floor + MarkerHeight + 1.f));
+			}
+			else
+			{
+				// The areas down the middle are stacked about 9 ft apart: a label under its ring ran into the next ring,
+				// so it sits beside its own ring, on the ring's centre line, clear of the ring by 12 px.
+				const float Gap = RZ + RingStroke + 12.f;
+				Label->SetRelativeLocation(CourtToPivot(Z.Spot.X + Gap / PxPerFt, Z.Spot.Y, Floor + MarkerHeight + 1.f));
+				FitTextWidth(Label, CardWidth * 0.5f - 16.f - Gap);
+			}
 		}
 		Label->SetRelativeRotation(FRotator::ZeroRotator);
-		Label->SetWorldSize(ZoneTextSize);
-		Label->SetHorizontalAlignment(Index == 3 ? EHTA_Left : Index == 4 ? EHTA_Right : EHTA_Center);
+		Label->SetHorizontalAlignment(Index == 4 ? EHTA_Right : EHTA_Left);
 		Label->SetVerticalAlignment(EVRTA_TextCenter);
 		Label->SetRelativeScale3D(FVector::OneVector);
 		Label->SetVisibility(bUsed && V > 0.f && MarkerAmount > 0.f && IsShowing());
@@ -893,6 +1094,39 @@ void ACCShotChart::ApplyLayout()
 		PlaceTextStaged(LegendThreeText, Pad + 32.f, LegendY, LegendTextSize, TextAmt, true, EHTA_Left);
 	}
 
+	// Two teams: the shape key reads MADE / MISSED / 3-PT ATTEMPT in plain colour, then one row per team:
+	// a swatch in its colour, its name, and its FG / 3PT / FT. The one-player stats block is hidden.
+	const bool bTeams = IsTeamMode();
+	if (bTeams && !bZoneKey)
+	{
+		LegendMadeText->SetText(FText::FromString(TEXT("MADE")));
+		LegendMissText->SetText(FText::FromString(TEXT("MISSED")));
+		LegendThreeText->SetText(FText::FromString(TEXT("3-PT ATTEMPT")));
+	}
+	for (int32 T = 0; T < 2; ++T)
+	{
+		const float RowY = LegendY + 42.f + 38.f * T;
+		const bool bRow = bTeams && TextAmt > 0.f && IsShowing();
+		TeamSwatches[T]->SetRelativeLocation(ToLocal(Pad + 10.f, RowY, LayerText));
+		TeamSwatches[T]->SetRelativeRotation(CylinderFacingViewer());
+		TeamSwatches[T]->SetRelativeScale3D(FVector(20.f * TextAmt, 20.f * TextAmt, 2.f) / CubeSize);
+		TeamSwatches[T]->SetVisibility(bRow);
+		TeamNameTexts[T]->SetWorldSize(TeamRowTextSize);
+		TeamStatTexts[T]->SetWorldSize(TeamRowTextSize);
+		TeamNameTexts[T]->SetHorizSpacingAdjust(1.5f);
+		TeamStatTexts[T]->SetHorizSpacingAdjust(1.5f);
+		PlaceTextStaged(TeamNameTexts[T], Pad + 30.f, RowY, TeamRowTextSize, TextAmt, bTeams, EHTA_Left);
+		PlaceTextStaged(TeamStatTexts[T], W - Pad, RowY, TeamRowTextSize, TextAmt, bTeams, EHTA_Right);
+		TeamNameTexts[T]->SetVisibility(bRow);
+		TeamStatTexts[T]->SetVisibility(bRow);
+	}
+	for (UTextRenderComponent* Text : { FGLabel.Get(), FGText.Get(), ThreeLabel.Get(), ThreeText.Get(), FTLabel.Get(), FTText.Get(), FTNote.Get() })
+	{
+		Text->SetVisibility(!bTeams && TextAmt > 0.f && IsShowing());
+	}
+	StatDivider->SetVisibility(!bTeams && IsShowing());
+	if (!bTeams)
+	{
 	// Stats: FG and 3PT, a divider, then FT with its note.
 	const float LabelY = LegendY + 32.f;
 	const float ValueY = LabelY + 40.f;
@@ -911,6 +1145,7 @@ void ACCShotChart::ApplyLayout()
 	PlaceTextStaged(FTLabel, DividerX + 18.f, LabelY, StatLabelTextSize, TextAmt, true, EHTA_Left);
 	PlaceTextStaged(FTText, DividerX + 18.f, ValueY, StatValueTextSize, TextAmt, true, EHTA_Left);
 	PlaceTextStaged(FTNote, DividerX + 18.f, NoteY, NoteTextSize, TextAmt, true, EHTA_Left);
+	}
 
 	// REPLAY tag above the card's top-right corner: always drawn with the card.
 	const float TagW = 180.f;

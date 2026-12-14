@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""The background photo behind each Classic (data/backgrounds.json: Wikimedia Commons, venue or city only) and its
-on-air credit, "Photo: <author>, Wikimedia Commons, <licence>".
+"""The background clip behind each Classic (data/backgrounds.json: Wikimedia Commons, venue or city only; aerial
+video, or a push across an aerial photo where no usable video exists) and its on-air credit, "Video: <author>,
+Wikimedia Commons, <licence>" ("Photo: ..." for a clip made from a photo). scripts/build_backgrounds.py builds the
+clips.
 
     scripts/backgrounds.py args g7|kobe|rams|sb51|ws|nlcs|daytona   # CCCameraRig SetBackground parameters (JSON)
     scripts/backgrounds.py credit <classic>                          # the on-air credit line alone
-    scripts/backgrounds.py credits                                   # two lines for the end slate: every photo credited
-    scripts/backgrounds.py check                                     # licence, file, checksum, size; exits 1 on a problem
+    scripts/backgrounds.py credits                                   # two lines for the end slate: every clip credited
+    scripts/backgrounds.py check                                     # licence, files, checksums, brightness; exits 1 on a problem
 
 Only public domain, CC0, CC BY and CC BY-SA files are allowed (never NC or ND); a file whose licence isn't one of
 those, whose checksum doesn't match, or that is missing fails the check and is never used.
@@ -20,8 +22,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
 JSON = os.path.join(ROOT, "data", "backgrounds.json")
 
-# Each Classic's photo: its venue, or its city where the venue's free photos show league branding.
-CLASSIC = {"g7": "oracle", "kobe": "staples", "rams": "coliseum", "sb51": "houston", "ws": "dodger",
+# Each Classic's clip: video of its venue or city where Commons has a usable one, else its aerial photo, pushed.
+CLASSIC = {"g7": "oracle", "kobe": "la_b", "rams": "la_a", "sb51": "houston", "ws": "dodger",
            "nlcs": "dodger", "daytona": "daytona"}
 LICENCE = re.compile(r"^(Public domain|CC0 1\.0|CC BY(-SA)? [1-4]\.0)$")
 MAX_CREDIT = 72   # CC Backdrop refuses longer credits (they are never cut)
@@ -35,7 +37,8 @@ def load():
 def credit(entry):
     licence = entry["licence"]
     shown = "public domain" if licence == "Public domain" else licence
-    return f"Photo: {entry['author']}, Wikimedia Commons, {shown}"
+    kind = "Video" if entry.get("kind") == "video" else "Photo"
+    return f"{kind}: {entry['author']}, Wikimedia Commons, {shown}"
 
 
 def entry_for(classic):
@@ -45,16 +48,17 @@ def entry_for(classic):
 
 
 def credit_lines():
-    """The end slate's photo credits, two lines: each author once, with their licence and how many photos."""
+    """The end slate's background credits, two lines: each author once, with their licence and how many clips."""
     data = load()
     by = {}
     for key in dict.fromkeys(CLASSIC.values()):
         e = data[key]
         lic = "public domain" if e["licence"] == "Public domain" else e["licence"]
-        by.setdefault((e["author"], lic), []).append(key)
-    parts = [f"{author}, {lic}" + (f" ({len(keys)} photos)" if len(keys) > 1 else "") for (author, lic), keys in by.items()]
-    half = len(parts) // 2
-    return ["Background photos, Wikimedia Commons — " + "; ".join(parts[:half]) + ";", "; ".join(parts[half:])]
+        by.setdefault((e["author"], lic, e.get("kind", "photo")), []).append(key)
+    parts = [f"{author} ({'video' if kind == 'video' else 'photo'}{', ' + str(len(keys)) + ' clips' if len(keys) > 1 else ''}), {lic}"
+             for (author, lic, kind), keys in by.items()]
+    half = (len(parts) + 1) // 2
+    return ["Backgrounds, Wikimedia Commons — " + "; ".join(parts[:half]) + ";", "; ".join(parts[half:])]
 
 
 def problems(key, e):
@@ -70,15 +74,24 @@ def problems(key, e):
             out.append(f"no {field}")
     if not str(e.get("commons_page", "")).startswith("https://commons.wikimedia.org/wiki/File:"):
         out.append("not a Wikimedia Commons file page")
-    path = os.path.join(ROOT, e["file"])
-    if not os.path.isfile(path):
-        out.append(f"{e['file']} is missing")
-    else:
-        digest = hashlib.sha256(open(path, "rb").read()).hexdigest()
-        if digest != e.get("sha256"):
-            out.append(f"{e['file']} checksum {digest[:12]} != {str(e.get('sha256'))[:12]} in the JSON")
-    if not re.fullmatch(r"[A-Za-z0-9_.-]+\.(jpg|png)", os.path.basename(e["file"])):
-        out.append("file name isn't plain")
+    files = [(e["file"], e.get("sha256"))] + ([(e["source_file"], e.get("source_sha256"))] if e.get("kind") == "photo" else [])
+    for f, want in files:
+        path = os.path.join(ROOT, f)
+        if not os.path.isfile(path):
+            out.append(f"{f} is missing")
+        else:
+            digest = hashlib.sha256(open(path, "rb").read()).hexdigest()
+            if digest != want:
+                out.append(f"{f} checksum {digest[:12]} != {str(want)[:12]} in the JSON")
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+\.mp4", os.path.basename(e["file"])):
+        out.append("clip file name isn't a plain .mp4 name")
+    if e.get("kind") not in ("video", "photo"):
+        out.append("kind is neither video nor photo")
+    if e.get("kind") == "video" and not (isinstance(e.get("seconds"), list) and len(e["seconds"]) == 2 and e["seconds"][0] < e["seconds"][1]):
+        out.append("no seconds [from, to] for the video")
+    luma = e.get("luma") or {}
+    if not luma or luma.get("mean_max", 999) > 70 or luma.get("max", 999) > 140 or luma.get("mean_min", 0) < 5:
+        out.append(f"brightness {luma} outside mean 5-70 / brightest 140 (scripts/build_backgrounds.py measures it)")
     if len(credit(e)) > MAX_CREDIT:
         out.append(f"credit is {len(credit(e))} characters (max {MAX_CREDIT})")
     return out

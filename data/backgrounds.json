@@ -1,143 +1,219 @@
 {
-  "about": "Full-frame photos behind the graphics: the venue or its city, from Wikimedia Commons only, licences public domain, CC0, CC BY or CC BY-SA. Each file here is the Commons file scaled to 2560 px wide and saved as JPEG (quality 85); Unreal blurs and darkens it when it loads. scripts/backgrounds.py check verifies each entry.",
-  "backgrounds": {
-    "oracle": {
-      "file": "data/backgrounds/oracle.jpg",
-      "shows": "Oracle Arena (renamed Oakland Arena in 2019), Oakland: Game 7, 2016 NBA Finals",
-      "commons_page": "https://commons.wikimedia.org/wiki/File:Oakland_Arena.jpg",
-      "commons_title": "File:Oakland Arena.jpg",
-      "revision": 1306945895,
-      "revision_time": "2026-11-26T14:51:51Z",
-      "original_sha1": "0c21b4e71cf9118d96b83ebc8d3852db3c05b02b",
-      "original_size": [
-        7183,
-        5130
-      ],
-      "author": "Quintin Soloviev",
-      "licence": "CC BY 4.0",
-      "licence_url": "https://creativecommons.org/licenses/by/4.0",
-      "credit_line": "Own work",
-      "changes": "scaled to 2560 px wide, saved as JPEG; blurred and darkened on air",
-      "size": [
-        2560,
-        1828
-      ],
-      "sha256": "4d6719bd83a2060be69d16036c881022ef8dd8edf2fe8ebc3b02c55b24829fc4"
-    },
-    "staples": {
-      "file": "data/backgrounds/staples.jpg",
-      "shows": "Staples Center, Los Angeles: Kobe Bryant's 81",
-      "commons_page": "https://commons.wikimedia.org/wiki/File:The_Staples_Center_sports_arena_2013.jpg",
-      "commons_title": "File:The Staples Center sports arena 2013.jpg",
-      "revision": 1292228354,
-      "revision_time": "2026-10-27T02:08:18Z",
-      "original_sha1": "e209db5cbae81e7c9fd5d356d4791d399b6156ee",
-      "original_size": [
-        7360,
-        3352
-      ],
-      "author": "Carol M. Highsmith",
-      "licence": "Public domain",
-      "licence_url": "",
-      "credit_line": "https://www.loc.gov/pictures/item/2013631519/",
-      "changes": "scaled to 2560 px wide; the left 150 px and the bottom 281 px (street level: a parking attendant and a passer-by at the entrance) cropped off; saved as JPEG; blurred and darkened on air",
-      "size": [
-        2410,
-        885
-      ],
-      "sha256": "4e8b64b6aff2117295fa4e866424eb430b455fda78bcec6863d62c9b205b84e9"
-    },
-    "coliseum": {
-      "file": "data/backgrounds/coliseum.jpg",
-      "shows": "Los Angeles Memorial Coliseum: Rams 54, Chiefs 51",
-      "commons_page": "https://commons.wikimedia.org/wiki/File:Los_Angeles_Memorial_Coliseum.png",
-      "commons_title": "File:Los Angeles Memorial Coliseum.png",
-      "revision": 1173422166,
-      "revision_time": "2026-02-28T11:09:17Z",
-      "original_sha1": "874c8d1029f01229e1ff390460e93c9ca8e34138",
-      "original_size": [
-        8064,
-        5644
-      ],
-      "author": "Quintin Soloviev",
-      "licence": "CC BY 4.0",
-      "licence_url": "https://creativecommons.org/licenses/by/4.0",
-      "credit_line": "Own work",
-      "changes": "scaled to 2560 px wide, saved as JPEG; blurred and darkened on air",
-      "size": [
-        2560,
-        1792
-      ],
-      "sha256": "8bb98c07c514a03a02d6be009586e5e7ada3da6168019263ecf2336886b78179"
-    },
-    "houston": {
-      "file": "data/backgrounds/houston.jpg",
-      "shows": "Houston skyline (Super Bowl LI was at NRG Stadium; its Commons photos show league branding)",
-      "commons_page": "https://commons.wikimedia.org/wiki/File:Downtown_Houston,_TX_Skyline_-_2018.jpg",
-      "commons_title": "File:Downtown Houston, TX Skyline - 2018.jpg",
-      "revision": 1187991825,
-      "revision_time": "2026-03-28T06:39:23Z",
-      "original_sha1": "ecc3f5decb0529b3b13bd0fd4eabdcbabd745501",
-      "original_size": [
-        4320,
-        2160
-      ],
-      "author": "David Daniel Turner",
-      "licence": "CC BY 4.0",
-      "licence_url": "https://creativecommons.org/licenses/by/4.0",
-      "credit_line": "Own work",
-      "changes": "scaled to 2560 px wide, saved as JPEG; blurred and darkened on air",
-      "size": [
-        2560,
-        1280
-      ],
-      "sha256": "3833a52bd3dc63eb04e7e0160e55d52574ab598937e372c9e3c2ce8972d1e7df"
-    },
-    "dodger": {
-      "file": "data/backgrounds/dodger.jpg",
-      "shows": "Dodger Stadium, Los Angeles: 2024 World Series Game 1 and 2025 NLCS Game 4",
-      "commons_page": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Dodger_Stadium,_April_2024.JPG",
-      "commons_title": "File:Aerial view of Dodger Stadium, April 2024.JPG",
-      "revision": 1234275674,
-      "revision_time": "2026-06-19T21:28:47Z",
-      "original_sha1": "7f0ded728b4afb417f790261264e63070d577d93",
-      "original_size": [
-        4413,
-        2943
-      ],
-      "author": "Pi.1415926535",
-      "licence": "CC BY-SA 4.0",
-      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "credit_line": "Own work",
-      "changes": "scaled to 2560 px wide, saved as JPEG; blurred and darkened on air",
-      "size": [
-        2560,
-        1707
-      ],
-      "sha256": "d18d5ae0b2b0a61c0c7a0a869f92b59a17a8c36993887e0b85fcca7ccb4872d0"
-    },
-    "daytona": {
-      "file": "data/backgrounds/daytona.jpg",
-      "shows": "Daytona International Speedway: the 2016 Daytona 500",
-      "commons_page": "https://commons.wikimedia.org/wiki/File:Daytona_Speedway_Grandstand_and_Suites.jpg",
-      "commons_title": "File:Daytona Speedway Grandstand and Suites.jpg",
-      "revision": 1012150213,
-      "revision_time": "2025-03-21T08:23:43Z",
-      "original_sha1": "7b947c8f2d1b8ff57457f3a6876ad50a78ae3af1",
-      "original_size": [
-        4000,
-        2252
-      ],
-      "author": "JazzyJoeyD",
-      "licence": "CC BY-SA 4.0",
-      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "credit_line": "Own work",
-      "changes": "scaled to 2560 px wide, saved as JPEG; blurred and darkened on air",
-      "size": [
-        2560,
-        1441
-      ],
-      "sha256": "9f4100baf2a17de2557198150926271efc7e5abc41e333bf1447effc0945af69"
-    }
+ "about": "Looping clips behind the graphics: aerial video of each venue or its city from Wikimedia Commons where a usable one exists (no people who can be recognised, no prominent brand, sponsor, team or league logos or signs), else an aerial photo with a slow drone-style push and pan. Licences: public domain, CC0, CC BY or CC BY-SA only. Each clip is built by scripts/build_backgrounds.py (blurred and darkened in the file, H.264 MP4 for Unreal's Media Framework, forward then backward so it loops without a jump); scripts/backgrounds.py check verifies each entry.",
+ "backgrounds": {
+  "oracle": {
+   "shows": "Oracle Arena (renamed Oakland Arena in 2019), Oakland: Game 7, 2016 NBA Finals",
+   "commons_page": "https://commons.wikimedia.org/wiki/File:Oakland_Arena.jpg",
+   "commons_title": "File:Oakland Arena.jpg",
+   "revision": 1306945895,
+   "revision_time": "2026-11-26T14:51:51Z",
+   "original_sha1": "0c21b4e71cf9118d96b83ebc8d3852db3c05b02b",
+   "original_size": [
+    7183,
+    5130
+   ],
+   "author": "Quintin Soloviev",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "credit_line": "Own work",
+   "changes": "scaled to 2560 px wide, saved as JPEG (the source file); the clip is a 20 s push and pan across it, blurred, darkened to 42 %, played forward then backward",
+   "kind": "photo",
+   "source_file": "data/backgrounds/oracle.jpg",
+   "source_sha256": "4d6719bd83a2060be69d16036c881022ef8dd8edf2fe8ebc3b02c55b24829fc4",
+   "source_size": [
+    2560,
+    1828
+   ],
+   "file": "data/backgrounds/oracle.mp4",
+   "sha256": "801913d0696c54ec7ffd358ec153d74a1f7306cfd451d2099ca48ee985ae309d",
+   "bytes": 904912,
+   "luma": {
+    "mean": 54,
+    "mean_min": 54,
+    "mean_max": 55,
+    "max": 106,
+    "frames": 80
+   }
+  },
+  "dodger": {
+   "shows": "Dodger Stadium, Los Angeles: 2024 World Series Game 1 and 2025 NLCS Game 4",
+   "commons_page": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Dodger_Stadium,_April_2024.JPG",
+   "commons_title": "File:Aerial view of Dodger Stadium, April 2024.JPG",
+   "revision": 1234275674,
+   "revision_time": "2026-06-19T21:28:47Z",
+   "original_sha1": "7f0ded728b4afb417f790261264e63070d577d93",
+   "original_size": [
+    4413,
+    2943
+   ],
+   "author": "Pi.1415926535",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "credit_line": "Own work",
+   "changes": "scaled to 2560 px wide, saved as JPEG (the source file); the clip is a 20 s push and pan across it, blurred, darkened to 42 %, played forward then backward",
+   "kind": "photo",
+   "source_file": "data/backgrounds/dodger.jpg",
+   "source_sha256": "d18d5ae0b2b0a61c0c7a0a869f92b59a17a8c36993887e0b85fcca7ccb4872d0",
+   "source_size": [
+    2560,
+    1707
+   ],
+   "file": "data/backgrounds/dodger.mp4",
+   "sha256": "6819cd50741f8642c17f7815542a15b064550a371dfc15030d86e6fe763e5343",
+   "bytes": 928933,
+   "luma": {
+    "mean": 35,
+    "mean_min": 34,
+    "mean_max": 35,
+    "max": 80,
+    "frames": 80
+   }
+  },
+  "houston": {
+   "kind": "photo",
+   "file": "data/backgrounds/houston.mp4",
+   "shows": "Downtown Houston from the air (2014): Super Bowl LI was played at NRG Stadium, Houston",
+   "commons_page": "https://commons.wikimedia.org/wiki/File:Aerial_views_of_the_Houston,_Texas,_28005u.jpg",
+   "commons_title": "File:Aerial views of the Houston, Texas, 28005u.jpg",
+   "revision": 1233508278,
+   "revision_time": "2026-06-18T14:34:15Z",
+   "original_sha1": "6397591531d43fe068e0b797a99a9e6b4bee2de1",
+   "original_size": [
+    7360,
+    3832
+   ],
+   "author": "Carol M. Highsmith",
+   "licence": "Public domain",
+   "licence_url": "",
+   "credit_line": "Library of Congress, Prints and Photographs Division, highsm.28005",
+   "changes": "Commons thumbnail scaled to 2560 px wide, saved as JPEG (the source file); the clip is a 20 s push and pan across it, blurred, darkened to 42 %, played forward then backward",
+   "source_file": "data/backgrounds/houston.jpg",
+   "source_sha256": "a0c8ba58ee2ad4e43e04b00081449a8458a5fa7d579e2df3767915b03e30bd81",
+   "source_size": [
+    2560,
+    1333
+   ],
+   "sha256": "1cdd9f05f15f165bb467871714b1914be486bc794a471817e9f4427e7a088bb2",
+   "bytes": 793913,
+   "luma": {
+    "mean": 51,
+    "mean_min": 51,
+    "mean_max": 52,
+    "max": 94,
+    "frames": 80
+   }
+  },
+  "la_a": {
+   "kind": "video",
+   "commons_page": "https://commons.wikimedia.org/wiki/File:Aerial_views_in_the_morning_of_Downtown_Los_Angeles,_California,_USA.webm",
+   "commons_title": "File:Aerial views in the morning of Downtown Los Angeles, California, USA.webm",
+   "revision": 1031073266,
+   "revision_time": "2025-05-12T09:56:54Z",
+   "original_sha1": "571f8f985763a5812d9d398dbb507c41c9662dd8",
+   "original_size": [
+    3840,
+    2160
+   ],
+   "original_seconds": 770.3,
+   "author": "the Dronalist",
+   "licence": "CC BY 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by/3.0",
+   "credit_line": "Drone video, 22 January 2022 (YouTube: Los Angeles Morning Glow)",
+   "source": "the file's 720p VP9 transcode from upload.wikimedia.org (not kept in the repo)",
+   "crop": 1.0,
+   "file": "data/backgrounds/la_a.mp4",
+   "seconds": [
+    30,
+    52
+   ],
+   "shows": "Downtown Los Angeles from a drone (seconds 30-52): Rams 54, Chiefs 51 was played at the Los Angeles Memorial Coliseum",
+   "changes": "seconds 30-52, scaled to 1280x720, blurred, darkened to 42 %, played forward then backward",
+   "sha256": "7df3620576c6ffc8ad62f73868b8b286bcce31db1da99c6272b344673a83af6b",
+   "bytes": 1188270,
+   "luma": {
+    "mean": 41,
+    "mean_min": 36,
+    "mean_max": 45,
+    "max": 104,
+    "frames": 88
+   }
+  },
+  "la_b": {
+   "kind": "video",
+   "commons_page": "https://commons.wikimedia.org/wiki/File:Aerial_views_in_the_morning_of_Downtown_Los_Angeles,_California,_USA.webm",
+   "commons_title": "File:Aerial views in the morning of Downtown Los Angeles, California, USA.webm",
+   "revision": 1031073266,
+   "revision_time": "2025-05-12T09:56:54Z",
+   "original_sha1": "571f8f985763a5812d9d398dbb507c41c9662dd8",
+   "original_size": [
+    3840,
+    2160
+   ],
+   "original_seconds": 770.3,
+   "author": "the Dronalist",
+   "licence": "CC BY 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by/3.0",
+   "credit_line": "Drone video, 22 January 2022 (YouTube: Los Angeles Morning Glow)",
+   "source": "the file's 720p VP9 transcode from upload.wikimedia.org (not kept in the repo)",
+   "crop": 1.0,
+   "file": "data/backgrounds/la_b.mp4",
+   "seconds": [
+    128,
+    146
+   ],
+   "shows": "Downtown Los Angeles from a drone (seconds 128-146), where the Staples Center stands: Kobe's 81",
+   "changes": "seconds 128-146, scaled to 1280x720, blurred, darkened to 42 %, played forward then backward",
+   "sha256": "a13f6053a87390326fedb1fa2ae1cbf834b8c9c20352224a917394b90e3bd356",
+   "bytes": 937896,
+   "luma": {
+    "mean": 39,
+    "mean_min": 27,
+    "mean_max": 46,
+    "max": 101,
+    "frames": 72
+   }
+  },
+  "daytona": {
+   "kind": "video",
+   "file": "data/backgrounds/daytona.mp4",
+   "shows": "Daytona International Speedway from the air (seconds 26-33.5): the Daytona 500",
+   "commons_page": "https://commons.wikimedia.org/wiki/File:Blimp_over_DIS.webm",
+   "commons_title": "File:Blimp over DIS.webm",
+   "revision": 1052881062,
+   "revision_time": "2025-07-06T02:29:41Z",
+   "original_sha1": "9909b08302f0943fc76cc600ca6e1e4c16f0d510",
+   "original_size": [
+    1280,
+    720
+   ],
+   "original_seconds": 64.8,
+   "author": "Tom Williams",
+   "licence": "CC BY 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by/3.0",
+   "credit_line": "Filmed from a blimp, 25 February 2014 (YouTube: Blimp over DIS); the blimp itself is never in the chosen seconds",
+   "source": "the file's 720p VP9 transcode from upload.wikimedia.org (not kept in the repo)",
+   "seconds": [
+    26,
+    33.5
+   ],
+   "crop": 0.86,
+   "changes": "seconds 26-33.5, cropped to the centre 86 % (losing the cabin window's corner), scaled to 1280x720, blurred, darkened to 42 %, played forward then backward",
+   "sha256": "5947dd18f89bdb6818fb34cbece0e393a71766e501eeb72e2228698fe633aa86",
+   "bytes": 639282,
+   "luma": {
+    "mean": 52,
+    "mean_min": 46,
+    "mean_max": 62,
+    "max": 100,
+    "frames": 30
+   }
   }
+ },
+ "rejected": {
+  "staples": "Carol M. Highsmith's Staples Center photo: it shows the STAPLES sponsor sign (replaced by the downtown Los Angeles drone video)",
+  "File:AMO Black Hawk conducts a flyover of NRG Stadium in advance of Super Bowl LI.webm": "public domain, but the stadium's nrg sponsor lettering, the Super Bowl LI banners and an agency logo fill the frame",
+  "File:Houston Be Someone Bridge Drone Aerial Video.webm / HOUSTON TEXAS WINTER SNOW STORM OF 2021 DJI MAVIC MINI 2.webm": "neither shows the venue or the skyline as the subject (a graffiti bridge; snow); their transcodes were also unavailable",
+  "Downtown Los Angeles video, seconds 60-125 and 430-502": "the arena's video boards, an L.A. Care building sign and billboards with people",
+  "Blimp over DIS, outside seconds 26-33.5": "the cabin and its window frame are in shot"
+ }
 }

@@ -2,6 +2,7 @@
 
 #include "Camera/CameraActor.h"
 #include "CCBackdrop.h"
+#include "CCCreditStrip.h"
 #include "CCGraphicBase.h"
 #include "CCShotChart.h"
 #include "Components/SceneComponent.h"
@@ -126,13 +127,14 @@ void ACCCameraRig::SetBackground(const FString& File, const FString& Credit)
 		return;
 	}
 	FString Why;
-	if (!Backdrop->ShowPhoto(File, Credit, Why))
+	if (!Backdrop->ShowClip(File, Credit, Why))
 	{
 		UE_LOG(LogCCCamera, Warning, TEXT("%s: SetBackground refused: %s"), *GetName(), *Why);
 		return;
 	}
 	ShownBackground = Backdrop->ShownFile;
 	ShownPhotoCredit = Backdrop->ShownCredit;
+	ACCCreditStrip::EnsureFor(Backdrop);   // the photo's credit is listed in the credit strip
 	UE_LOG(LogCCCamera, Log, TEXT("%s: SetBackground(%s)"), *GetName(), *ShownBackground);
 }
 
@@ -140,7 +142,7 @@ void ACCCameraRig::ClearBackground()
 {
 	for (TActorIterator<ACCBackdrop> It(GetWorld()); It; ++It)
 	{
-		It->HidePhoto();
+		It->HideClip();
 	}
 	ShownBackground.Reset();
 	ShownPhotoCredit.Reset();

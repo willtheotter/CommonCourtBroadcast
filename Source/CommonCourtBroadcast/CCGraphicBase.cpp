@@ -1,5 +1,6 @@
 #include "CCGraphicBase.h"
 
+#include "CCCreditStrip.h"
 #include "CCGraphicsSettings.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -239,6 +240,7 @@ const TCHAR* ACCGraphicBase::SlotName(ECCSlot InSlot)
 	case ECCSlot::Tower: return TEXT("left");
 	case ECCSlot::Slate: return TEXT("slate");
 	case ECCSlot::Backdrop: return TEXT("backdrop");
+	case ECCSlot::CreditStrip: return TEXT("credit-strip");
 	}
 	return TEXT("?");
 }
@@ -268,6 +270,42 @@ void ACCGraphicBase::UpdateCanvasRect()
 		&& Rect.Max.X <= CCCanvas::Width - CCCanvas::SafeX + 0.5f && Rect.Max.Y <= CCCanvas::Height - CCCanvas::SafeY + 0.5f;
 	// The graphic faces its local +X; the camera looks along +Y, so +X must point at -Y (Rotation Z -90).
 	bFacesCamera = GetActorForwardVector().Y < -0.99f;
+}
+
+void ACCGraphicBase::SetCredit(const FString& Credit)
+{
+	const FString C = Credit.TrimStartAndEnd();
+	TArray<FString> Lines;
+	C.ParseIntoArrayLines(Lines);
+	for (const FString& L : Lines)
+	{
+		if (L.TrimStartAndEnd().Len() > 200)
+		{
+			UE_LOG(LogCCGraphics, Warning, TEXT("%s: SetCredit refused: a credit of %d characters (max 200); credits are never cut."), *GetName(), L.Len());
+			return;
+		}
+	}
+	if (Lines.Num() > 3)
+	{
+		UE_LOG(LogCCGraphics, Warning, TEXT("%s: SetCredit refused: %d credits (max 3)."), *GetName(), Lines.Num());
+		return;
+	}
+	DataCredit = C;
+	UE_LOG(LogCCGraphics, Log, TEXT("%s: SetCredit(\"%s\")"), *GetName(), *C);
+}
+
+FString ACCGraphicBase::GetOnAirCredit() const
+{
+	if (!DataCredit.IsEmpty())
+	{
+		return DataCredit;
+	}
+	// The credit a graphic's own update carried (left panel, pass chart, pitch card, ticker crawl, backdrop, ...).
+	if (const FStrProperty* Prop = FindFProperty<FStrProperty>(GetClass(), TEXT("ShownCredit")))
+	{
+		return Prop->GetPropertyValue_InContainer(this).TrimStartAndEnd();
+	}
+	return FString();
 }
 
 void ACCGraphicBase::TakeIn()
@@ -309,9 +347,9 @@ void ACCGraphicBase::TakeIn()
 				SameSlot.Add(Other);
 				continue;
 			}
-			if (Other->Slot == ECCSlot::Backdrop || Slot == ECCSlot::Backdrop)
+			if (IsFurniture(Other->Slot) || IsFurniture(Slot))
 			{
-				continue;   // the backdrop's credit hides itself under any graphic; it never blocks one
+				continue;   // the backdrop and the credit strip never block a graphic (the strip hides under a slate)
 			}
 			const FBox2D Theirs = Other->GetCanvasRect();
 			constexpr float Slack = 0.5f; // touching edges is not overlapping
@@ -349,6 +387,10 @@ void ACCGraphicBase::TakeIn()
 
 	bOnAir = true;
 	StartTransition(1.f);
+	if (!IsFurniture(Slot))
+	{
+		ACCCreditStrip::EnsureFor(this);   // the strip lists this graphic's credit while it is on air
+	}
 
 	// The light sweep crosses the plates once, late in the move in.
 	if (bLightSweep && SweepSeconds > 0.f)
@@ -802,7 +844,7 @@ FVector ACCGraphicBase::ToLocal(float X, float Y, int32 Layer) const
 {
 	// Graphic faces +X, so screen-right is -Y and screen-up is +Z. Origin = graphic centre.
 	const FVector2D Size = GetGraphicSize();
-	return FVector(Layer * LayerSpacing, Size.X * 0.5f - X, Size.Y * 0.5f - Y);
+	return FVector(Layer * LayerSpacing, Size.X * 0.5f - (X + LayoutOffset.X), Size.Y * 0.5f - (Y + LayoutOffset.Y));
 }
 
 void ACCGraphicBase::PlaceBox(UStaticMeshComponent* Box, float X, float Y, float W, float H, int32 Layer) const
@@ -864,8 +906,20 @@ void ACCGraphicBase::PlaceText(UTextRenderComponent* Text, float X, float Y, flo
 {
 	Text->SetRelativeLocation(ToLocal(X, Y + TextVerticalOffset, Layer));
 	Text->SetRelativeRotation(FRotator::ZeroRotator);
-	Text->SetWorldSize(Size);
+	Text->SetWorldSize(FMath::Max(Size, MinTextPx));
 	Text->SetVerticalAlignment(EVRTA_TextCenter);
+	EnforceCaps(Text);
+}
+
+void ACCGraphicBase::EnforceCaps(UTextRenderComponent* Text)
+{
+	// The ticker's look everywhere: all caps. Only touched when something lower-case slipped in.
+	const FString S = Text->Text.ToString();
+	const FString Upper = S.ToUpper();
+	if (!S.Equals(Upper, ESearchCase::CaseSensitive))
+	{
+		Text->SetText(FText::FromString(Upper));
+	}
 }
 
 // ---------------------------------------------------------------------------

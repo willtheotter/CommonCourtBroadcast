@@ -43,7 +43,7 @@ sleep 1
 expect "$OBJ" bOnAir True
 expect "$OBJ" Slot Card
 expect "$OBJ" bInTitleSafe True
-expect "$OBJ" CanvasRect "1224,86,600,804"   # the docs' placement, rotation Z -90 (0 would put it edge-on: width 0)
+expect "$OBJ" CanvasRect "1224,56,600,804"   # the docs' placement, rotation Z -90 (0 would put it edge-on: width 0)
 echo "  $(read_prop "$OBJ" LastTakeIn)"
 expect "$OBJ" ShownTitle "ALL BATTERS"
 expect "$OBJ" ShownCounts "28|4|0|2|1|21"

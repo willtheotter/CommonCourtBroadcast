@@ -59,11 +59,9 @@ def g7_state(t, moment):
         ("THE STOP", "THE STOP", f"{fx['shot']['away']}-{fx['shot']['home']}", "Love on Curry: a missed three"),
         ("final", "FINAL", f"{fx['final']['away']}-{fx['final']['home']}", f"{a} wins the series {t['away']['series']}"),
     ]
-    rows, latest = [], 0
-    for k, (key, label, value, note) in enumerate(rows_def):
-        done = reached >= G7_ORDER.index(key)
-        rows.append(f"{label}|{value if done else ''}|{note if done else ''}|")
-        latest = k + 1 if done else latest
+    # A moment's row appears when it happens, never before (no labels waiting for moments still to come).
+    rows = [f"{label}|{value}|{note}|" for key, label, value, note in rows_def if reached >= G7_ORDER.index(key)]
+    latest = len(rows)
     return payload(f"KEY MOMENTS · {a}-{h}", "2016 NBA FINALS · GAME 7", rows, latest, t["credit"])
 
 
@@ -81,7 +79,7 @@ def kobe_state(timeline, played):
     for q in range(4):
         run += pts[q]
         started = q + 1 <= now
-        rows.append(f"{ordinal(q + 1)} QUARTER|{pts[q] if started else ''}|{f'{run} total' if started else ''}|"
+        rows.append(f"{ordinal(q + 1)} QUARTER|{pts[q] if started else ''}|{f'TOTAL {run}' if started else ''}|"
                     f"{run / 81:.4f}" if started and run else f"{ordinal(q + 1)} QUARTER|{pts[q] if started else ''}||")
     return payload("POINTS BY QUARTER", f"KOBE BRYANT · {total} PTS", rows, now, KOBE_CREDIT)
 
@@ -189,12 +187,13 @@ def ws_state(t, upto):
         cur = runs[p["half"]][p["inning"] - 1]
         runs[p["half"]][p["inning"] - 1] = (cur or 0) + r
     last = plays[-1] if plays else {"half": "top", "inning": 1, "away_after": 0, "home_after": 0}
-    rows = []
+    # A table: a heading row (innings 1..N and R), then one row per team; an inning not yet played is "-".
+    rows = ["=|R|=" + " ".join(str(i + 1) for i in range(innings)) + "|"]
     for half, side in (("top", "away"), ("bottom", "home")):
         line = " ".join("-" if r is None else str(r) for r in runs[half])
-        rows.append(f"{w.on_air(t[side])}|{last[side + '_after']}|{line}|")
+        rows.append(f"{w.on_air(t[side])}|{last[side + '_after']}|={line}|")
     return payload(f"LINE SCORE · INNINGS 1-{innings}", f"{'TOP' if last['half'] == 'top' else 'BOT'} {last['inning']}",
-                   rows, (1 if last["half"] == "top" else 2) if plays else 0, t["source"]["credit"])
+                   rows, (2 if last["half"] == "top" else 3) if plays else 0, t["source"]["credit"])
 
 
 def ohtani_state(t, upto):

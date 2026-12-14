@@ -73,16 +73,16 @@ public:
 	float BoxWidth = 1100.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "LowerThird|Layout", meta = (ClampMin = "10"))
-	float BoxHeight = 140.f;
+	float BoxHeight = 120.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "LowerThird|Layout", meta = (ClampMin = "0"))
 	float BarWidth = 10.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "LowerThird|Layout", meta = (ClampMin = "1"))
-	float TopHeight = 88.f;
+	float TopHeight = 76.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "LowerThird|Layout", meta = (ClampMin = "1"))
-	float BottomHeight = 52.f;
+	float BottomHeight = 44.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "LowerThird|Layout", meta = (ClampMin = "0"))
 	float PadLeft = 24.f;

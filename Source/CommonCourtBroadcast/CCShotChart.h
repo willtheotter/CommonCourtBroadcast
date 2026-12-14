@@ -20,6 +20,8 @@ struct FCCShot
 	bool bMade = false;
 	int32 Value = 2;
 	int32 Seq = 0;
+	/** 0 or 1: which of the two teams (UpdateTeamShotChart); always 0 for one player's chart. */
+	int32 Team = 0;
 };
 
 /**
@@ -68,6 +70,17 @@ public:
 	 */
 	UFUNCTION(BlueprintCallable, Category = "ShotChart")
 	void Transform(const FString& View);
+
+	/**
+	 * Both teams on one court (e.g. the last minutes of a game). Title is the header; Teams is exactly two
+	 * "NAME|#RRGGBB|FG|3PT|FT" (counters made-attempted; the colour at least 3:1 against the panel); Shots are
+	 * "x|y|made|value|seq|team" with team 0 or 1. Each team's markers take its colour, made = disc and missed = X
+	 * as ever; the key below the court names both teams with their FG, 3PT and FT. Refused (logged, nothing
+	 * changes) if a counter is malformed, a team's FG / 3PT don't match its plotted shots, or a colour is too
+	 * dark. The Zones view is for one player's chart (returns to Shots). UpdateShotChart returns to one player.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "ShotChart")
+	void UpdateTeamShotChart(const FString& Title, const TArray<FString>& Teams, const TArray<FString>& Shots, int32 Latest);
 
 	/** Details-panel button: pushes the values in ShotChart|Data through UpdateShotChart. */
 	UFUNCTION(CallInEditor, Category = "ShotChart")
@@ -168,6 +181,29 @@ public:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ShotChart|Components")
 	TObjectPtr<UTextRenderComponent> ReplayText;
+
+	/** The second team's markers (UpdateTeamShotChart); the first team uses MadeDiscs, MissBars and the rings. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ShotChart|Components")
+	TObjectPtr<UInstancedStaticMeshComponent> MadeDiscsB;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ShotChart|Components")
+	TObjectPtr<UInstancedStaticMeshComponent> MissBarsB;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ShotChart|Components")
+	TObjectPtr<UInstancedStaticMeshComponent> MadeRingsB;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ShotChart|Components")
+	TObjectPtr<UInstancedStaticMeshComponent> MissRingsB;
+
+	/** The team key: a swatch, the name and the counters per team. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ShotChart|Components")
+	TArray<TObjectPtr<UStaticMeshComponent>> TeamSwatches;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ShotChart|Components")
+	TArray<TObjectPtr<UTextRenderComponent>> TeamNameTexts;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ShotChart|Components")
+	TArray<TObjectPtr<UTextRenderComponent>> TeamStatTexts;
 
 	// ---------- Layout (px; 1 px = 1 unit) ----------
 
@@ -304,6 +340,13 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Data")
 	FString FTValue = TEXT("0-0");
 
+	/** UpdateTeamShotChart's teams, "NAME|#RRGGBB|FG|3PT|FT"; empty for one player's chart. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Data")
+	TArray<FString> TeamsValue;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ShotChart|Layout", meta = (ClampMin = "24"))
+	float TeamRowTextSize = 26.f;
+
 	// ---------- On screen (read-only, for checks) ----------
 
 	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "ShotChart|On Screen")
@@ -320,6 +363,10 @@ public:
 
 	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "ShotChart|On Screen")
 	FString ShownFT;
+
+	/** Read-back: both teams' key rows as shown, "NAME|#RRGGBB|FG|3PT|FT"; empty for one player's chart. */
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "ShotChart|On Screen")
+	TArray<FString> ShownTeams;
 
 	/** Spots with more than one attempt, as "x,y:made/attempted". */
 	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category = "ShotChart|On Screen")
@@ -363,7 +410,11 @@ private:
 	/** The program camera's place in this actor's local space (the rig's program frame if there is one). */
 	bool FindProgramView(FVector& OutLocal) const;
 	/** Parses shots; logs drops when bLog. */
-	TArray<FCCShot> ParseShots(const TArray<FString>& In, bool bLog) const;
+	TArray<FCCShot> ParseShots(const TArray<FString>& In, bool bLog, bool bTeams = false) const;
+	/** Team mode: the markers and swatches in the teams' colours; otherwise accent / miss. */
+	void ApplyMarkerColors();
+	bool IsTeamMode() const { return ShownTeams.Num() == 2; }
+	FColor ShownTeamColors[2] = { FColor::White, FColor::White };
 
 	/** "made-attempted" -> numbers; false if malformed. */
 	static bool ParseMadeAtt(const FString& In, int32& Made, int32& Att);

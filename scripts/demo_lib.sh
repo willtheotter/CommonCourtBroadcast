@@ -7,13 +7,16 @@
 #   - opens on a full-frame title slate, about 3 s: CLASSIC · <event> · <date> · <venue>, REPLAY tag, all from the
 #     data files (scripts/slates.py); Game 7, Super Bowl LI and the NLCS then have their replay's own opener lower
 #     third with its data credit;
-#   - crawls that Classic's ON THIS DAY news on the ticker (data/on_this_day.json, Wikipedia, CC BY-SA 4.0);
+#   - crawls that Classic's ON THIS DAY sports news on the ticker (data/on_this_day.json: the Sports section of
+#     Wikipedia's Current events page; no crawl on a date without sports items);
 #   - plays its replay at 3x with --camera: slow push-ins on the key moments, which hold 11 s (Kobe's 81: the
 #     camera orbits the court on the final line);
 #   - ends on a frame check of its final state (scripts/check_frame.sh), held 6 s.
-# After the last segment, an end slate lists every data credit in full, and the background photo credits.
-# Backgrounds: each slate first puts up that Classic's photo (blurred, darkened, drifting; its credit bottom right,
-# and as a line on the slate); CLEAR fades it to black. BACKGROUND=0 runs on plain black (no photo credits).
+# After the last segment, an end slate lists every data credit in full, and the background clip credits.
+# Backgrounds: each slate first puts up that Classic's clip (aerial video of the venue or city, or a slow push across
+# an aerial photo; blurred, darkened, looping; its credit in the credit strip, and as a line on the slate); CLEAR
+# fades it to black. Credits: one strip above the ticker lists every
+# credit on screen (scripts/credits.py gives each graphic its segment's data credit). BACKGROUND=0 runs on plain black (no background credits).
 # run_demo dry-runs every replay it will use first, then CLEARs (scripts/clear_all.sh: everything off air,
 # DATA DELAYED off, camera to Program, empty-frame check) at the start, between segments and at the end. Any
 # failure stops the run. Every cue prints the elapsed time; frames go to Saved/CCChecks/demo-<name>.png.
@@ -29,7 +32,7 @@ HOLD=11          # seconds on each key moment
 END_HOLD=10      # seconds on each segment's final state
 BREATHE=2        # seconds of empty frame after each CLEAR, before the next title card
 VIEW_HOLD=9      # seconds a chart holds a view before and after it transforms
-# Background photos behind the graphics (venue or city, data/backgrounds.json): on by default; BACKGROUND=0 runs
+# Background clips behind the graphics (venue or city, data/backgrounds.json): on by default; BACKGROUND=0 runs
 # on plain black, for overlays and keying.
 BACKGROUND="${BACKGROUND:-1}"
 PHOTOS=(); [ "$BACKGROUND" = 0 ] || PHOTOS=(--photos)
@@ -40,7 +43,12 @@ call() {
   grep -q '^HTTP 200$' <<<"$out" || { echo "  $2 on ${1##*.} failed:"; sed 's/^/    /' <<<"$out"; exit 1; }
 }
 lower()  { call "$LOWER" UpdateLowerThird "$(json 'dict(zip(["Headline","Subtitle","Tag","AccentColor"], a))' "$@")"; }
-otd()    { call "$TICK" UpdateCrawl "$(python3 -I "$HERE/on_this_day.py" "$1")"; }
+# otd <mm-dd>: that date's ON THIS DAY sports crawl on the ticker; a date with no sports items has no crawl, so TK
+# (the ticker, as checkpoints and takes use it) is empty for that segment and the ticker stays off.
+TK=""
+otd()    { local p; p="$(python3 -I "$HERE/on_this_day.py" "$1")"
+           if [ -n "$p" ]; then call "$TICK" UpdateCrawl "$p"; TK="$TICK"; else TK=""; cue "  (no sports items for $1 on Wikipedia's Current events page: no crawl)"; fi; }
+take_tk() { [ -z "$TK" ] || take "$TK" In; }
 chart()  { call "$CHART" UpdateShotChart "$(python3 -I "$HERE/replay_shotchart.py" "$@")"; }
 # kobe <left_panel.py kobe args>: the left panel (points by quarter) and the score bug at that point of Kobe's 81
 kobe()   { call "$PANEL" UpdateLeftPanel "$(python3 -I "$HERE/left_panel.py" kobe "$@")"
@@ -57,6 +65,7 @@ take() {
 # checkpoint <name> <expected on air...|none>: the frame must hold exactly those graphics (scripts/check_frame.sh).
 checkpoint() {
   local name="$1"; shift
+  local a keep=(); for a in "$@"; do [ -z "$a" ] || keep+=("$a"); done; set -- ${keep[@]+"${keep[@]}"}   # an empty TK: no ticker
   sleep 1.2   # a settled frame: TakeIn / TakeOut animations (0.4-1 s) have finished
   "$HERE/check_frame.sh" "demo-$name" "$@" | grep -v "INFO frame" || { echo "  Checkpoint $name failed (Saved/CCChecks/demo-$name.png); stopping."; exit 1; }
 }
@@ -91,6 +100,14 @@ slate() {
   take "$SLATE" Out
   sleep 0.6
 }
+# seg_credits <segment>: each graphic's data credit for this segment (scripts/credits.py), listed in the credit strip
+# above the ticker while the graphic is on air; graphics whose update carries its own credit get "".
+seg_credits() {
+  local cls j
+  while IFS=$'\t' read -r cls j; do
+    call "$(find_actor "$cls")" SetCredit "$j"
+  done < <(python3 -I "$HERE/credits.py" "$1")
+}
 # end_slate: every data credit, in full, about 11 s.
 end_slate() {
   cue "End slate: DATA CREDITS, every credit line in full"
@@ -120,26 +137,50 @@ replay() {
 seg_g7() {
   section "Basketball classic: 2016 NBA Finals Game 7, ${REPLAY_SPEED}x"
   slate g7
-  cue "Ticker on: ON THIS DAY · JUNE 19, 2016"
-  otd 06-19; take "$TICK" In
+  seg_credits g7
+  cue "ON THIS DAY · JUNE 19, 2016 (sports, if any)"
+  otd 06-19; take_tk
   cue "Replay: opener lower third (Wikipedia credit), the bug through the quarters, then the 4th; push-ins and ${HOLD} s on THE BLOCK and THE SHOT; FINAL with the stat card"
   replay replay_g7.py --hold "$HOLD" --camera
   cue "HOLD: FINAL 93-89 and the stat card"
-  checkpoint g7 "$BUG" "$CARD" "$TICK" "$PANEL"
+  checkpoint g7 "$BUG" "$CARD" "$TK" "$PANEL"
   sleep "$END_HOLD"
+  cue "Shot chart: both teams' shots in the last 5:00 (ESPN play-by-play), in game order; Cavaliers wine, Warriors blue"
+  python3 -I "$HERE/g7_last5.py" check >/dev/null || { echo "  The last-5:00 shots fail their check (scripts/g7_last5.py check); stopping."; exit 1; }
+  take "$CARD" Out; sleep 1
+  call "$CHART" SetDataDelayed '{"bDelayed": false}'
+  call "$CHART" UpdateTeamShotChart "$(python3 -I "$HERE/g7_last5.py" payload --upto 0)"
+  take "$CHART" In; sleep 1.5
+  local n; for n in $(seq 1 "$(python3 -I "$HERE/g7_last5.py" payload | python3 -I -c 'import json,sys; print(len(json.load(sys.stdin)["Shots"]))')"); do
+    call "$CHART" UpdateTeamShotChart "$(python3 -I "$HERE/g7_last5.py" payload --upto "$n")"; sleep 0.7
+  done
+  cue "HOLD: CAVALIERS FG 2-9, 3PT 2-2, FT 1-2 (7 pts); WARRIORS FG 1-10, 3PT 0-7, FT 0-0 (2 pts): 86-87 to 93-89"
+  checkpoint g7-last5 "$BUG" "$CHART" "$TK" "$PANEL"
+  expect_shown_teams
+  sleep "$END_HOLD"
+}
+
+# expect_shown_teams: the chart's team rows, read back, are the data's (they add up: g7_last5.py check).
+expect_shown_teams() {
+  local want got; want="$(python3 -I "$HERE/g7_last5.py" payload | python3 -I -c 'import json,sys; print(json.dumps(json.load(sys.stdin)["Teams"]))')"
+  got="$(read_prop "$CHART" ShownTeams)"
+  python3 -I -c 'import json,sys; sys.exit(0 if json.loads(sys.argv[1]) == json.loads(sys.argv[2]) else 1)' "$want" "$got" \
+    || { echo "  The chart shows $got, not $want; stopping."; exit 1; }
+  echo "  ok: chart teams $got"
 }
 
 seg_kobe() {
   section "Basketball classic: Kobe Bryant's 81"
   slate kobe
+  seg_credits kobe
   otd 01-22
-  at 7 "Shot chart on: end of the 3rd (FG 21-33), REPLAY; ticker on: ON THIS DAY · JAN. 22, 2006"
+  at 7 "Shot chart on: end of the 3rd (FG 21-33), REPLAY"
   chart --payload-period 3
   kobe --period 3
   call "$CHART" SetTeamAccent "$(python3 -I "$HERE/team_colors.py" accent LAL)"
   call "$PANEL" SetTeamAccent "$(python3 -I "$HERE/team_colors.py" accent LAL)"
   call "$BUG" SetTeamColors "$(python3 -I "$HERE/team_colors.py" stripes TOR LAL)"
-  take "$BUG" In; take "$CHART" In; take "$TICK" In; take "$PANEL" In
+  take "$BUG" In; take "$CHART" In; take_tk; take "$PANEL" In
   local t=16 fga
   for fga in $(seq 34 46); do
     at "$t" "  Kobe shot $fga of 46"
@@ -151,87 +192,92 @@ seg_kobe() {
   chart --payload-period 4
   kobe --period 4
   call "$RIG" CameraMove '{"Preset": "OrbitCourt", "Focus": ""}'
-  checkpoint kobe "$BUG" "$CHART" "$TICK" "$PANEL"   # waits for the orbit to end on the program frame
-  cue "  DATA DELAYED on the ticker and the shot chart (both hold what they show)"
-  delayed "$TICK" true; delayed "$CHART" true
+  checkpoint kobe "$BUG" "$CHART" "$TK" "$PANEL"   # waits for the orbit to end on the program frame
+  cue "  DATA DELAYED on the shot chart (and the ticker, if it has a crawl): each holds what it shows"
+  [ -z "$TK" ] || delayed "$TK" true; delayed "$CHART" true
   sleep 5
   cue "  Data restored"
-  delayed "$TICK" false; delayed "$CHART" false
+  [ -z "$TK" ] || delayed "$TK" false; delayed "$CHART" false
   sleep "$VIEW_HOLD"
   cue "  The same 46 shots by area: the markers glide to RIM, PAINT, MID-RANGE, CORNER 3, ABOVE THE BREAK 3"
   call "$CHART" Transform '{"View": "Zones"}'
-  checkpoint kobe-zones "$BUG" "$CHART" "$TICK" "$PANEL"
+  checkpoint kobe-zones "$BUG" "$CHART" "$TK" "$PANEL"
   sleep "$VIEW_HOLD"
 }
 
 seg_rams() {
   section "Football classic: Rams 54, Chiefs 51 from Q4 2:55, ${REPLAY_SPEED}x"
   slate rams
-  cue "Ticker on: ON THIS DAY · NOV. 19, 2018"
-  otd 11-19; take "$TICK" In
+  seg_credits rams
+  cue "ON THIS DAY · NOV. 19, 2018 (sports, if any)"
+  otd 11-19; take_tk
   cue "Replay: football bug, QB duel / pass chart, TD lower thirds; push-in and ${HOLD} s on Everett's 40-yd TD"
   replay replay_rams_chiefs.py --jump --hold "$HOLD" --camera
   cue "HOLD: FINAL, the QB duel's final lines"
-  checkpoint rams "$FBUG" "$DUEL" "$TICK" "$PANEL"
+  checkpoint rams "$FBUG" "$DUEL" "$TK" "$PANEL"
   sleep "$END_HOLD"
   cue "  Mahomes' pass chart, then the same attempts as SHORT / MEDIUM / DEEP"
   take "$DUEL" Out
   take "$PASS" In
   sleep "$VIEW_HOLD"
   call "$PASS" Transform '{"View": "Depth"}'
-  checkpoint rams-depth "$FBUG" "$PASS" "$TICK" "$PANEL"
+  checkpoint rams-depth "$FBUG" "$PASS" "$TK" "$PANEL"
   sleep "$VIEW_HOLD"
 }
 
 seg_brady() {
   section "Football classic: Super Bowl LI (Brady), from the tying drive through overtime, ${REPLAY_SPEED}x"
   slate sb51
-  cue "Ticker on: ON THIS DAY · FEB. 5, 2017"
-  otd 02-05; take "$TICK" In
+  seg_credits brady
+  cue "ON THIS DAY · FEB. 5, 2017 (sports, if any)"
+  otd 02-05; take_tk
   cue "Replay: opener lower third (nflverse credit), football bug, Brady's pass chart / QB line card; push-ins and ${HOLD} s on the tying 2-pt catch and the OT touchdown; FINAL/OT, White's line, 31 STRAIGHT POINTS, FIRST SUPER BOWL DECIDED IN OT"
   replay replay_sb51.py --jump --hold "$HOLD" --camera
   cue "HOLD: FINAL/OT 34-28 and James White's line"
-  checkpoint brady "$FBUG" "$CARD" "$TICK" "$PANEL"
+  checkpoint brady "$FBUG" "$CARD" "$TK" "$PANEL"
   sleep "$END_HOLD"
 }
 
 seg_ws() {
   section "Baseball classic: 2024 World Series Game 1, bottom of the 10th, ${REPLAY_SPEED}x"
   slate ws
-  cue "Ticker on: ON THIS DAY · OCT. 25, 2024"
-  otd 10-25; take "$TICK" In
+  seg_credits ws
+  cue "ON THIS DAY · OCT. 25, 2024 (sports, if any)"
+  otd 10-25; take_tk
   cue "Replay: baseball bug, pitch card; push-in and ${HOLD} s on Freeman's slam (FINAL/10), then the spray chart"
   replay replay_ws_g1.py --jump --hold "$HOLD" --camera
   cue "HOLD: the spray chart with the slam outlined, FINAL/10"
-  checkpoint ws "$BBUG" "$SPRAY" "$TICK" "$PANEL"
+  checkpoint ws "$BBUG" "$SPRAY" "$TK" "$PANEL"
   sleep "$VIEW_HOLD"
   cue "  The same balls in play by hit type: each flies into its column, the counts count up"
   call "$SPRAY" Transform '{"View": "Totals"}'
-  checkpoint ws-totals "$BBUG" "$SPRAY" "$TICK" "$PANEL"
+  checkpoint ws-totals "$BBUG" "$SPRAY" "$TK" "$PANEL"
   sleep "$VIEW_HOLD"
 }
 
 seg_ohtani() {
   section "Baseball classic: Ohtani, 2025 NLCS Game 4, highlights, ${REPLAY_SPEED}x"
   slate nlcs
-  cue "Ticker on: ON THIS DAY · OCT. 17, 2025"
-  otd 10-17; take "$TICK" In
+  seg_credits ohtani
+  cue "ON THIS DAY · OCT. 17, 2025 (sports, if any)"
+  otd 10-17; take_tk
   cue "Replay: opener lower third (Retrosheet), baseball bug, pitch card, his spray chart; push-ins and ${HOLD} s on each home run, the 10th strikeout and his exit; FINAL, the two-way line, SWEEP 4-0 · NLCS MVP, FIRST PITCHER WITH 3 HR, 10 K"
   replay replay_nlcs_g4.py --highlights --hold "$HOLD" --camera
   cue "HOLD: FINAL 5-1 and his two-way line"
-  checkpoint ohtani "$BBUG" "$CARD" "$TICK" "$PANEL"
+  checkpoint ohtani "$BBUG" "$CARD" "$TK" "$PANEL"
   sleep "$END_HOLD"
 }
 
 seg_daytona() {
   section "Racing classic: 2016 Daytona 500, the last lap, ${REPLAY_SPEED}x"
   slate daytona
-  cue "Ticker on: ON THIS DAY · FEB. 21, 2016"
-  otd 02-21; take "$TICK" In
+  seg_credits daytona
+  cue "ON THIS DAY · FEB. 21, 2016 (sports, if any)"
+  otd 02-21; take_tk
   cue "Replay: leader tower, lead-change lower third, the flag, tower pages, then the top four fly into the photo finish card (0.010 s) with a push-in"
   replay replay_daytona16.py --jump --camera
   cue "HOLD: the photo finish card, 0.010 SECONDS"
-  checkpoint daytona "$PHOTO" "$TICK"
+  checkpoint daytona "$PHOTO" "$TK"
   sleep "$END_HOLD"
 }
 
@@ -255,7 +301,8 @@ run_demo() {
   rc_up || exit 1
   python3 -I "$HERE/verify_on_this_day.py" >/dev/null || { echo "The ON THIS DAY data fails its check; not starting." >&2; exit 1; }
   python3 -I "$HERE/slates.py" check >/dev/null || { echo "The slates fail their check (scripts/slates.py check); not starting." >&2; exit 1; }
-  [ "$BACKGROUND" = 0 ] || python3 -I "$HERE/backgrounds.py" check >/dev/null || { echo "The background photos fail their check (scripts/backgrounds.py check); not starting." >&2; exit 1; }
+  python3 -I "$HERE/credits.py" check >/dev/null || { echo "A credit doesn't fit the credit strip (scripts/credits.py check); not starting." >&2; exit 1; }
+  [ "$BACKGROUND" = 0 ] || python3 -I "$HERE/backgrounds.py" check >/dev/null || { echo "The background clips fail their check (scripts/backgrounds.py check); not starting." >&2; exit 1; }
   local s
   for s in "$@"; do
     dry_run_for "$s" >/dev/null 2>&1 || { echo "The $s replay dry run failed; not starting." >&2; exit 1; }
@@ -273,6 +320,7 @@ run_demo() {
   [ -z "$away" ] || { echo "Facing away from ProgramCamera (Rotation Z must be -90):$away. Not starting." >&2; exit 1; }
   local n="${COUNTDOWN:-3}"
   while [ "$n" -gt 0 ]; do echo "  starting in $n"; sleep 1; n=$((n - 1)); done
+  export CC_REQUIRE_CREDITS=1   # every graphic on air must list a data credit in the strip (scripts/frame_report.py)
   T0="$(now)"
   section "Start: CLEAR"
   clear_all start; sleep "$BREATHE"

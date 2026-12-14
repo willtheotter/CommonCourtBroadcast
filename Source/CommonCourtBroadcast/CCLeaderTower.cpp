@@ -100,6 +100,8 @@ namespace CCLeaderTower
 
 ACCLeaderTower::ACCLeaderTower()
 {
+	// The placed centre is canvas y 521; 476 px tall and 27 px up: 256 to 732, clear of the lower third (740).
+	LayoutOffset = FVector2D(0.f, -27.f);
 	Slot = ECCSlot::Tower;
 	TransitionStyle = ECCTransitionStyle::WipeAndSlide;
 	TransitionDirection = ECCTransitionDirection::FromLeft;
@@ -406,7 +408,8 @@ void ACCLeaderTower::RefreshContent()
 	LeadChangesText->SetText(FText::FromString(bHasShown ? FString::Printf(TEXT("LEAD CHANGES %d"), ShownLeadChanges) : FString()));
 	PageText->SetText(FText::FromString(ShownPage));
 	EmptyText->SetText(FText::FromString(bHasShown && ShownTotal == 0 ? TEXT("NO ROWS") : TEXT("")));
-	CreditText->SetText(FText::FromString(ShownCredit));
+	// The credit is listed in the credit strip above the ticker, not on the card.
+	CreditText->SetText(FText::GetEmpty());
 	ApplyLook();
 	ApplyLayout();
 }

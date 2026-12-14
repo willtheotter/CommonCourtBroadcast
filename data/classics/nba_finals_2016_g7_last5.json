@@ -1,0 +1,236 @@
+{
+ "game": "2016 NBA Finals, Game 7",
+ "window": "4th quarter, 5:00 to the final buzzer",
+ "source": {
+  "name": "ESPN game summary (play-by-play)",
+  "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=400878160",
+  "retrieved": "2026-12-13",
+  "sha256": "ee9f24ce9b611d27d70fc236501e37e95c6883851e51cd1e126fbbc49ca9207a",
+  "terms": "Retrieved once for a non-commercial portfolio demo, as Kobe's 81; only these processed shots are kept."
+ },
+ "court": {
+  "units": "ft",
+  "width": 50,
+  "hoop": {
+   "x": 25,
+   "y": 0
+  }
+ },
+ "start": {
+  "clock": "5:16",
+  "away": 86,
+  "home": 87
+ },
+ "final": {
+  "away": 93,
+  "home": 89
+ },
+ "shots": [
+  {
+   "seq": 446,
+   "clock": "4:52",
+   "team": "away",
+   "made": true,
+   "text": "LeBron James makes 26-foot three pointer",
+   "value": 3,
+   "x": 4,
+   "y": 15
+  },
+  {
+   "seq": 447,
+   "clock": "4:39",
+   "team": "home",
+   "made": true,
+   "text": "Klay Thompson makes driving layup (Draymond Green assists)",
+   "value": 2,
+   "x": 23,
+   "y": 1
+  },
+  {
+   "seq": 448,
+   "clock": "4:13",
+   "team": "away",
+   "made": false,
+   "text": "LeBron James misses 22-foot jumper",
+   "value": 2,
+   "x": 7,
+   "y": 12
+  },
+  {
+   "seq": 450,
+   "clock": "4:05",
+   "team": "home",
+   "made": false,
+   "text": "Stephen Curry misses 27-foot three point jumper",
+   "value": 3,
+   "x": 43,
+   "y": 20
+  },
+  {
+   "seq": 452,
+   "clock": "3:41",
+   "team": "away",
+   "made": false,
+   "text": "LeBron James misses 13-foot two point shot",
+   "value": 2,
+   "x": 19,
+   "y": 11
+  },
+  {
+   "seq": 456,
+   "clock": "3:21",
+   "team": "home",
+   "made": false,
+   "text": "Klay Thompson misses 15-foot jumper",
+   "value": 2,
+   "x": 22,
+   "y": 15
+  },
+  {
+   "seq": 458,
+   "clock": "3:00",
+   "team": "away",
+   "made": false,
+   "text": "Andre Iguodala blocks LeBron James 's 2-foot layup",
+   "value": 2,
+   "x": 24,
+   "y": 2
+  },
+  {
+   "seq": 460,
+   "clock": "2:49",
+   "team": "home",
+   "made": false,
+   "text": "Andre Iguodala misses 24-foot three point jumper",
+   "value": 3,
+   "x": 49,
+   "y": 3
+  },
+  {
+   "seq": 465,
+   "clock": "2:31",
+   "team": "away",
+   "made": false,
+   "text": "Kevin Love misses 10-foot hook shot",
+   "value": 2,
+   "x": 20,
+   "y": 9
+  },
+  {
+   "seq": 467,
+   "clock": "2:13",
+   "team": "home",
+   "made": false,
+   "text": "Draymond Green misses 25-foot three point pullup jump shot",
+   "value": 3,
+   "x": 43,
+   "y": 18
+  },
+  {
+   "seq": 469,
+   "clock": "1:54",
+   "team": "away",
+   "made": false,
+   "text": "Kyrie Irving misses 5-foot jumper",
+   "value": 2,
+   "x": 21,
+   "y": 3
+  },
+  {
+   "seq": 471,
+   "clock": "1:50",
+   "team": "home",
+   "made": false,
+   "text": "LeBron James blocks Andre Iguodala 's 3-foot layup",
+   "value": 2,
+   "x": 27,
+   "y": 1
+  },
+  {
+   "seq": 473,
+   "clock": "1:24",
+   "team": "away",
+   "made": false,
+   "text": "LeBron James misses jumper",
+   "value": 2,
+   "x": 25,
+   "y": 5
+  },
+  {
+   "seq": 475,
+   "clock": "1:14",
+   "team": "home",
+   "made": false,
+   "text": "Stephen Curry misses three point jumper",
+   "value": 3,
+   "x": 25,
+   "y": 26
+  },
+  {
+   "seq": 480,
+   "clock": "53.0",
+   "team": "away",
+   "made": true,
+   "text": "Kyrie Irving makes 25-foot three pointer",
+   "value": 3,
+   "x": 34,
+   "y": 24
+  },
+  {
+   "seq": 481,
+   "clock": "30.0",
+   "team": "home",
+   "made": false,
+   "text": "Stephen Curry misses 26-foot three point jumper",
+   "value": 3,
+   "x": 36,
+   "y": 24
+  },
+  {
+   "seq": 483,
+   "clock": "22.0",
+   "team": "away",
+   "made": false,
+   "text": "Andre Iguodala blocks Kyrie Irving 's 3-foot layup",
+   "value": 2,
+   "x": 26,
+   "y": 2
+  },
+  {
+   "seq": 498,
+   "clock": "1.0",
+   "team": "home",
+   "made": false,
+   "text": "Stephen Curry misses 26-foot three point jumper",
+   "value": 3,
+   "x": 19,
+   "y": 25
+  },
+  {
+   "seq": 500,
+   "clock": "0.0",
+   "team": "home",
+   "made": false,
+   "text": "Marreese Speights misses three point jumper",
+   "value": 3,
+   "x": 49,
+   "y": 0
+  }
+ ],
+ "free_throws": [
+  {
+   "seq": 488,
+   "clock": "10.0",
+   "team": "away",
+   "made": false,
+   "text": "LeBron James misses free throw 1 of 2"
+  },
+  {
+   "seq": 491,
+   "clock": "10.0",
+   "team": "away",
+   "made": true,
+   "text": "LeBron James makes free throw 2 of 2"
+  }
+ ]
+}

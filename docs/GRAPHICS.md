@@ -39,7 +39,8 @@ The screen has six slots (the web app's four plus `left` and `slate`) and one gr
 | `lower-third` | lower third |
 | `card` | stat card, shot chart |
 | `ticker` | ticker |
-| `left` | leader tower (racing) or the left panel (every other Classic: key moments, points by quarter, touchdowns, the comeback, the line score, Ohtani by inning; [scripts/left_panel.py](../scripts/left_panel.py)), at 96,256, 400x530: under the bug, ending at y 786, above the lower third (800) and the ticker |
+| `left` | leader tower (racing) or the left panel (every other Classic: key moments, points by quarter, touchdowns, the comeback, the line score, Ohtani by inning; [scripts/left_panel.py](../scripts/left_panel.py)), at 96,256, 400x476: under the bug, ending at y 732, above the lower third (740) |
+| `credit-strip` | the credit strip above the ticker (spawned at runtime, never placed; see [Credit strip](#credit-strip)) |
 | `slate` | slate: a full-frame title card before each Classic and the end card with every data credit (1728x972, the whole title-safe area, so TakeIn is refused while anything else is on air) |
 
 - **TakeIn takes the slot's other graphic out first**, and logs it:
@@ -107,6 +108,7 @@ Current list (all `bAllowChildClasses=False`):
 | `/Script/CommonCourtBroadcast.CCCameraRig` | `Program` |
 | `/Script/CommonCourtBroadcast.CCCameraRig` | `SetBackground` (the background photo, [CAMERA.md](CAMERA.md)) |
 | `/Script/CommonCourtBroadcast.CCCameraRig` | `ClearBackground` |
+| each of the fourteen graphic classes but CCSlate (CCScoreBug, CCTicker, CCLowerThird, CCStatCard, CCShotChart, CCFootballBug, CCQBDuel, CCPassChart, CCBaseballBug, CCPitchSequence, CCSprayChart, CCLeaderTower, CCPhotoFinish, CCLeftPanel) | `SetCredit` ([Credit strip](#credit-strip)) |
 
 The pixel check (`scripts/test_textpixels.sh`) calls one static function on the class default object
 `/Script/CommonCourtBroadcast.Default__CCFrameCheck`; its row:
@@ -144,11 +146,31 @@ level never changes: the photo is loaded only from `data/backgrounds/` (a plain 
 scaled to 1280 px, blurred (three box passes) and darkened to 42 %, and drawn unlit far behind the graphics plane,
 large enough to cover the frame through the drift, a push-in and the court orbit. It fades up from black over
 1.2 s and drifts a few pixels (within 2 % of the frame, a 40 s cycle). Its credit, "Photo: <author>, Wikimedia
-Commons, <licence>" at 15 px on a dark plate, sits right-aligned above the ticker inside title safe (backdrop
-slot: never blocks a graphic) and hides itself while any graphic covers its spot, such as a slate, which carries
-the credit as a line instead. `ClearBackground()` fades it to black; CLEAR does the same. The frame check captures
+Commons, <licence>", is listed in the [credit strip](#credit-strip) (backdrop slot: never blocks a graphic); a
+slate carries it as a line instead. `ClearBackground()` fades it to black; CLEAR does the same. The frame check captures
 twice when a photo is up: with it for every string's legibility and the photo's brightness (mean luma at most 70,
 brightest 140), without it for stray ink, empty plates and off-air graphics. Test: `scripts/test_background.sh`.
+
+## Credit strip
+
+One strip above the ticker lists every credit that applies to what is on screen, in the ticker's style (caps,
+Barlow Condensed, 24 px): the data credit of every graphic on air and the background's credit, each once,
+separated by `·`. Retrosheet's notice, when on air, has the first line to itself, in full and in the brighter text
+colour. The strip is 1728 px wide at x 96 and grows up from y 960 (6 px above the ticker): 40 px for one line, 66
+for two, 92 for three (868 to 960). The lower third (740 to 860), the left slot (256 to 732) and the tall charts
+(56 to 860) sit clear of it. It goes off under a slate (the slate carries its credits as lines) and whenever
+nothing on air has a credit. It is never placed: the first graphic taken on air (or the first background) spawns
+a transient CC Credit Strip; it has no remote functions of its own.
+
+Where a graphic's credit comes from: its update's Credit where it has one (left panel, QB duel, pass chart, pitch
+card, spray chart, leader tower, photo finish, the ticker's crawl), otherwise `SetCredit(Credit)` on the graphic
+(up to three credits, one per line, each at most 200 characters; never cut, so longer is refused). The demos set
+each segment's credits from [scripts/credits.py](../scripts/credits.py); CLEAR sets them all to "". Cards no longer
+draw credits themselves. Read-backs on the strip: `ShownCredits` (" | " between), `ShownLines`, `Overflow`
+(credits that didn't fit three lines; logged as an error, and the frame check fails). The frame check also lists
+each on-air graphic's credit and fails one that isn't in the strip, and (in the demos, `CC_REQUIRE_CREDITS=1`) a
+graphic on air with no credit at all. `scripts/credits.py check` measures every credit at 24 px from the font file
+([scripts/textwidth.py](../scripts/textwidth.py)). Test: `scripts/test_creditstrip.sh`.
 
 ## Left panel
 

@@ -41,6 +41,8 @@ namespace CCPassChart
 
 ACCPassChart::ACCPassChart()
 {
+	// Placed at canvas y 86 to 890; 30 px up (56 to 860, still in title safe) to clear the credit strip (868 at most).
+	LayoutOffset = FVector2D(0.f, -30.f);
 	Slot = ECCSlot::Card;
 	TransitionStyle = ECCTransitionStyle::WipeAndSlide;
 	TransitionDirection = ECCTransitionDirection::Up;
@@ -432,7 +434,8 @@ void ACCPassChart::RefreshContent()
 		? FString::Printf(TEXT("CMP/ATT %s   YDS %s   TD %s   INT %s"), *Totals[0], *Totals[1], *Totals[2], *Totals[3]) : FString()));
 	NoLocationText->SetText(FText::FromString(FString::Printf(TEXT("NO LOCATION %d"), ShownNoLocation)));
 	NoteText->SetText(FText::FromString(LegendNote));
-	CreditText->SetText(FText::FromString(ShownCredit));
+	// The credit is listed in the credit strip above the ticker, not on the card.
+	CreditText->SetText(FText::GetEmpty());
 	ReplayText->SetText(FText::FromString(ReplayTagText));
 	ApplyLook();
 	ApplyLayout();

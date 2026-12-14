@@ -6,7 +6,7 @@ public class CommonCourtBroadcast : ModuleRules
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 
-		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "DeveloperSettings", "ImageCore", "RenderCore" });
+		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "DeveloperSettings", "ImageCore", "RenderCore", "MediaAssets" });
 
 		// The motion check reads the editor's level viewport (what the operator actually sees).
 		if (Target.bBuildEditor)

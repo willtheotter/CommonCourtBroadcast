@@ -383,13 +383,7 @@ void ACCTicker::RebuildRun()
 			X += PartGap;
 			AddSeparator();
 		}
-		if (!ShownCredit.IsEmpty() && !ShownItems.IsEmpty())
-		{
-			X += ItemPadding;
-			AddPart(ShownCredit, StatusTextSize, StatusSpacing, KindStatus);
-			X += PartGap;
-			AddSeparator();
-		}
+		// The crawl's credit is listed in the credit strip above the ticker.
 	}
 
 	FString PreviousLeague;

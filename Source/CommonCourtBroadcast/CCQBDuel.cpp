@@ -294,7 +294,8 @@ void ACCQBDuel::RefreshContent()
 	}
 	AwayNoteText->SetText(FText::FromString(ShownAway.Note));
 	HomeNoteText->SetText(FText::FromString(ShownHome.Note));
-	CreditText->SetText(FText::FromString(ShownCredit));
+	// The credit is listed in the credit strip above the ticker, not on the card.
+	CreditText->SetText(FText::GetEmpty());
 	ReplayText->SetText(FText::FromString(ReplayTagText));
 	ApplyLook();
 	ApplyLayout();

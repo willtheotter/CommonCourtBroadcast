@@ -11,17 +11,18 @@ namespace CCLeftPanel
 {
 	constexpr float Pad = 20.f;
 	constexpr float EdgeHeight = 3.f;
-	constexpr float KickerY = 26.f;
-	constexpr float TitleY = 60.f;
-	constexpr float RuleY = 84.f;
-	constexpr float FirstRowY = 94.f;    // top of the first row
-	constexpr float RowStep = 49.f;      // 8 rows end at 486
-	constexpr float LastCreditY = 518.f;  // the credit's last line; lines above it every CreditStep
-	constexpr float CreditStep = 18.f;
-	constexpr float CreditGap = 6.f;      // between the last row and the credit
-	constexpr float TagW = 96.f;
-	constexpr float TagH = 26.f;
-	constexpr float BarH = 5.f;
+	// Every letter 24 px or more (house minimum): kicker and tag 24, title 30, labels 26, values 30, notes 24.
+	constexpr float KickerY = 24.f;
+	constexpr float TitleY = 58.f;
+	constexpr float RuleY = 80.f;
+	constexpr float FirstRowY = 86.f;    // top of the first row
+	constexpr float RowStep = 54.f;      // a two-line row (label, note under it); 7 of them end at 464
+	constexpr float LineRowStep = 44.f;  // a one-line row (no note, or a table row)
+	constexpr float BottomPad = 6.f;
+	constexpr float TagW = 112.f;
+	constexpr float TagH = 32.f;
+	constexpr float BarH = 4.f;
+	constexpr float KickerSize = 24.f, TitleSize = 30.f, LabelSize = 26.f, ValueSize = 30.f, NoteSize = 24.f, CellSize = 24.f;
 
 	constexpr int32 LayerPanel = 0;
 	constexpr int32 LayerBlocks = 1;
@@ -34,6 +35,8 @@ namespace CCLeftPanel
 
 ACCLeftPanel::ACCLeftPanel()
 {
+	// The placed centre is canvas y 521; 476 px tall and 27 px up: 256 to 732, clear of the lower third (740).
+	LayoutOffset = FVector2D(0.f, -27.f);
 	Slot = ECCSlot::Tower;   // the left side: shared with the leader tower, so only one of them is ever on air
 	TransitionStyle = ECCTransitionStyle::WipeAndSlide;
 	TransitionDirection = ECCTransitionDirection::FromLeft;
@@ -53,6 +56,10 @@ ACCLeftPanel::ACCLeftPanel()
 		ValueTexts.Add(MakeText(*FString::Printf(TEXT("Value%d"), i)));
 		NoteTexts.Add(MakeText(*FString::Printf(TEXT("Note%d"), i)));
 		Bars.Add(MakeBox(*FString::Printf(TEXT("Bar%d"), i)));
+	}
+	for (int32 i = 0; i < MaxTableRows * MaxCells; ++i)
+	{
+		CellTexts.Add(MakeText(*FString::Printf(TEXT("Cell%d_%d"), i / MaxCells, i % MaxCells)));
 	}
 	for (int32 i = 0; i < MaxCreditLines; ++i)
 	{
@@ -93,11 +100,13 @@ bool ACCLeftPanel::SplitCredit(const FString& Credit, int32 LineLen, TArray<FStr
 	return Lines.Num() <= MaxCreditLines;
 }
 
-int32 ACCLeftPanel::RowsFitting(int32 NumCreditLines)
+float ACCLeftPanel::RowHeight(const FRow& R)
 {
-	using namespace CCLeftPanel;
-	const float CreditTop = LastCreditY - (FMath::Max(NumCreditLines, 1) - 1) * CreditStep - 9.f;
-	return FMath::Clamp(FMath::FloorToInt32((CreditTop - CreditGap - FirstRowY) / RowStep), 0, MaxRows);
+	if ((R.IsTable() || R.Note.IsEmpty()) && R.Bar < 0.f)
+	{
+		return CCLeftPanel::LineRowStep;
+	}
+	return CCLeftPanel::RowStep + (R.Bar >= 0.f && !R.Note.IsEmpty() ? 6.f : 0.f);   // a bar sits under the note
 }
 
 void ACCLeftPanel::UpdateLeftPanel(const FString& Kicker, const FString& Title, const TArray<FString>& InRows, int32 Latest,
@@ -119,16 +128,10 @@ void ACCLeftPanel::UpdateLeftPanel(const FString& Kicker, const FString& Title, 
 		Refuse(TEXT("Credit is empty (the data's credit is always on air with it)"));
 		return;
 	}
-	TArray<FString> CreditLines;
-	if (!SplitCredit(C, CreditLineLength, CreditLines))
+	// No rows is allowed: a panel whose rows arrive as they happen (Game 7's key moments) starts with its header.
+	if (InRows.Num() > MaxRows)
 	{
-		Refuse(FString::Printf(TEXT("the credit doesn't fit %d lines of %d characters; credits are never cut"), MaxCreditLines, CreditLineLength));
-		return;
-	}
-	const int32 Fit = RowsFitting(CreditLines.Num());
-	if (InRows.Num() == 0 || InRows.Num() > Fit)
-	{
-		Refuse(FString::Printf(TEXT("%d rows; 1 to %d fit above a %d-line credit"), InRows.Num(), Fit, CreditLines.Num()));
+		Refuse(FString::Printf(TEXT("%d rows; 0 to %d"), InRows.Num(), MaxRows));
 		return;
 	}
 	if (Latest < 0 || Latest > InRows.Num())
@@ -147,10 +150,29 @@ void ACCLeftPanel::UpdateLeftPanel(const FString& Kicker, const FString& Title, 
 		}
 		FRow R;
 		R.Label = P[0].TrimStartAndEnd().ToUpper();
-		R.Value = P[1].TrimStartAndEnd();
-		R.Note = P[2].TrimStartAndEnd();
+		R.Value = P[1].TrimStartAndEnd().ToUpper();
+		R.Note = P[2].TrimStartAndEnd().ToUpper();
 		const FString B = P[3].TrimStartAndEnd();
-		if (R.Label.IsEmpty())
+		if (R.Label.StartsWith(TEXT("=")))
+		{
+			R.bHeading = true;
+			R.Label = R.Label.Mid(1).TrimStartAndEnd();
+		}
+		if (R.Note.StartsWith(TEXT("=")))
+		{
+			R.Note.Mid(1).ParseIntoArrayWS(R.Cells);
+			R.Note.Reset();
+			if (R.Cells.Num() == 0 || R.Cells.Num() > MaxCells)
+			{
+				Refuse(FString::Printf(TEXT("row %d has %d cells (1 to %d)"), i + 1, R.Cells.Num(), MaxCells));
+				return;
+			}
+			for (FString& Cell : R.Cells)
+			{
+				Cell = Cell.Left(3);
+			}
+		}
+		if (R.Label.IsEmpty() && !R.bHeading)
 		{
 			Refuse(FString::Printf(TEXT("row %d has no label"), i + 1));
 			return;
@@ -177,6 +199,20 @@ void ACCLeftPanel::UpdateLeftPanel(const FString& Kicker, const FString& Title, 
 		}
 		R.Value = R.Value.Left(10);
 		Parsed.Add(R);
+	}
+	{
+		float Height = FirstRowY + BottomPad;
+		int32 Tables = 0;
+		for (const FRow& R : Parsed)
+		{
+			Height += RowHeight(R);
+			Tables += R.IsTable() ? 1 : 0;
+		}
+		if (Height > PanelHeight || Tables > MaxTableRows)
+		{
+			Refuse(FString::Printf(TEXT("%d rows (%d table rows, %d at most) need %.0f px; the panel is %.0f"), Parsed.Num(), Tables, MaxTableRows, Height, PanelHeight));
+			return;
+		}
 	}
 	FString TitleOut;
 	if (TrimToWord(T.ToUpper(), 30, TitleOut))
@@ -211,7 +247,8 @@ void ACCLeftPanel::CommitLatestToShown()
 	ShownRows.Reset();
 	for (const FRow& R : Rows)
 	{
-		ShownRows.Add(FString::Printf(TEXT("%s|%s|%s"), *R.Label, R.Value.IsEmpty() ? CCLeftPanel::NotYet : *R.Value, *R.Note));
+		ShownRows.Add(FString::Printf(TEXT("%s%s|%s|%s"), R.bHeading ? TEXT("=") : TEXT(""), *R.Label, R.Value.IsEmpty() ? CCLeftPanel::NotYet : *R.Value,
+			R.IsTable() ? *(TEXT("=") + FString::Join(R.Cells, TEXT(" "))) : *R.Note));
 	}
 	bHasShown = true;
 }
@@ -235,11 +272,25 @@ void ACCLeftPanel::ApplyLook()
 	ApplyTextStyle(TitleText, Pal.Text);
 	for (int32 i = 0; i < MaxRows; ++i)
 	{
-		const bool bPending = Rows.IsValidIndex(i) && Rows[i].Value.IsEmpty();
-		ApplyTextStyle(LabelTexts[i], bPending ? Pal.TextDim : Pal.Text);
-		ApplyTextStyle(ValueTexts[i], bPending ? Pal.TextDim : Pal.Text);
+		const bool bDim = Rows.IsValidIndex(i) && (Rows[i].Value.IsEmpty() || Rows[i].bHeading);
+		ApplyTextStyle(LabelTexts[i], bDim ? Pal.TextDim : Pal.Text);
+		ApplyTextStyle(ValueTexts[i], bDim ? Pal.TextDim : Pal.Text);
 		ApplyTextStyle(NoteTexts[i], Pal.TextDim);
 		LabelTexts[i]->SetHorizSpacingAdjust(1.f);
+	}
+	{
+		int32 T = 0;
+		for (const FRow& R : Rows)
+		{
+			if (R.IsTable() && T < MaxTableRows)
+			{
+				for (int32 c = 0; c < MaxCells; ++c)
+				{
+					ApplyTextStyle(CellTexts[T * MaxCells + c], R.bHeading ? Pal.TextDim : Pal.Text);
+				}
+				++T;
+			}
+		}
 	}
 	for (UTextRenderComponent* T : CreditTexts)
 	{
@@ -263,11 +314,30 @@ void ACCLeftPanel::RefreshContent()
 		ValueTexts[i]->SetText(FText::FromString(bRow ? Rows[i].Value : FString()));
 		NoteTexts[i]->SetText(FText::FromString(bRow ? Rows[i].Note : FString()));
 	}
-	TArray<FString> Lines;
-	SplitCredit(ShownCredit, CreditLineLength, Lines);
+	{
+		int32 T = 0;
+		for (const FRow& R : Rows)
+		{
+			if (R.IsTable() && T < MaxTableRows)
+			{
+				for (int32 c = 0; c < MaxCells; ++c)
+				{
+					CellTexts[T * MaxCells + c]->SetText(FText::FromString(R.Cells.IsValidIndex(c) ? R.Cells[c] : FString()));
+				}
+				++T;
+			}
+		}
+		for (; T < MaxTableRows; ++T)
+		{
+			for (int32 c = 0; c < MaxCells; ++c)
+			{
+				CellTexts[T * MaxCells + c]->SetText(FText::GetEmpty());
+			}
+		}
+	}
 	for (int32 i = 0; i < MaxCreditLines; ++i)
 	{
-		CreditTexts[i]->SetText(FText::FromString(Lines.IsValidIndex(i) ? Lines[i] : FString()));
+		CreditTexts[i]->SetText(FText::GetEmpty());   // listed in the credit strip above the ticker
 	}
 	ApplyLook();
 	ApplyLayout();
@@ -289,39 +359,74 @@ void ACCLeftPanel::ApplyLayout()
 	PlaceBox(Panel, 0.f, 0.f, W, H, LayerPanel);
 	PlaceBox(TopEdge, 0.f, 0.f, W, EdgeHeight, LayerBlocks);
 
-	KickerText->SetWorldSize(18.f);
-	PlaceLabel(KickerText, Pad, KickerY, 18.f, EHTA_Left);
 	PlaceBox(TagPlate, W - Pad - TagW, KickerY - TagH * 0.5f, bTag ? TagW : 0.f, bTag ? TagH : 0.f, LayerBlocks);
-	TagText->SetWorldSize(18.f);
-	PlaceLabel(TagText, W - Pad - TagW * 0.5f, KickerY, 18.f, EHTA_Center);
-	TitleText->SetWorldSize(26.f);
+	TagText->SetWorldSize(KickerSize);
+	FitTextWidth(TagText, TagW - 12.f);
+	PlaceLabel(TagText, W - Pad - TagW * 0.5f, KickerY, KickerSize, EHTA_Center);
+	KickerText->SetWorldSize(KickerSize);
+	FitTextWidth(KickerText, W - 2.f * Pad - (bTag ? TagW + 10.f : 0.f));
+	PlaceLabel(KickerText, Pad, KickerY, KickerSize, EHTA_Left);
+	TitleText->SetWorldSize(TitleSize);
 	FitTextWidth(TitleText, W - 2.f * Pad);
-	PlaceLabel(TitleText, Pad, TitleY, 26.f, EHTA_Left);
+	PlaceLabel(TitleText, Pad, TitleY, TitleSize, EHTA_Left);
 	PlaceBox(Rule, Pad, RuleY, W - 2.f * Pad, 2.f, LayerBlocks);
 
+	// Table rows (a line score): label, then the cells in equal columns, the value last, all on one line.
+	const float LabelX = Pad + 8.f;
+	const float CellsX0 = LabelX + 66.f;
+	const float CellsX1 = W - Pad - 46.f;
+
 	bool bFramed = false;
+	float Top = FirstRowY;
+	int32 Table = 0;
 	for (int32 i = 0; i < MaxRows; ++i)
 	{
-		const float Top = FirstRowY + i * RowStep;
 		const bool bRow = Rows.IsValidIndex(i);
-		const bool bNote = bRow && !Rows[i].Note.IsEmpty();
-		// Label and value on the first line; the note under the label; the bar along the row's foot.
-		LabelTexts[i]->SetWorldSize(20.f);
-		FitTextWidth(LabelTexts[i], W - 2.f * Pad - 100.f);
-		PlaceLabel(LabelTexts[i], Pad + 8.f, Top + (bNote ? 13.f : 22.f), 20.f, EHTA_Left);
-		ValueTexts[i]->SetWorldSize(26.f);
-		FitTextWidth(ValueTexts[i], 96.f);
-		PlaceLabel(ValueTexts[i], W - Pad, Top + 20.f, 26.f, EHTA_Right);
-		NoteTexts[i]->SetWorldSize(18.f);
-		PlaceLabel(NoteTexts[i], Pad + 8.f, Top + 34.f, 18.f, EHTA_Left);
-		const float Bar = bRow ? Rows[i].Bar : -1.f;
-		const float BarW = Bar > 0.f ? FMath::Max(2.f, (W - 2.f * Pad - 8.f) * Bar) : 0.f;
-		PlaceBox(Bars[i], Pad + 8.f, Top + RowStep - BarH - 3.f, BarW, BarW > 0.f ? BarH : 0.f, LayerBlocks);
-		Bars[i]->SetVisibility(IsShowing() && BarW > 0.f);
-		if (bRow && ShownLatest == i + 1)
+		const FRow* R = bRow ? &Rows[i] : nullptr;
+		const bool bNote = R && !R->Note.IsEmpty();
+		const bool bIsTable = R && R->IsTable();
+		const float RowH = R ? RowHeight(*R) : LineRowStep;
+		const float LineY = Top + (bNote ? 17.f : RowH * 0.5f);
+
+		LabelTexts[i]->SetWorldSize(LabelSize);
+		FitTextWidth(LabelTexts[i], bIsTable ? CellsX0 - LabelX - 8.f : W - 2.f * Pad - 150.f);
+		PlaceLabel(LabelTexts[i], LabelX, LineY, LabelSize, EHTA_Left);
+		ValueTexts[i]->SetWorldSize(ValueSize);
+		FitTextWidth(ValueTexts[i], bIsTable ? W - Pad - CellsX1 - 6.f : 140.f);
+		PlaceLabel(ValueTexts[i], W - Pad, bNote ? Top + 22.f : LineY, (R && R->bHeading) ? CellSize : ValueSize, EHTA_Right);
+		NoteTexts[i]->SetWorldSize(NoteSize);
+		FitTextWidth(NoteTexts[i], W - 2.f * Pad - 8.f);
+		PlaceLabel(NoteTexts[i], LabelX, Top + 41.f, NoteSize, EHTA_Left);
+		if (bIsTable && Table < MaxTableRows)
 		{
-			PlaceBox(LatestFrame, Pad - 6.f, Top + 4.f, 4.f, RowStep - 8.f, LayerBlocks);
+			const int32 N = R->Cells.Num();
+			const float Step = (CellsX1 - CellsX0) / FMath::Max(N, 1);
+			for (int32 c = 0; c < MaxCells; ++c)
+			{
+				UTextRenderComponent* Cell = CellTexts[Table * MaxCells + c];
+				Cell->SetWorldSize(CellSize);
+				FitTextWidth(Cell, Step - 2.f);
+				PlaceLabel(Cell, CellsX0 + Step * (c + 0.5f), LineY, CellSize, EHTA_Center);
+			}
+			++Table;
+		}
+
+		const float Bar = R ? R->Bar : -1.f;
+		const float BarW = Bar > 0.f ? FMath::Max(2.f, (W - 2.f * Pad - 8.f) * Bar) : 0.f;
+		PlaceBox(Bars[i], LabelX, Top + RowH - BarH - 1.f, BarW, BarW > 0.f ? BarH : 0.f, LayerBlocks);
+		Bars[i]->SetVisibility(IsShowing() && BarW > 0.f);
+		if (R && ShownLatest == i + 1 && !R->bHeading)
+		{
+			PlaceBox(LatestFrame, Pad - 6.f, Top + 4.f, 4.f, RowH - 8.f, LayerBlocks);
 			bFramed = true;
+		}
+		Top += R ? RowH : 0.f;
+	}
+	for (; Table < MaxTableRows; ++Table)
+	{
+		for (int32 c = 0; c < MaxCells; ++c)
+		{
+			CellTexts[Table * MaxCells + c]->SetVisibility(false);
 		}
 	}
 	if (!bFramed)
@@ -330,14 +435,9 @@ void ACCLeftPanel::ApplyLayout()
 	}
 	LatestFrame->SetVisibility(IsShowing() && bFramed);
 
-	int32 NumCredit = 0;
+	// The credit is listed in the credit strip above the ticker, not drawn here.
 	for (UTextRenderComponent* T : CreditTexts)
 	{
-		NumCredit += T->Text.IsEmpty() ? 0 : 1;
-	}
-	for (int32 i = 0; i < MaxCreditLines; ++i)
-	{
-		CreditTexts[i]->SetWorldSize(15.f);
-		PlaceLabel(CreditTexts[i], Pad, LastCreditY - (NumCredit - 1 - i) * CreditStep, 15.f, EHTA_Left);
+		T->SetVisibility(false);
 	}
 }

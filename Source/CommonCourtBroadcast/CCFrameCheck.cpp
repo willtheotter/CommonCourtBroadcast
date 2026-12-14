@@ -3,6 +3,7 @@
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
 #include "CCBackdrop.h"
+#include "CCCreditStrip.h"
 #include "CCGraphicBase.h"
 #include "Components/SceneCaptureComponent2D.h"
 #include "Components/TextRenderComponent.h"
@@ -32,8 +33,9 @@ namespace CCFrameCheck
 	constexpr int32 MinJudgeHeight = 14; // shorter (the spray chart's 1B / HR labels) is too few rows to judge a shape
 	// Smallest letters allowed on air, px at 1920x1080 (the text's size, about its cap-to-descender height):
 	// credits and source lines, and everything else (body text, labels, legends).
-	constexpr float MinCreditPx = 15.f;
-	constexpr float MinBodyPx = 18.f;
+	// Every on-air letter, credits included, at least 24 px tall at 1920x1080 (ACCGraphicBase::MinTextPx).
+	constexpr float MinCreditPx = 24.f;
+	constexpr float MinBodyPx = 24.f;
 	constexpr float MinContrast = 40.f;  // luminance 0-255 between the darkest and brightest pixel of a box
 	constexpr float MaxInk = 0.72f;      // letters never fill this much of their box; a block does
 	constexpr float MinInk = 0.03f;
@@ -160,10 +162,39 @@ TArray<FString> UCCFrameCheck::CheckProgramText(const FString& ExpectOnAir, cons
 		Out.Add(TEXT("error|couldn't read the captured frame"));
 		return Out;
 	}
+	for (TActorIterator<ACCCreditStrip> It(World); It; ++It)
+	{
+		if (It->bOnAir)
+		{
+			Out.Add(FString::Printf(TEXT("@strip|%d|%s|%s"), It->ShownLines.Num(), *FString::Join(It->ShownLines, TEXT(" // ")).Replace(TEXT("|"), TEXT("/")),
+				*It->Overflow.Replace(TEXT("|"), TEXT("/"))));
+		}
+	}
 	if (Backdrop)
 	{
+		// The clip's brightness as it airs: every pixel that is black without the backdrop shows only the clip.
+		TArray<uint8> Lumas;
+		Lumas.Reserve(Pixels.Num());
+		double Sum = 0.0;
+		for (int32 i = 0; i < Pixels.Num(); ++i)
+		{
+			const FColor& Bare = PixelsNoBackdrop[i];
+			if (Bare.R + Bare.G + Bare.B <= 6)
+			{
+				const FColor& P = Pixels[i];
+				const uint8 L = uint8(FMath::Clamp(0.299f * P.R + 0.587f * P.G + 0.114f * P.B, 0.f, 255.f));
+				Lumas.Add(L);
+				Sum += L;
+			}
+		}
+		if (Lumas.Num() > 0)
+		{
+			Lumas.Sort();
+			Backdrop->MeanLuma = float(Sum / Lumas.Num());
+			Backdrop->MaxLuma = Lumas[FMath::Min(Lumas.Num() - 1, int32(Lumas.Num() * 0.999))];   // ignore single hot pixels
+		}
 		Out.Add(FString::Printf(TEXT("@backdrop|%s|%.0f|%.0f|%s"), *Backdrop->ShownFile, Backdrop->MeanLuma, Backdrop->MaxLuma,
-			Backdrop->bCreditShown ? TEXT("credit shown") : TEXT("credit hidden under a graphic")));
+			*Backdrop->ShownCredit));
 	}
 
 	const FString Dir = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("CCChecks"));
@@ -309,6 +340,14 @@ TArray<FString> UCCFrameCheck::CheckProgramText(const FString& ExpectOnAir, cons
 				// One thin letter ("1", "I"): tall enough, too narrow to judge the shape; its ink still counts for overlap.
 				Verdict = TEXT("NARROW");
 			}
+			{
+				// House style: all caps. A lower-case letter on air fails whatever the pixels show.
+				const FString S = Text->Text.ToString();
+				if (!S.Equals(S.ToUpper(), ESearchCase::CaseSensitive))
+				{
+					Verdict = TEXT("CASE");
+				}
+			}
 			Problems += Verdict != TEXT("OK") && Verdict != TEXT("NARROW");
 			Out.Add(FString::Printf(TEXT("%s|%.2f|%.1f|%s|%s%s"), *Head, Ink, Switches, *Verdict,
 				InkLeft >= 0 ? *FString::Printf(TEXT("%d,%d"), InkLeft, InkRight) : TEXT(""), *SizeField));
@@ -402,8 +441,13 @@ TArray<FString> UCCFrameCheck::CheckProgramText(const FString& ExpectOnAir, cons
 			++Problems;
 			Out.Add(FString::Printf(TEXT("@emptyplate|%s|%s"), *Graphic->GetName(), *RectText(Covered)));
 		}
-		if (Graphic->bOnAir && Graphic->Slot != ECCSlot::Backdrop)
+		if (Graphic->bOnAir && !ACCGraphicBase::IsFurniture(Graphic->Slot))
 		{
+			// Every graphic on air carries a credit for its data, listed in the credit strip (slates carry theirs as lines).
+			if (Graphic->Slot != ECCSlot::Slate)
+			{
+				Out.Add(FString::Printf(TEXT("@credit|%s|%s"), *Graphic->GetName(), *Graphic->GetOnAirCredit().Replace(TEXT("|"), TEXT("/")).Replace(TEXT("\r"), TEXT("")).Replace(TEXT("\n"), TEXT(" ;; "))));
+			}
 			int32 Index = Expected.IndexOfByPredicate([&](const FString& E) { return Matches(Graphic, E); });
 			if (Index != INDEX_NONE)
 			{

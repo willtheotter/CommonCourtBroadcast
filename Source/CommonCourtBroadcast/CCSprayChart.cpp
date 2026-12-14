@@ -43,6 +43,8 @@ namespace CCSprayChart
 
 ACCSprayChart::ACCSprayChart()
 {
+	// Placed at canvas y 86 to 890; 30 px up (56 to 860, still in title safe) to clear the credit strip (868 at most).
+	LayoutOffset = FVector2D(0.f, -30.f);
 	Slot = ECCSlot::Card;
 	TransitionStyle = ECCTransitionStyle::WipeAndSlide;
 	TransitionDirection = ECCTransitionDirection::Up;
@@ -340,27 +342,9 @@ void ACCSprayChart::RefreshContent()
 	TotalsText->SetText(FText::FromString(ShownTotalsLine));
 	NoLocationText->SetText(FText::FromString(FString::Printf(TEXT("NO LOCATION %d"), ShownNoLocation)));
 
-	// The notice on two lines, split at the space nearest the middle.
-	FString L1 = ShownCredit, L2;
-	if (ShownCredit.Len() > 90)
-	{
-		const int32 Mid = ShownCredit.Len() / 2;
-		int32 Best = INDEX_NONE;
-		for (int32 i = 0; i < ShownCredit.Len(); ++i)
-		{
-			if (ShownCredit[i] == ' ' && (Best == INDEX_NONE || FMath::Abs(i - Mid) < FMath::Abs(Best - Mid)))
-			{
-				Best = i;
-			}
-		}
-		if (Best != INDEX_NONE)
-		{
-			L1 = ShownCredit.Left(Best);
-			L2 = ShownCredit.Mid(Best + 1);
-		}
-	}
-	CreditText1->SetText(FText::FromString(L1));
-	CreditText2->SetText(FText::FromString(L2));
+	// The credit is listed in the credit strip above the ticker, not on the card.
+	CreditText1->SetText(FText::GetEmpty());
+	CreditText2->SetText(FText::GetEmpty());
 	ReplayText->SetText(FText::FromString(ReplayTagText));
 	ApplyLook();
 	ApplyLayout();

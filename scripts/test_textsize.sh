@@ -40,10 +40,9 @@ up CCStatCard UpdateStatCard "$(py g7.py card)"
 up CCTicker UpdateCrawl "$(py on_this_day.py 06-19)"
 frame g7 CCScoreBug CCStatCard CCTicker
 
-step "2/8 Kobe's 81: shot chart (the full game), ticker"
+step "2/8 Kobe's 81: shot chart (the full game); no sports crawl on Jan. 22, 2006"
 up CCShotChart UpdateShotChart "$(py replay_shotchart.py --payload-period 4)"
-up CCTicker UpdateCrawl "$(py on_this_day.py 01-22)"
-frame kobe CCShotChart CCTicker
+frame kobe CCShotChart
 
 step "3/8 Rams-Chiefs: football bug (final), pass chart (Mahomes), ticker"
 up CCFootballBug UpdateFootballBug "$(py rams_chiefs.py bug --final)"
@@ -73,10 +72,9 @@ step "7/8 World Series Game 1: spray chart, both teams (the most balls in play)"
 up CCSprayChart UpdateSprayChart "$(py ws_g1.py spray --team both)"
 frame ws-spray CCSprayChart
 
-step "8/8 Daytona 500: leader tower (official finish), photo finish card, ticker"
+step "8/8 Daytona 500: leader tower (official finish), photo finish card; no sports crawl on Feb. 21, 2016"
 up CCLeaderTower UpdateLeaderTower "$(py daytona16.py tower --final)"
 up CCPhotoFinish UpdatePhotoFinish "$(py daytona16.py finish)"
-up CCTicker UpdateCrawl "$(py on_this_day.py 02-21)"
-frame daytona CCLeaderTower CCPhotoFinish CCTicker
+frame daytona CCLeaderTower CCPhotoFinish
 
 finish

@@ -35,7 +35,7 @@ check_call "$OBJ" TakeIn '{}'
 sleep 1
 expect "$OBJ" bOnAir True
 expect "$OBJ" Slot Tower
-expect "$OBJ" CanvasRect "96,256,400,530"   # the docs' placement, rotation Z -90
+expect "$OBJ" CanvasRect "96,256,400,476"   # the docs' placement, rotation Z -90
 expect "$OBJ" bInTitleSafe True
 echo "  $(read_prop "$OBJ" LastTakeIn)"
 expect "$OBJ" ShownTitle "DAYTONA 500"

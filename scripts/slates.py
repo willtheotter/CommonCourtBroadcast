@@ -4,7 +4,7 @@ only from the data files (data/classics/*.json, data/on_this_day.json, and Kobe'
 
     scripts/slates.py open g7|kobe|rams|sb51|ws|nlcs|daytona    # CLASSIC · <event> · <date> · <venue>, REPLAY tag
     scripts/slates.py credits                                   # DATA CREDITS: every credit line, in full
-    ... open <classic> --photos / credits --photos              # with the background photo credits
+    ... open <classic> --photos / credits --photos              # with the background clip credits
                                                                 # (scripts/backgrounds.py) as lines
     scripts/slates.py check                                     # prints each slate's one-line form; exits 1 on a problem
 """

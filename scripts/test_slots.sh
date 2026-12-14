@@ -17,19 +17,19 @@ rc_up || exit 1
 # class, slot, expected canvas rect "x,y,w,h" (docs placements; the shot chart includes its REPLAY tag)
 GRAPHICS=(
   "CCScoreBug|bug|96,54,800,186"
-  "CCLowerThird|lower-third|96,800,1100,140"
+  "CCLowerThird|lower-third|96,740,1100,120"
   "CCStatCard|card|1184,220,640,500"
-  "CCShotChart|card|1224,86,600,804"
+  "CCShotChart|card|1224,56,600,804"
   "CCTicker|ticker|96,966,1728,56"
   "CCFootballBug|bug|96,54,760,110"
   "CCBaseballBug|bug|96,54,760,110"
-  "CCSprayChart|card|1224,86,600,804"
+  "CCSprayChart|card|1224,56,600,804"
   "CCPitchSequence|card|1184,156,640,564"
-  "CCLeaderTower|left|96,256,400,530"
-  "CCLeftPanel|left|96,256,400,530"
+  "CCLeaderTower|left|96,256,400,476"
+  "CCLeftPanel|left|96,256,400,476"
   "CCSlate|slate|96,54,1728,972"
   "CCPhotoFinish|card|1184,156,640,564"
-  "CCPassChart|card|1224,86,600,804"
+  "CCPassChart|card|1224,56,600,804"
   "CCQBDuel|card|1184,156,640,564"
 )
 # obj CLASS: the placed actor's path, or nothing (bash 3.2 on macOS: no associative arrays)

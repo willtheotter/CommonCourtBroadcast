@@ -35,18 +35,23 @@ class COMMONCOURTBROADCAST_API ACCLeftPanel : public ACCGraphicBase
 public:
 	static constexpr int32 MaxRows = 8;
 	static constexpr int32 MaxCreditLines = 4;
+	static constexpr int32 MaxTableRows = 4;
+	static constexpr int32 MaxCells = 12;
 
 	ACCLeftPanel();
 
 	/**
 	 * Sets the whole panel in one call.
 	 *  - Kicker: e.g. "KEY MOMENTS". Title (required): e.g. "2016 NBA FINALS · GAME 7".
-	 *  - Rows: 1-8 of "label|value|note|bar": label required; value may be empty (drawn dim, "—": not yet);
+	 *  - Rows: 0-7 of "label|value|note|bar" (none: the header alone, for rows that arrive as things happen): label required; value may be empty (drawn dim, "—": not yet);
 	 *    note may be empty; bar empty or a number 0-1 (a bar under the row, e.g. points by quarter of 81).
+	 *    A table (a line score): a note "=c1 c2 ... cN" (up to 12 cells) draws the cells in N equal columns on the
+	 *    label's line, the value last (e.g. R); a label starting "=" makes a heading row for those columns
+	 *    ("=|R|=1 2 3 4 5 6 7 8 9 10": no label, dim). Table rows are one line, so they are shorter.
 	 *  - Latest: the 1-based row to frame (the newest), or 0.
-	 *  - Tag: e.g. "REPLAY", or "". Credit (required): the data's credit, drawn in full on up to four lines.
-	 * Refused (logged, nothing changes) on an empty title or credit, no rows, more rows than fit above the credit,
-	 * a row without a label, a bar outside 0-1, Latest outside 0..rows, or a credit too long for four lines.
+	 *  - Tag: e.g. "REPLAY", or "". Credit (required): the data's credit, listed in the credit strip above the ticker.
+	 * Refused (logged, nothing changes) on an empty title or credit, more rows than fit the panel, a row without a
+	 * label, more than 12 cells, a bar outside 0-1, or Latest outside 0..rows. Every letter is 24 px or more.
 	 */
 	UFUNCTION(BlueprintCallable, CallInEditor, Category = "LeftPanel")
 	void UpdateLeftPanel(const FString& Kicker, const FString& Title, const TArray<FString>& Rows, int32 Latest,
@@ -94,13 +99,17 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "LeftPanel|Components")
 	TArray<TObjectPtr<UTextRenderComponent>> CreditTexts;
 
+	/** Table cells: MaxCells per table row, for up to MaxTableRows rows. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "LeftPanel|Components")
+	TArray<TObjectPtr<UTextRenderComponent>> CellTexts;
+
 	// ---------- Layout (px) ----------
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "LeftPanel|Layout", meta = (ClampMin = "100"))
 	float PanelWidth = 400.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "LeftPanel|Layout", meta = (ClampMin = "100"))
-	float PanelHeight = 530.f;
+	float PanelHeight = 476.f;
 
 	/** Characters per credit line at 15 px in 360 px (four lines at most; a longer credit is refused). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "LeftPanel|Data", meta = (ClampMin = "10"))
@@ -139,11 +148,14 @@ private:
 	{
 		FString Label, Value, Note;
 		float Bar = -1.f;
+		bool bHeading = false;
+		TArray<FString> Cells;
+		bool IsTable() const { return Cells.Num() > 0; }
 	};
 	/** Word-wrapped lines of at most LineLen characters; false if a word is longer or it takes more than MaxCreditLines. */
 	static bool SplitCredit(const FString& Credit, int32 LineLen, TArray<FString>& Lines);
-	/** How many rows fit above a credit of NumCreditLines lines. */
-	static int32 RowsFitting(int32 NumCreditLines);
+	/** A row's height: one line for a table row or a row without a note, two otherwise. */
+	static float RowHeight(const FRow& R);
 	void PlaceLabel(UTextRenderComponent* Text, float X, float Y, float Size, EHorizTextAligment Align) const;
 
 	UPROPERTY(Transient)

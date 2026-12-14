@@ -1,18 +1,7 @@
 {
  "credit": "News: Wikipedia, Current events portal, CC BY-SA 4.0",
  "license": "CC BY-SA 4.0",
- "note": "That day's news from Wikipedia's Current events portal page for each Classic's date, at the revision given. Each item keeps the page's text (wiki markup removed, links shown as their text); source_excerpt true means it is the first 125 characters of a longer item, and the headline uses only what the excerpt says. Skipped by rule: attacks, armed conflict, disasters, deaths, crimes, and the Classic game itself. Tags are the page's own section names (NEWS where a page has no sections). Checked 2026-12-12; Feb 5, 2017 and Oct 17, 2025 added 2026-12-12 from the page wikitext (full item text, so no excerpts).",
- "tags": {
-  "Arts and culture": "CULTURE",
-  "International relations": "WORLD",
-  "Politics and elections": "POLITICS",
-  "Sport": "SPORTS",
-  "Sports": "SPORTS",
-  "Business and economy": "BUSINESS",
-  "Science and technology": "SCIENCE",
-  "Law and crime": "LAW",
-  "": "NEWS"
- },
+ "note": "Sports news only: each item is from the Sports (or Sport) section of Wikipedia's Current events portal page for the Classic's date, at the revision given, and nothing else. Each item keeps the page's text (wiki markup removed, links shown as their text) and a caps headline using only its words; each is verified against this project's own Classic data or a Wikipedia article at a fixed revision (\"verified\"). A date with fewer than 3 sports items shows what exists (\"why_fewer\" says why); a date with none shows no crawl. Never filled with other news. Items about the Classic itself are kept: they are that day's sports news. Checked 2026-12-13 (every page's current revision is the one given).",
  "dates": {
   "06-19": {
    "classic": "2016 NBA Finals Game 7",
@@ -23,49 +12,36 @@
     "timestamp": "2022-07-21T07:02:53Z",
     "url": "https://en.wikipedia.org/w/index.php?title=Portal:Current_events/2016_June_19&oldid=1099526525"
    },
-   "skipped": "2 disasters, 1 law and crime (clashes), 2 Wukan items on arrests and policing, the NBA Finals (the Classic)",
    "items": [
     {
-     "tag": "POLITICS",
-     "section": "Politics and elections",
-     "topic": "Italian local elections, 2016",
-     "text": "ROME VOTES IN A RUNOFF ELECTION FOR A NEW MAYOR",
-     "source_text": "Voters in the Italian capital of Rome go to the polls for a runoff election to select a new Mayor of Rome with exit polls",
-     "source_excerpt": true
-    },
-    {
-     "tag": "WORLD",
-     "section": "International relations",
-     "topic": "Japan–United States relations",
-     "text": "OVER 50,000 PROTEST IN NAHA, OKINAWA, AGAINST THE U.S. MILITARY PRESENCE",
-     "source_text": "Over 50,000 people protest in Okinawa capital Naha against U.S. military presence on the Japanese island, spurred on by last",
-     "source_excerpt": true
-    },
-    {
-     "tag": "CULTURE",
-     "section": "Arts and culture",
-     "topic": "Pan-Orthodox Council",
-     "text": "PAN-ORTHODOX COUNCIL, THE FIRST OF ITS KIND IN A MILLENNIUM, OPENS ON CRETE",
-     "source_text": "A gathering of Eastern Orthodox Churches, the first of its kind in a millennium, opens on the Greek island of Crete. However,",
-     "source_excerpt": true
-    },
-    {
-     "tag": "POLITICS",
-     "section": "Politics and elections",
-     "topic": "Wukan protests",
-     "text": "THOUSANDS ARE REPORTED TO HAVE MARCHED IN THE VILLAGE OF WUKAN, GUANGDONG, CHINA",
-     "source_text": "Thousands of people are reported to have spontaneously marched in southern China's village of Wukan in Guangdong province",
-     "source_excerpt": true
+     "tag": "SPORTS",
+     "section": "Sport",
+     "topic": "Golf",
+     "text": "DUSTIN JOHNSON WINS THE 2016 U.S. OPEN, HIS FIRST MAJOR",
+     "source_text": "In golf, American golfer Dustin Johnson wins the 2016 U.S. Open, his first major.",
+     "verified": [
+      {
+       "article": "2016 U.S. Open (golf)",
+       "revid": 1362448060,
+       "says": "Dustin Johnson won his first major championship."
+      }
+     ]
     },
     {
      "tag": "SPORTS",
      "section": "Sport",
-     "topic": "",
-     "text": "DUSTIN JOHNSON WINS THE 2016 U.S. OPEN, HIS FIRST MAJOR",
-     "source_text": "In golf, American golfer Dustin Johnson wins the 2016 U.S. Open, his first major.",
-     "source_excerpt": false
+     "topic": "Basketball",
+     "text": "CAVALIERS BEAT THE WARRIORS IN SEVEN GAMES TO WIN THE 2016 NBA CHAMPIONSHIP",
+     "source_text": "In basketball, the Cleveland Cavaliers beat the Golden State Warriors in seven games to win the 2016 NBA Championship. Cleveland, winning its first NBA title in the franchise's 45-year history, also became the first NBA team to rally from a 3-1 deficit and win the crown. Tonight's victory also ends the 52-year title drought of Cleveland's major sports teams; in 1964, the Cleveland Browns shut out the Baltimore Colts for the NFL title. Cleveland's LeBron James is unanimously voted the Most Valuable Player of the NBA Finals, his third such award. ,",
+     "verified": [
+      {
+       "data": "data/classics/nba_finals_2016_g7.json",
+       "says": "Cleveland 93, Golden State 89 in Game 7 of the 2016 NBA Finals (scripts/verify_g7.py)"
+      }
+     ]
     }
-   ]
+   ],
+   "why_fewer": "The Sports section has two items."
   },
   "01-22": {
    "classic": "Kobe Bryant's 81",
@@ -76,25 +52,8 @@
     "timestamp": "2026-03-14T02:53:01Z",
     "url": "https://en.wikipedia.org/w/index.php?title=Portal:Current_events/2006_January_22&oldid=1343405469"
    },
-   "skipped": "the gas pipeline explosions (sabotage), Kobe Bryant's 81 (the Classic). The page has only 4 items, so 2 are shown.",
-   "items": [
-    {
-     "tag": "NEWS",
-     "section": "",
-     "topic": "",
-     "text": "EVO MORALES IS INAUGURATED AS BOLIVIA'S FIRST INDIGENOUS AMERICAN PRESIDENT",
-     "source_text": "Evo Morales is inaugurated as President of Bolivia, becoming the country's first indigenous American president. (ABC News)",
-     "source_excerpt": false
-    },
-    {
-     "tag": "NEWS",
-     "section": "",
-     "topic": "",
-     "text": "BRITISH DIPLOMATS ARE ACCUSED OF SPYING ON RUSSIA USING A FAKE ROCK",
-     "source_text": "British diplomats are accused of spying on Russia using a fake rock. (BBC)",
-     "source_excerpt": false
-    }
-   ]
+   "items": [],
+   "why_fewer": "The page at this revision has no sections at all, so it has no Sports section; nothing is shown. (Its Kobe Bryant line is outside any Sports section.)"
   },
   "11-19": {
    "classic": "Rams 54, Chiefs 51",
@@ -105,41 +64,22 @@
     "timestamp": "2024-11-07T21:49:14Z",
     "url": "https://en.wikipedia.org/w/index.php?title=Portal:Current_events/2018_November_19&oldid=1256031734"
    },
-   "skipped": "Ghosn's arrest, a disaster, a sentencing, a shooting, an asylum ruling, the Maldives item (its excerpt stops before saying what it rejoins), the White House press guidelines, Rams 54, Chiefs 51 (the Classic)",
    "items": [
     {
-     "tag": "SCIENCE",
-     "section": "Science and technology",
-     "topic": "Exploration of Mars",
-     "text": "NASA SELECTS JEZERO CRATER AS THE LANDING SITE FOR THE MARS 2020 ROVER",
-     "source_text": "NASA selects Jezero crater on Mars as the landing site for the Mars 2020 rover. The crater was once a large lake and may hold",
-     "source_excerpt": true
-    },
-    {
-     "tag": "BUSINESS",
-     "section": "Business and economy",
-     "topic": "",
-     "text": "TURKSTREAM'S 930-KM OFFSHORE SECTION, BETWEEN RUSSIA AND TURKEY, IS COMPLETED",
-     "source_text": "The 930-km offshore section of the TurkStream gas pipeline, between Russia and Turkey, is completed. (Bloomberg)",
-     "source_excerpt": false
-    },
-    {
-     "tag": "BUSINESS",
-     "section": "Business and economy",
-     "topic": "",
-     "text": "DAVID'S BRIDAL FILES FOR CHAPTER 11 BANKRUPTCY",
-     "source_text": "David's Bridal files for Chapter 11 bankruptcy. (USA Today)",
-     "source_excerpt": false
-    },
-    {
-     "tag": "LAW",
-     "section": "Law and crime",
-     "topic": "CNN v. Trump",
-     "text": "CNN DROPS ITS LAWSUIT AFTER THE WHITE HOUSE RESTORES JIM ACOSTA'S PRESS PASS",
-     "source_text": "CNN drops its lawsuit against the Trump administration after the White House restores reporter Jim Acosta's press pass. (The",
-     "source_excerpt": true
+     "tag": "SPORTS",
+     "section": "Sports",
+     "topic": "2018 NFL season",
+     "text": "LOS ANGELES RAMS DEFEAT THE KANSAS CITY CHIEFS 54-51 ON MONDAY NIGHT FOOTBALL",
+     "source_text": "The Los Angeles Rams defeat the Kansas City Chiefs 54–51 on Monday Night Football in the third-highest scoring NFL game in history.",
+     "verified": [
+      {
+       "data": "data/classics/rams_chiefs_2018.json",
+       "says": "final score Rams 54, Chiefs 51 (nflverse; scripts/verify_rams_chiefs.py)"
+      }
+     ]
     }
-   ]
+   ],
+   "why_fewer": "The Sports section has one item."
   },
   "02-05": {
    "classic": "Super Bowl LI",
@@ -150,55 +90,47 @@
     "timestamp": "2024-10-19T01:51:50Z",
     "url": "https://en.wikipedia.org/w/index.php?title=Portal:Current_events/2017_February_5&oldid=1251963717"
    },
-   "skipped": "1 disaster (avalanches), 1 law and crime (arrests), 1 report on undisclosed airstrikes, Super Bowl LI and Brady's MVP award (the Classic)",
    "items": [
     {
-     "tag": "POLITICS",
-     "section": "Politics and elections",
-     "topic": "U.S. immigration suspension, State of Washington v. Trump",
-     "text": "TRAVEL BAN REMAINS SUSPENDED AS THE NINTH CIRCUIT DENIES THE JUSTICE DEPARTMENT'S REQUEST",
-     "source_text": "Trump's travel ban remains suspended as the U.S. Court of Appeals for the Ninth Circuit denies the Justice Department's request to stay the ruling which blocks major portions of the executive order.",
-     "source_excerpt": false
-    },
-    {
-     "tag": "POLITICS",
-     "section": "Politics and elections",
-     "topic": "U.S. immigration suspension, State of Washington v. Trump",
-     "text": "IRAN ALLOWS VISAS FOR THE UNITED STATES WRESTLING TEAM AT THE 2017 WORLD CUP",
-     "source_text": "Following the court's suspension of the travel ban, Iran allows visas for the United States men's freestyle wrestling team to compete in the 2017 World Cup.",
-     "source_excerpt": false
-    },
-    {
-     "tag": "POLITICS",
-     "section": "Politics and elections",
-     "topic": "2017 Romanian protests",
-     "text": "MORE THAN 600,000 PEOPLE PROTEST IN ROMANIA AGAINST THE GRINDEANU GOVERNMENT",
-     "source_text": "More than 600,000 people protest in dozens of cities in Romania and diaspora against Grindeanu Government.",
-     "source_excerpt": false
-    },
-    {
-     "tag": "POLITICS",
-     "section": "Politics and elections",
-     "topic": "",
-     "text": "SERBS TEAR DOWN A WALL IN MITROVICA AFTER EUROPEAN UNION AND UNITED STATES MEDIATION",
-     "source_text": "Following diplomatic mediation by the European Union and the United States, minority Serbs tear down a concrete wall in Mitrovica. The city's majority Albanians regarded the wall as a provocation.",
-     "source_excerpt": false
-    },
-    {
-     "tag": "POLITICS",
-     "section": "Politics and elections",
-     "topic": "",
-     "text": "LIECHTENSTEIN GENERAL ELECTION: A COALITION GOVERNMENT UNDER PRIME MINISTER ADRIAN HASLER",
-     "source_text": "The Liechtenstein general election, 2017 took place in Liechtenstein resulting in a Progressive Citizens' Party and Patriotic Union coalition government under Prime Minister Adrian Hasler.",
-     "source_excerpt": false
+     "tag": "SPORTS",
+     "section": "Sports",
+     "topic": "Super Bowl LI",
+     "text": "PATRIOTS DEFEAT THE FALCONS 34-28 IN THE FIRST SUPER BOWL TO GO INTO OVERTIME",
+     "source_text": "The New England Patriots defeat the Atlanta Falcons 34–28, in the first game in Super Bowl history to go into overtime.",
+     "verified": [
+      {
+       "data": "data/classics/super_bowl_51.json",
+       "says": "final 34-28 in overtime (nflverse and Wikipedia, \"Super Bowl LI\"; scripts/verify_sb51.py)"
+      }
+     ]
     },
     {
      "tag": "SPORTS",
      "section": "Sports",
-     "topic": "In association football",
-     "text": "CAMEROON WINS THE 2017 AFRICA CUP OF NATIONS WITH A 2–1 VICTORY OVER EGYPT",
+     "topic": "Super Bowl LI",
+     "text": "TOM BRADY WINS HIS FOURTH SUPER BOWL MOST VALUABLE PLAYER AWARD",
+     "source_text": "Tom Brady, the quarterback for the New England Patriots, wins his fourth Most Valuable Player award, the most won by any player. Brady joins Charles Haley as the only players to be on five Super Bowl-winning teams.",
+     "verified": [
+      {
+       "article": "Super Bowl Most Valuable Player",
+       "revid": 1386561591,
+       "says": "Tom Brady ... five Super Bowl MVP awards (four with the New England Patriots and one with the Tampa Bay Buccaneers): Super Bowl LI's was his fourth."
+      }
+     ]
+    },
+    {
+     "tag": "SPORTS",
+     "section": "Sports",
+     "topic": "Association football",
+     "text": "CAMEROON WINS THE 2017 AFRICA CUP OF NATIONS, 2-1 OVER EGYPT",
      "source_text": "Cameroon wins the 2017 Africa Cup of Nations with a 2–1 victory over Egypt.",
-     "source_excerpt": false
+     "verified": [
+      {
+       "article": "2017 Africa Cup of Nations final",
+       "revid": 1390159097,
+       "says": "Cameroon ... to record a 2–1 win (over Egypt, 5 February 2017)."
+      }
+     ]
     }
    ]
   },
@@ -211,33 +143,22 @@
     "timestamp": "2025-01-31T22:13:01Z",
     "url": "https://en.wikipedia.org/w/index.php?title=Portal:Current_events/2024_October_25&oldid=1273130348"
    },
-   "skipped": "11 armed conflict and attack items, 2 disasters (a storm, an E. coli outbreak), a sentencing, a shooting, Freeman's grand slam (the Classic). 3 items are left.",
    "items": [
     {
-     "tag": "POLITICS",
-     "section": "Politics and elections",
-     "topic": "2024 Kiribati presidential election",
-     "text": "KIRIBATI VOTES FOR PRESIDENT AMONG THREE CANDIDATES, INCLUDING INCUMBENT TANETI MAAMAU",
-     "source_text": "Citizens of Kiribati vote for the President between three candidates, incumbent Taneti Maamau, Bautaake Beia from the Tobwaan",
-     "source_excerpt": true
-    },
-    {
-     "tag": "POLITICS",
-     "section": "Politics and elections",
-     "topic": "",
-     "text": "ONTARIO PLANS TO BAN INTERNATIONAL STUDENTS FROM MEDICAL SCHOOLS",
-     "source_text": "Ontario Premier Doug Ford's government announces that Ontario is planning to ban international students from medical schools",
-     "source_excerpt": true
-    },
-    {
-     "tag": "LAW",
-     "section": "Law and crime",
-     "topic": "2024 CrowdStrike-related IT outages",
-     "text": "DELTA AIR LINES FILES A LAWSUIT AGAINST CROWDSTRIKE AFTER ITS GLOBAL OUTAGES IN JULY",
-     "source_text": "Delta Air Lines files a lawsuit against cybersecurity company CrowdStrike after Crowdstrike's global outages in July forced th",
-     "source_excerpt": true
+     "tag": "SPORTS",
+     "section": "Sports",
+     "topic": "2024 World Series",
+     "text": "FREDDIE FREEMAN HITS THE FIRST WALK-OFF GRAND SLAM IN WORLD SERIES HISTORY",
+     "source_text": "In baseball, Los Angeles Dodgers first baseman Freddie Freeman hits the first ever walk-off grand slam in World Series history to win the first game of the 2024 World Series against the New York Yankees.",
+     "verified": [
+      {
+       "data": "data/classics/ws_2024_g1.json",
+       "says": "Freeman's grand slam in the bottom of the 10th ends Game 1 (Retrosheet; scripts/verify_ws_g1.py)"
+      }
+     ]
     }
-   ]
+   ],
+   "why_fewer": "The Sports section has one item."
   },
   "10-17": {
    "classic": "2025 NLCS Game 4",
@@ -248,25 +169,8 @@
     "timestamp": "2025-11-24T02:49:45Z",
     "url": "https://en.wikipedia.org/w/index.php?title=Portal:Current_events/2025_October_17&oldid=1323850341"
    },
-   "skipped": "Only 2 items fit the rules: the rest of the page is armed conflict (6), disasters (4) and law and crime about a killing, a sabotage case, a gun threat and corruption charges (4)",
-   "items": [
-    {
-     "tag": "LAW",
-     "section": "Law and crime",
-     "topic": "Hijab and burka controversies in Europe",
-     "text": "THE PORTUGUESE PARLIAMENT APPROVES A BAN ON FACE VEILS",
-     "source_text": "The Portuguese parliament approves a ban on face veils for \"gender or religious\" reasons and making it punishable by up to €2,000. The bill, promoted by right-wing party Chega, is passed to President Marcelo Rebelo de Sousa for review.",
-     "source_excerpt": false
-    },
-    {
-     "tag": "POLITICS",
-     "section": "Politics and elections",
-     "topic": "",
-     "text": "MONGOLIAN PRIME MINISTER GOMBOJAVYN ZANDANSHATAR IS OUSTED BY THE STATE GREAT KHURAL",
-     "source_text": "Mongolian prime minister Gombojavyn Zandanshatar is ousted by the State Great Khural after four months in power.",
-     "source_excerpt": false
-    }
-   ]
+   "items": [],
+   "why_fewer": "The page at this revision has no Sports section; nothing is shown."
   },
   "02-21": {
    "classic": "2016 Daytona 500",
@@ -277,47 +181,12 @@
     "timestamp": "2023-01-05T11:03:25Z",
     "url": "https://en.wikipedia.org/w/index.php?title=Portal:Current_events/2016_February_21&oldid=1131709839"
    },
-   "skipped": "5 armed conflict and attack items, a cyclone, 3 law and crime items, the Syria ceasefire talks, Germany and Tunisia (militants), Macedonia's border and elections, North Korea's army chief, a Lebanese resignation over Hezbollah, Boris Johnson (the excerpt stops before saying which side), the Daytona 500 (the Classic)",
-   "items": [
+   "items": [],
+   "why_fewer": "The Sports section's one item gives Denny Hamlin's margin as 0.011 seconds; the race data (Wikipedia, \"2016 Daytona 500\", and the photo-finish card) has 0.010. It fails verification, so nothing is shown.",
+   "excluded": [
     {
-     "tag": "POLITICS",
-     "section": "Politics and elections",
-     "topic": "2016 Comorian presidential election",
-     "text": "COMOROS VOTES IN A PRESIDENTIAL ELECTION WITH 25 CANDIDATES",
-     "source_text": "Voters in Comoros go to the polls for a presidential election with 25 candidates standing. (Mail and Guardian)",
-     "source_excerpt": false
-    },
-    {
-     "tag": "POLITICS",
-     "section": "Politics and elections",
-     "topic": "2016 Nigerien general election",
-     "text": "NIGER VOTES IN A GENERAL ELECTION",
-     "source_text": "Voters in Niger go to the polls for a general election. (France 24)",
-     "source_excerpt": false
-    },
-    {
-     "tag": "POLITICS",
-     "section": "Politics and elections",
-     "topic": "2016 Bolivian constitutional referendum",
-     "text": "EXIT POLLS: BOLIVIAN VOTERS REJECT A CONSTITUTIONAL AMENDMENT ON PRESIDENT MORALES",
-     "source_text": "According to exit polls, Bolivian voters reject a constitutional amendment that would have permitted President Evo Morales to",
-     "source_excerpt": true
-    },
-    {
-     "tag": "POLITICS",
-     "section": "Politics and elections",
-     "topic": "2016 Philippine presidential election",
-     "text": "THE DEBATE SERIES PILIPINAS DEBATES 2016 KICKS OFF IN CAGAYAN DE ORO",
-     "source_text": "The debate series PiliPinas Debates 2016 kicks off in Cagayan de Oro. (Nikkei Asian Review)",
-     "source_excerpt": false
-    },
-    {
-     "tag": "WORLD",
-     "section": "International relations",
-     "topic": "Japan–United States relations",
-     "text": "THOUSANDS PROTEST IN TOKYO AGAINST THE RELOCATION OF A U.S. MILITARY BASE ON OKINAWA",
-     "source_text": "Thousands protest outside the Japanese parliament in Tokyo against the relocation of a U.S. military base on Okinawa Island.",
-     "source_excerpt": true
+     "source_text": "Denny Hamlin wins the 2016 Daytona 500 by 0.011 seconds, the closest margin in the history of the race, and the 13th-closest in NASCAR Sprint Cup Series history.",
+     "why": "margin 0.011 s disagrees with the race data (0.010 s)"
     }
    ]
   }

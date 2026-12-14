@@ -8,7 +8,7 @@
 #   scripts/clear_all.sh demo-start   # ...or under another name
 #
 # Exits 1 if any call is refused or the frame isn't empty. Talks to 127.0.0.1:30010 only, calling the
-# allowlisted TakeOut, SetDataDelayed, SetTeamAccent, SetTeamColors, the charts' Transform (back to their first
+# allowlisted TakeOut, SetDataDelayed, SetTeamAccent, SetTeamColors, SetCredit, the charts' Transform (back to their first
 # view) and CCCameraRig Program and ClearBackground (docs/GRAPHICS.md, docs/CAMERA.md).
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -30,6 +30,7 @@ for g in "${GRAPHICS[@]}"; do
   call "$obj" SetDataDelayed '{"bDelayed": false}'
   call "$obj" TakeOut '{}'
   call "$obj" SetTeamAccent '{"Bar": "", "Ink": ""}'   # back to the palette accent (team colours: scripts/team_colors.py)
+  [ "$g" = CCSlate ] || call "$obj" SetCredit '{"Credit": ""}'   # no data credit in the strip (scripts/credits.py)
   [ "$g" != CCScoreBug ] || call "$obj" SetTeamColors '{"AwayColor": "", "HomeColor": ""}'
 done
 if rig="$(OBJECT_PATH= find_actor CCCameraRig 2>/dev/null)"; then
