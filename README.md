@@ -224,95 +224,76 @@ ticker's crawl overlap (frame saved to
 ## Demo
 
 Five videos, one per sport plus the full run ([docs/DEMO.md](docs/DEMO.md)). Start a screen recording of the
-viewport, keep the editor in front, then:
+viewport, keep the editor in front and leave the Mac alone while it runs (a covered or busy editor drops frames and
+runs long), then:
 
 ```bash
 scripts/demo.sh
 ```
 
-Each Classic opens with a section lower third, crawls that date's ON THIS DAY news, and replays at 5x. Key
-moments are held 7 s with a slow camera push-in. CLEAR (`scripts/clear_all.sh`) runs at the start, between
-Classics and at the end, each time with an empty-frame check. Every segment ends on a **checkpoint**, a frame
-check of its final state (`scripts/check_frame.sh`, saved to `Saved/CCChecks/demo-<name>.png`). The run stops at
-the first refused call, failed ground-truth check, refused camera cue or failed checkpoint. `COUNTDOWN=0` skips
+Each Classic opens with its title slate, crawls that date's ON THIS DAY news and replays at its own speed (table
+below). Key moments are held 6 s with a slow camera push-in, and every graphic stays on air 6 s or more. CLEAR
+(`scripts/clear_all.sh`, about 4 s) runs at the start, between Classics and at the end, each time with an
+empty-frame check. Every segment ends on a **checkpoint**, a frame check of its final state
+(`scripts/check_frame.sh`, saved to `Saved/CCChecks/demo-<name>.png`). The run stops at the first refused call,
+failed ground-truth check, refused camera cue, failed push-in peak frame or failed checkpoint. `COUNTDOWN=0` skips
 the 3-second countdown.
 
-The timelines below come from live runs (2026-12-12, editor in front); rows marked "then" happen inside a replay, in that order. Replay times vary by a second or two.
+### Time budgets
 
-### `scripts/demo_basketball.sh` (2:08)
+`scripts/demo.sh` runs 11:11 from "starting in" to "Done" (`DEMO_TOTAL=671`). Each segment has a replay speed and
+a time budget (`seg_pace` in `scripts/demo_lib.sh`): it holds its final state until the budget is up (6 s at
+least), and the end slate (every credit in full, 7 s at least) takes up what is left. The sport videos use the same
+segments with the same pacing.
 
-| Time | On screen |
-|---|---|
-| 0:00 | CLEAR; **checkpoint** `start`: empty frame |
-| 0:04 | Ticker on: **ON THIS DAY · JUNE 19, 2016**. Game 7 at 5x: opener lower third (Wikipedia credit), the bug through the quarters, then the 4th |
-| then | **THE BLOCK** and **THE SHOT**, each with a camera push-in toward its lower third, held 7 s |
-| 1:04 | FINAL 93–89 with the stat card; **checkpoint** `g7` (bug, card, ticker), held 6 s |
-| 1:12 | CLEAR (empty frame) |
-| 1:16 | **KOBE BRYANT · 81 POINTS** section lower third |
-| 1:23 | Shot chart at the end of the 3rd (FG 21-33); ticker: **ON THIS DAY · JAN. 22, 2006**; his last 13 shots, one every 1.8 s |
-| 1:50 | Final line, FG 28-46, 3PT 7-13, FT 18-20 (81 pts); the camera **orbits the court**; **checkpoint** `kobe` |
-| 1:59–2:02 | DATA DELAYED on the ticker and the chart, then restored |
-| 2:04 | CLEAR; **checkpoint** `end`; done at 2:08 |
+| Segment | Replay speed | Budget | Used in the timed run |
+|---|---|---|---|
+| Game 7 | 20x | 97 s | 96.5 s |
+| Kobe's 81 | 4x (shot by shot) | 78 s | 71.1 s |
+| Rams–Chiefs | 10x | 57 s | 49.9 s |
+| Super Bowl LI (Brady) | 20x | 96 s | 99.7 s |
+| World Series Game 1 | 10x | 88 s | 81.4 s |
+| Ohtani, NLCS Game 4 | 20x | 112 s | 102.8 s |
+| Daytona 500 | 10x | 63 s | 57.4 s |
 
-### `scripts/demo_football.sh` (3:33)
+### `scripts/demo.sh` (11:14 in the timed run, target 11:11 ±5 s)
 
-| Time | On screen |
-|---|---|
-| 0:00 | CLEAR (empty frame) |
-| 0:04 | **RAMS 54, CHIEFS 51** section lower third; ticker: **ON THIS DAY · NOV. 19, 2018** |
-| 0:11 | From Q4 2:55 at 5x: football bug, QB duel / pass chart, touchdown lower thirds; Goff to Everett, 40-yd TD, with a **push-in**, held 7 s |
-| 0:53 | FINAL 54–51 and the QB duel; **checkpoint** `rams` |
-| 1:01 | CLEAR (empty frame) |
-| 1:05 | Ticker: **ON THIS DAY · FEB. 5, 2017**. Super Bowl LI from two minutes before the tying 2-pt catch: opener lower third **SUPER BOWL LI · FEB. 5, 2017** (nflverse credit), football bug, Brady's pass chart / the QB line card |
-| then | White's 1-yd TD, then **Danny Amendola** / "2-pt catch from Tom Brady · ties it 28–28 · 0:57 left", **push-in**, held 7 s |
-| then | Overtime: **James White** / "OT 2-yd TD run · NE 34, ATL 28", **push-in**, held 7 s |
-| then | FINAL/OT 34–28; James White's line on the stat card; **31 STRAIGHT POINTS**, **JAMES WHITE · 3 TD**, **FIRST SUPER BOWL DECIDED IN OT** (Wikipedia credit) |
-| 3:21 | **Checkpoint** `brady` (bug, stat card, ticker), held 6 s |
-| 3:29 | CLEAR; done at 3:33 |
-
-### `scripts/demo_baseball.sh` (4:30)
+Timed live run, 2026-12-13, editor in front: every ground-truth check, camera cue, push-in peak frame (13) and
+checkpoint passed, and no text was drawn outside its plate.
 
 | Time | On screen |
 |---|---|
-| 0:00 | CLEAR (empty frame) |
-| 0:04 | **WORLD SERIES GAME 1** section lower third; ticker: **ON THIS DAY · OCT. 25, 2024** |
-| 0:11 | Bottom of the 10th at 5x, pitch by pitch: baseball bug, pitch card; Freeman's first pitch: walk-off grand slam, **push-in** on the pitch card, held 7 s, FINAL/10, then the spray chart with the slam outlined |
-| 1:54 | **Checkpoint** `ws` (bug, spray chart, ticker) |
-| 2:02 | CLEAR (empty frame) |
-| 2:07 | Ticker: **ON THIS DAY · OCT. 17, 2025**. Ohtani highlights: opener lower third **2025 NLCS GAME 4 · OCT. 17, 2025** (Retrosheet) |
-| then | His three solo home runs (BOT 1, 4, 7), each pitch by pitch on the pitch card, then his spray chart; **STRIKEOUT NO. 10**; his exit, **6.0 IP, 2 H, 0 R, 3 BB, 10 K**: five **push-ins**, each held 7 s. Then FINAL 5–1, his two-way line on the stat card, **SWEEP 4–0 · OHTANI NLCS MVP** and **FIRST PITCHER WITH 3 HR, 10 K** (Wikipedia credit) |
-| 4:18 | **Checkpoint** `ohtani` (bug, stat card, ticker) |
-| 4:26 | CLEAR; done at 4:30 |
+| 0:00 | Countdown, then CLEAR (empty frame) |
+| 0:09 | **Game 7**: title slate, ON THIS DAY, the 4th at 20x; THE BLOCK and THE SHOT with push-ins; the last-5:00 shot chart built up to THE SHOT; FINAL 93–89 at 1:40 |
+| 1:52 | CLEAR |
+| 1:58 | **Kobe's 81**: slate, shot chart from the 3rd, his last shots, final line, camera orbit |
+| 3:17 | CLEAR |
+| 3:23 | **Rams 54, Chiefs 51** from Q4 2:55 at 10x; FINAL and the QB duel at 3:56 |
+| 4:20 | CLEAR |
+| 4:26 | **Super Bowl LI** from two minutes before the tying catch, at 20x; the 2-pt catch and the OT touchdown with push-ins; FINAL/OT and White's line at 6:00 |
+| 6:12 | CLEAR |
+| 6:18 | **World Series Game 1**, bottom of the 10th at 10x; Freeman's slam with a push-in; the spray chart at 7:29, then by hit type |
+| 7:46 | CLEAR |
+| 7:52 | **Ohtani, NLCS Game 4** highlights at 20x: three home runs, the 10th strikeout, his exit, five push-ins; FINAL and his two-way line at 9:33 |
+| 9:45 | CLEAR |
+| 9:51 | **Daytona 500**, the last lap at 10x: leader tower, the photo finish (0.010 SECONDS) with a push-in at 10:44 |
+| 10:54 | CLEAR |
+| 11:01 | End slate: DATA CREDITS, every credit line in full |
+| 11:14 | CLEAR; done |
 
-### `scripts/demo_racing.sh` (1:04)
+### The four sport videos
 
-| Time | On screen |
-|---|---|
-| 0:00 | CLEAR (empty frame) |
-| 0:04 | **2016 DAYTONA 500** section lower third; ticker: **ON THIS DAY · FEB. 21, 2016** |
-| 0:11 | The last lap at 5x: leader tower (laps led), "Denny Hamlin / TAKES THE LEAD · LAP 200", the official finish on the tower, the photo finish card (**0.010 SECONDS**) with a **push-in**, the tower paging through all 40 |
-| 0:52 | **Checkpoint** `daytona` (tower, photo finish, ticker), held 6 s |
-| 1:00 | CLEAR; done at 1:04 |
+Same segments and pacing as above. Lengths worked out from the timed run's segment times (countdown, CLEARs, a
+7 s end slate): `scripts/demo_basketball.sh` (Game 7, Kobe) about 3:36, `scripts/demo_football.sh` (Rams–Chiefs,
+Super Bowl LI) about 3:17, `scripts/demo_baseball.sh` (World Series, Ohtani) about 3:56, `scripts/demo_racing.sh`
+(Daytona) about 1:33.
 
-### `scripts/demo.sh` (about 11:10)
+### Text fit
 
-All seven in order, with the same segments, CLEAR between them. From the full live run:
-
-| Time | Segment |
-|---|---|
-| 0:00 | CLEAR |
-| 0:04 | Game 7 (FINAL at 1:04) |
-| 1:16 | Kobe's 81 (final line and orbit at 1:50) |
-| 2:08 | Rams–Chiefs (FINAL at 2:57) |
-| 3:10 | Super Bowl LI (FINAL/OT at 5:25) |
-| 5:38 | World Series Game 1 (FINAL/10 at 7:28) |
-| 7:40 | Ohtani, NLCS Game 4 (FINAL at 9:58) |
-| 10:12 | Daytona 500 (about 1:00, as in `demo_racing.sh`) |
-| ~11:10 | CLEAR; done |
-
-In that run, all six segments through Ohtani passed every ground-truth check, camera cue and checkpoint. Then
-the editor was quit from outside the run, and the CLEAR after Ohtani couldn't reach it. Daytona passed the same
-checks in `demo_racing.sh`. A clean end-to-end rerun is listed in NEEDS_WILL.md.
+`scripts/check_text_fit.sh` runs the whole demo once at 20x with short holds (`FIT_PASS=1`; a failed check doesn't
+stop it) and lists every text the editor found outside its own plate: each graphic checks its visible texts once
+per settled on-air state and logs `TEXTFIT|graphic|part|text|left/top/right/bottom px`. The ticker's crawl is
+exempt. The audit also runs during every demo; the timed run logged none.
 
 ## Data
 

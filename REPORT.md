@@ -3,6 +3,20 @@
 All nine items are done. Two pieces need you (NEEDS_WILL.md): one clean end-to-end run of `scripts/demo.sh`,
 and the video recordings.
 
+## Update, 2026-12-13: 11:11 demo
+
+- `scripts/demo.sh` passed end to end, with Unreal in front, in 11:14.4 (target 11:11 ±5 s): every ground-truth
+  check, camera cue, the 13 push-in peak frames and every checkpoint passed; no text outside its plate.
+- Every push-in now solves its anchor and zoom against the predicted peak frame, so each on-air graphic stays
+  inside title safe; the peak-frame check is unchanged.
+- Each segment has a replay speed and a time budget (README "Time budgets"); Super Bowl LI is cut the most (about
+  3:00 to 1:36). The sport videos use the same pacing.
+- New text fit audit (`scripts/check_text_fit.sh`). It found the leader tower's footer below its plate (fixed); the
+  pitch card and spray chart notes were shortened, in caps.
+- Credit strip: Kobe's ESPN credit appears once.
+- CLEAR is about 4 s (was 8-10). Daytona's top-down clip is darker behind the graphics.
+- Timing depends on the editor keeping its frame rate: leave the Mac alone while recording.
+
 ## What's done
 
 | # | Item | Result |
