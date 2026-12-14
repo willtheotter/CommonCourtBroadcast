@@ -20,6 +20,7 @@ import hashlib
 import json
 import os
 import subprocess
+import tempfile
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -28,7 +29,32 @@ JSON = os.path.join(ROOT, "data", "backgrounds.json")
 FFMPEG = os.environ.get("FFMPEG", "/opt/homebrew/bin/ffmpeg")
 W, H, FPS = 1280, 720, 30
 PUSH_SECONDS = 20
-TREAT = "boxblur=7:3,colorchannelmixer=rr=0.2:gg=0.2:bb=0.2"
+# The whole clip at 0.47 of the source: blurred, still clearly a place. Behind the graphics' areas it is darker still:
+# a mask multiplies by 0.5 there (0.235 in all), fading to 1 over 60 px (in the 1280x720 clip) around them.
+TREAT = "boxblur=7:3,colorchannelmixer=rr=0.47:gg=0.47:bb=0.47"
+MASK_UNDER = 0.5
+MASK_FADE = 60
+# The graphics' slots at 1920x1080 (docs/GRAPHICS.md): x0, y0, x1, y1.
+MASK_AREAS = [
+    (96, 256, 496, 732),     # left panel / leader tower
+    (1224, 56, 1824, 860),   # right card: shot, pass and spray charts, the REPLAY tag above them
+    (96, 740, 1824, 1022),   # bottom band: lower third, credit strip, ticker
+]
+
+
+def write_mask(path):
+    """Grey PGM at W x H: MASK_UNDER inside the areas, rising smoothly to 1 within MASK_FADE px outside them."""
+    sx, sy = W / 1920, H / 1080
+    boxes = [(x0 * sx, y0 * sy, x1 * sx, y1 * sy) for x0, y0, x1, y1 in MASK_AREAS]
+    rows = bytearray()
+    for y in range(H):
+        for x in range(W):
+            d = min(max(b[0] - x, 0, x - b[2]) ** 2 + max(b[1] - y, 0, y - b[3]) ** 2 for b in boxes) ** 0.5
+            t = min(d / MASK_FADE, 1.0)
+            t = t * t * (3 - 2 * t)
+            rows.append(round(255 * (MASK_UNDER + (1 - MASK_UNDER) * t)))
+    with open(path, "wb") as f:
+        f.write(f"P5 {W} {H} 255\n".encode() + bytes(rows))
 
 
 def load():
@@ -51,14 +77,19 @@ def build(key, source):
         # Up to 3840x2160 first so the push is smooth, then zoom 1.00 -> 1.10 while panning a third of the way across.
         frame = (f"scale=3840:2160:force_original_aspect_ratio=increase,crop=3840:2160,"
                  f"zoompan=z='1+0.10*on/{n}':x='(iw-iw/zoom)*(0.33+0.33*on/{n})':y='(ih-ih/zoom)*0.5':d=1:s={W}x{H}:fps={FPS},setsar=1")
-    graph = f"[0:v]{frame},{TREAT},format=yuv420p,split[f][r];[r]reverse[b];[f][b]concat=n=2:v=1:a=0[v]"
-    cmd = [FFMPEG, "-y", "-loglevel", "error", *inputs, "-filter_complex", graph, "-map", "[v]", "-an",
+    mask = os.path.join(tempfile.mkdtemp(), "mask.pgm")
+    write_mask(mask)
+    graph = (f"[0:v]{frame},{TREAT},format=gbrp[c];[1:v]format=gbrp[m];[c][m]blend=all_mode=multiply:shortest=1,"
+             f"format=yuv420p,split[f][r];[r]reverse[b];[f][b]concat=n=2:v=1:a=0[v]")
+    cmd = [FFMPEG, "-y", "-loglevel", "error", *inputs, "-loop", "1", "-i", mask, "-filter_complex", graph, "-map", "[v]", "-an",
            "-c:v", "libx264", "-profile:v", "high", "-pix_fmt", "yuv420p", "-crf", "26", "-preset", "slow",
            "-g", str(FPS * 2), "-movflags", "+faststart", out]
     subprocess.run(cmd, check=True)
     e["sha256"] = hashlib.sha256(open(out, "rb").read()).hexdigest()
     e["bytes"] = os.path.getsize(out)
     e["luma"] = measure(out)
+    e["treatment"] = (f"boxblur 7:3, {TREAT.split('rr=')[1].split(':')[0]} of the source; x{MASK_UNDER} more behind the graphics' "
+                      f"areas (left panel, right card, bottom band), fading out over {MASK_FADE} px")
     with open(JSON, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=1, ensure_ascii=False)
         f.write("\n")

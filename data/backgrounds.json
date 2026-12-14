@@ -25,16 +25,16 @@
     1828
    ],
    "file": "data/backgrounds/oracle.mp4",
-   "sha256": "b17036ef0ebcd3209b6eecfb2bf7c8327d4f67bdd7fea9471c8002bfe97b8395",
-   "bytes": 317218,
+   "sha256": "b7dcfa7acfeab1c04b1ed3181e0c1db81c3558e5d368be34d33d5b8c791e07e9",
+   "bytes": 818152,
    "luma": {
-    "mean": 26,
-    "mean_min": 26,
-    "mean_max": 26,
-    "max": 51,
+    "mean": 41,
+    "mean_min": 41,
+    "mean_max": 41,
+    "max": 117,
     "frames": 80
    },
-   "treatment": "boxblur 7:3, then darkened to 0.2 of the source (Unreal shows clips about twice as bright as the file measures; live checks read mean luma 86, then 72, at 0.42 and 0.25)"
+   "treatment": "boxblur 7:3, 0.47 of the source; x0.5 more behind the graphics' areas (left panel, right card, bottom band), fading out over 60 px"
   },
   "dodger": {
    "shows": "Dodger Stadium, Los Angeles: 2024 World Series Game 1 and 2025 NLCS Game 4",
@@ -60,16 +60,16 @@
     1707
    ],
    "file": "data/backgrounds/dodger.mp4",
-   "sha256": "e8f4bb2bb68e3cf24a91bd9f93ae5cc34f6f6f32f7ff8eccff3190c68dd76a41",
-   "bytes": 353747,
+   "sha256": "af039a619edac2a4bf68fa56005af6efdc9f9063bf1686a778dff2d683ed39f5",
+   "bytes": 843104,
    "luma": {
-    "mean": 17,
-    "mean_min": 16,
-    "mean_max": 17,
-    "max": 38,
+    "mean": 26,
+    "mean_min": 26,
+    "mean_max": 26,
+    "max": 77,
     "frames": 80
    },
-   "treatment": "boxblur 7:3, then darkened to 0.2 of the source (Unreal shows clips about twice as bright as the file measures; live checks read mean luma 86, then 72, at 0.42 and 0.25)"
+   "treatment": "boxblur 7:3, 0.47 of the source; x0.5 more behind the graphics' areas (left panel, right card, bottom band), fading out over 60 px"
   },
   "houston": {
    "kind": "photo",
@@ -95,16 +95,16 @@
     2560,
     1333
    ],
-   "sha256": "31527da46e80f382627db2caca00ffae331b52939313bb7e5b6dc2f3791a12fb",
-   "bytes": 278135,
+   "sha256": "c8c4abbdf70fab9e2536a888d74238aec2732b3c9a2069c81d3c685fe6a3d492",
+   "bytes": 707383,
    "luma": {
-    "mean": 25,
-    "mean_min": 24,
-    "mean_max": 25,
-    "max": 45,
+    "mean": 40,
+    "mean_min": 40,
+    "mean_max": 40,
+    "max": 91,
     "frames": 80
    },
-   "treatment": "boxblur 7:3, then darkened to 0.2 of the source (Unreal shows clips about twice as bright as the file measures; live checks read mean luma 86, then 72, at 0.42 and 0.25)"
+   "treatment": "boxblur 7:3, 0.47 of the source; x0.5 more behind the graphics' areas (left panel, right card, bottom band), fading out over 60 px"
   },
   "la_a": {
    "kind": "video",
@@ -131,16 +131,16 @@
    ],
    "shows": "Downtown Los Angeles from a drone (seconds 30-52): Rams 54, Chiefs 51 was played at the Los Angeles Memorial Coliseum",
    "changes": "seconds 30-52, scaled to 1280x720, blurred, darkened to 42 %, played forward then backward",
-   "sha256": "7f26554e194bffa704874a6072858dd736aa27a79b5c0bd3e1bfa13ace73b871",
-   "bytes": 698690,
+   "sha256": "cb2a3068dd26ef87d60f599d51e254fbb50c49274751aeab2a7ab521d0be75ff",
+   "bytes": 1100476,
    "luma": {
-    "mean": 19,
-    "mean_min": 17,
-    "mean_max": 21,
-    "max": 50,
+    "mean": 33,
+    "mean_min": 28,
+    "mean_max": 36,
+    "max": 116,
     "frames": 88
    },
-   "treatment": "boxblur 7:3, then darkened to 0.2 of the source (Unreal shows clips about twice as bright as the file measures; live checks read mean luma 86, then 72, at 0.42 and 0.25)"
+   "treatment": "boxblur 7:3, 0.47 of the source; x0.5 more behind the graphics' areas (left panel, right card, bottom band), fading out over 60 px"
   },
   "la_b": {
    "kind": "video",
@@ -167,16 +167,16 @@
    ],
    "shows": "Downtown Los Angeles from a drone (seconds 128-146), where the Staples Center stands: Kobe's 81",
    "changes": "seconds 128-146, scaled to 1280x720, blurred, darkened to 42 %, played forward then backward",
-   "sha256": "cb2000daab838542838fb070763693e96daadeebaebe435ac84fa425de483e85",
-   "bytes": 531168,
+   "sha256": "5596a1734b2903458488185d1a16a67f7ec3a7e3a1a064b896786adc7c3c5ab2",
+   "bytes": 863558,
    "luma": {
-    "mean": 18,
-    "mean_min": 13,
-    "mean_max": 22,
-    "max": 49,
+    "mean": 31,
+    "mean_min": 21,
+    "mean_max": 37,
+    "max": 112,
     "frames": 72
    },
-   "treatment": "boxblur 7:3, then darkened to 0.2 of the source (Unreal shows clips about twice as bright as the file measures; live checks read mean luma 86, then 72, at 0.42 and 0.25)"
+   "treatment": "boxblur 7:3, 0.47 of the source; x0.5 more behind the graphics' areas (left panel, right card, bottom band), fading out over 60 px"
   },
   "daytona": {
    "kind": "video",
@@ -203,16 +203,16 @@
    ],
    "crop": 0.86,
    "changes": "seconds 26-33.5, cropped to the centre 86 % (losing the cabin window's corner), scaled to 1280x720, blurred, darkened to 42 %, played forward then backward",
-   "sha256": "8dabd203bc5fd5c8c0c7c332f1a348d0d8c22822dd9c41370a9969b24e7d4514",
-   "bytes": 427420,
+   "sha256": "43b588836115c1f7b0a510cc35a0f892c509bc44507f91ce6faaa8de55edd8f3",
+   "bytes": 669911,
    "luma": {
-    "mean": 25,
-    "mean_min": 22,
-    "mean_max": 29,
-    "max": 48,
+    "mean": 39,
+    "mean_min": 34,
+    "mean_max": 46,
+    "max": 109,
     "frames": 30
    },
-   "treatment": "boxblur 7:3, then darkened to 0.2 of the source (Unreal shows clips about twice as bright as the file measures; live checks read mean luma 86, then 72, at 0.42 and 0.25)"
+   "treatment": "boxblur 7:3, 0.47 of the source; x0.5 more behind the graphics' areas (left panel, right card, bottom band), fading out over 60 px"
   }
  },
  "rejected": {
