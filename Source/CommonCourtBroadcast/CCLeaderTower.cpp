@@ -21,8 +21,8 @@ namespace CCLeaderTower
 	constexpr float TitleY = 24.f;
 	constexpr float KickerY = 54.f;
 	constexpr float FirstRowY = 96.f;
-	constexpr float RowStep = 38.f;
-	constexpr float FooterY = 482.f;
+	constexpr float RowStep = 36.f;   // 10 rows end at 434, above the divider (440) and the footer (458; 24 px text ends at 470 < 476)
+	constexpr float FooterY = 458.f;
 	constexpr float CreditY = 510.f;
 	constexpr float PosRight = 44.f;
 	constexpr float PlateX = 54.f;
@@ -454,7 +454,7 @@ void ACCLeaderTower::ApplyLayout()
 	PlaceBox(Panel, 0.f, 0.f, W, H, LayerPanel);
 	PlaceBox(HeaderBlock, 0.f, 0.f, W, HeaderHeight, LayerBlocks);
 	PlaceBox(TopEdge, 0.f, 0.f, W, EdgeHeight, LayerMarks);
-	PlaceBox(Divider, Pad, FooterY - 20.f, W - 2.f * Pad, 2.f, LayerBlocks);
+	PlaceBox(Divider, Pad, FooterY - 18.f, W - 2.f * Pad, 2.f, LayerBlocks);
 
 	const bool bTag = !ShownTag.IsEmpty();
 	TitleText->SetWorldSize(26.f);
