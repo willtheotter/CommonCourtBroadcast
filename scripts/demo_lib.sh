@@ -82,7 +82,9 @@ at() {
   python3 -I -c 'import sys,time; d=float(sys.argv[1])-(time.monotonic()-float(sys.argv[2])); time.sleep(max(0.0,d))' "$1" "$S0"
   cue "$2"
 }
-section() { S0="$(now)"; cue "== $1"; }
+# Unreal throttles when it isn't the front app (animations and the camera fall behind): each segment brings it back.
+front() { [ "$(uname)" = Darwin ] && osascript -e 'tell application "UnrealEditor" to activate' >/dev/null 2>&1 || true; }
+section() { front; S0="$(now)"; cue "== $1"; }
 # slate <classic>: the full-frame title slate that opens a Classic (scripts/slates.py open <classic>), checked
 # (title safe, text size) while it's up, about 3 s in all.
 slate() {
