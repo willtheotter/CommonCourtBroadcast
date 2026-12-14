@@ -15,6 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import slates  # noqa: E402
 import textwidth  # noqa: E402
+import left_panel  # noqa: E402
 
 CLASSES = ["CCScoreBug", "CCTicker", "CCLowerThird", "CCStatCard", "CCShotChart", "CCFootballBug", "CCQBDuel",
            "CCPassChart", "CCBaseballBug", "CCPitchSequence", "CCSprayChart", "CCLeaderTower", "CCPhotoFinish",
@@ -29,7 +30,7 @@ def sources():
     wiki_nlcs = "; ".join(sorted({f["credit"] for f in nl["facts"].values() if isinstance(f, dict) and "credit" in f}))
     return {
         "g7": g7["credit"],
-        "kobe": "Play-by-play: " + slates.kobe()["source"]["name"],
+        "kobe": left_panel.KOBE_CREDIT,   # the same words as the left panel's, so the strip lists it once
         "g7last5": "Last 5:00 shots: " + slates.load("nba_finals_2016_g7_last5.json")["source"]["name"],
         "nflverse": rc["source"]["credit"],
         "sb51": sb["facts"]["source"]["credit"],
