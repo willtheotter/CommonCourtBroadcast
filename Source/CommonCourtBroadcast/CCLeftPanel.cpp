@@ -201,7 +201,7 @@ void ACCLeftPanel::UpdateLeftPanel(const FString& Kicker, const FString& Title, 
 		Parsed.Add(R);
 	}
 	{
-		float Height = FirstRowY + BottomPad;
+		float Height = CCLeftPanel::FirstRowY + CCLeftPanel::BottomPad;
 		int32 Tables = 0;
 		for (const FRow& R : Parsed)
 		{

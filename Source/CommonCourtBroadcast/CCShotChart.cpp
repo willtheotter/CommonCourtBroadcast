@@ -625,13 +625,13 @@ void ACCShotChart::RefreshContent()
 	ApplyMarkerColors();
 	for (int32 T = 0; T < 2; ++T)
 	{
-		TArray<FString> P;
+		TArray<FString> Parts;
 		if (ShownTeams.IsValidIndex(T))
 		{
-			ShownTeams[T].ParseIntoArray(P, TEXT("|"), false);
+			ShownTeams[T].ParseIntoArray(Parts, TEXT("|"), false);
 		}
-		TeamNameTexts[T]->SetText(FText::FromString(P.Num() == 5 ? P[0] : FString()));
-		TeamStatTexts[T]->SetText(FText::FromString(P.Num() == 5 ? FString::Printf(TEXT("FG %s   3PT %s   FT %s"), *P[2], *P[3], *P[4]) : FString()));
+		TeamNameTexts[T]->SetText(FText::FromString(Parts.Num() == 5 ? Parts[0] : FString()));
+		TeamStatTexts[T]->SetText(FText::FromString(Parts.Num() == 5 ? FString::Printf(TEXT("FG %s   3PT %s   FT %s"), *Parts[2], *Parts[3], *Parts[4]) : FString()));
 	}
 
 	FGText->SetText(FText::FromString(ShownFG));
