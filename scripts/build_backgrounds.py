@@ -28,7 +28,7 @@ JSON = os.path.join(ROOT, "data", "backgrounds.json")
 FFMPEG = os.environ.get("FFMPEG", "/opt/homebrew/bin/ffmpeg")
 W, H, FPS = 1280, 720, 30
 PUSH_SECONDS = 20
-TREAT = "boxblur=7:3,colorchannelmixer=rr=0.25:gg=0.25:bb=0.25"
+TREAT = "boxblur=7:3,colorchannelmixer=rr=0.2:gg=0.2:bb=0.2"
 
 
 def load():

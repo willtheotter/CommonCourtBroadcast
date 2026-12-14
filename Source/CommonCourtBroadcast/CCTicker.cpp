@@ -339,8 +339,11 @@ void ACCTicker::RebuildRun()
 	float X = 0.f;
 	float Widest = 0.f;
 
-	auto AddPart = [&](const FString& Text, float Size, float Spacing, uint8 Kind)
+	auto AddPart = [&](const FString& InText, float InSize, float Spacing, uint8 Kind)
 	{
+		// House style: 24 px or more, all caps (league tags and statuses were 18 px).
+		const float Size = FMath::Max(InSize, MinTextPx);
+		const FString Text = InText.ToUpper();
 		for (int32 Index = 0; Index < Text.Len(); ++Index)
 		{
 			const FString Char = Text.Mid(Index, 1);
@@ -525,7 +528,7 @@ void ACCTicker::ApplyLayout()
 
 	// Label block: fits the label (and the delayed caption), at least MinLabelWidth.
 	LabelText->SetWorldSize(LabelTextSize);
-	DelayedCaption->SetWorldSize(DelayedTextSize);
+	DelayedCaption->SetWorldSize(FMath::Max(DelayedTextSize, MinTextPx));
 	LabelText->SetXScale(1.f);
 	const float LabelW = FitTextWidth(LabelText, W * 0.3f);
 	const float CaptionW = bDataDelayed ? TextWidth(DelayedCaption) : 0.f;
